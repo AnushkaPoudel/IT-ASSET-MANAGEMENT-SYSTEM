@@ -19,13 +19,17 @@ public class AssetAssignment {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long assignmentId;
 
-    private Long requestId;
-
     @ManyToOne
-    @JoinColumn(name = "employee_id")
+    @JoinColumn(name="employee_id")
     private Employee employee;
 
-    private Long assetId;
+    @ManyToOne
+    @JoinColumn(name="asset_id")
+    private Asset asset;
+
+    @ManyToOne
+    @JoinColumn(name = "request_id")
+    private Request request;
 
     private LocalDate assignedDate;
 

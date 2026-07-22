@@ -21,9 +21,13 @@ public class Request {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long requestId;
 
-    private Long employeeId;
+    @ManyToOne
+    @JoinColumn(name = "employee_id")
+    private Employee employee;
 
-    private Long assetId;
+    @ManyToOne
+    @JoinColumn(name = "asset_id")
+    private Asset asset;
 
     @Enumerated(EnumType.STRING)
     private RequestType requestType;
@@ -43,5 +47,9 @@ public class Request {
     private LocalDateTime createdAt;
 
     private LocalDateTime updatedAt;
+
+//    private LocalDateTime managerActionDate;
+//
+//    private Long managerId;
 
 }

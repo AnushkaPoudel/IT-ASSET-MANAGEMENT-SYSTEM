@@ -17,7 +17,7 @@ import org.app.itassetmanagementsystem.repository.EmployeeRepository;
 import org.app.itassetmanagementsystem.repository.RequestRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import org.app.itassetmanagementsystem.enums.RequestType;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -109,6 +109,118 @@ public class AssetAssignmentServiceImpl implements AssetAssignmentService {
     @Override
     public List<AssetAssignment> getAssetHistory(Long assetId) {
 
-        return assignmentRepository.findByAssetAssetId(assetId);
+        return assignmentRepository.findByAsset_Id(assetId);
+    }
+
+
+    @Override
+    @Transactional
+    public AssetAssignment returnAsset(Long assignmentId) {
+
+        AssetAssignment assignment = assignmentRepository.findById(assignmentId)
+                .orElseThrow(() ->
+                        new RuntimeException("Assignment not found"));
+
+        if (assignment.getStatus() == AssignmentStatus.RETURNED) {
+            throw new RuntimeException("Asset is already returned.");
+        }
+
+        Asset asset = assignment.getAsset();
+
+        Request request = assignment.getRequest();
+
+        asset.setStatus(AssetStatus.AVAILABLE);
+
+        assignment.setStatus(AssignmentStatus.RETURNED);
+
+        assignment.setReturnedDate(LocalDate.now());
+
+        request.setStatus(RequestStatus.COMPLETED);
+
+        assetRepository.save(asset);
+
+        requestRepository.save(request);
+
+        return assignmentRepository.save(assignment);
+
+
+    }
+    @Override
+    @Transactional
+    public AssetAssignment replaceAsset(
+            Long requestId,
+            Long replacementAssetId,
+            String assignedBy,
+            String comments) {
+
+        // Step 1 - Find Replacement Request
+        Request request = requestRepository.findById(requestId)
+                .orElseThrow(() ->
+                        new RequestNotFoundException(requestId));
+
+        if (request.getRequestType() != RequestType.REPLACEMENT) {
+            throw new RuntimeException("This is not a replacement request.");
+        }
+
+        if (request.getStatus() != RequestStatus.APPROVED) {
+            throw new RuntimeException("Replacement request is not approved.");
+        }
+
+        Employee employee = request.getEmployee();
+
+        Asset oldAsset = request.getAsset();
+
+        // Step 2 - Find New Asset
+        Asset newAsset = assetRepository.findById(replacementAssetId)
+                .orElseThrow(() ->
+                        new AssetNotFoundException(replacementAssetId));
+
+        if (newAsset.getStatus() != AssetStatus.AVAILABLE) {
+            throw new RuntimeException("Replacement asset is not available.");
+        }
+
+        // Step 3 - Find Active Assignment
+        AssetAssignment oldAssignment =
+                assignmentRepository.findByEmployeeEmployeeIdAndStatus(
+                                employee.getEmployeeId(),
+                                AssignmentStatus.ACTIVE)
+                        .orElseThrow(() ->
+                                new RuntimeException("No active assignment found."));
+
+        // Step 4 - Close Old Assignment
+        oldAssignment.setStatus(AssignmentStatus.RETURNED);
+        oldAssignment.setReturnedDate(LocalDate.now());
+
+        // Step 5 - Mark Old Asset Damaged
+        oldAsset.setStatus(AssetStatus.DAMAGED);
+
+        // Step 6 - Assign New Asset
+        newAsset.setStatus(AssetStatus.ASSIGNED);
+
+        // Step 7 - Create New Assignment
+        AssetAssignment newAssignment = new AssetAssignment();
+
+        newAssignment.setEmployee(employee);
+        newAssignment.setAsset(newAsset);
+        newAssignment.setRequest(request);
+
+        newAssignment.setAssignedDate(LocalDate.now());
+        newAssignment.setExpectedReturnDate(
+                oldAssignment.getExpectedReturnDate());
+
+        newAssignment.setStatus(AssignmentStatus.ACTIVE);
+        newAssignment.setAssignedBy(assignedBy);
+        newAssignment.setComments(comments);
+
+        // Step 8 - Complete Request
+        request.setStatus(RequestStatus.COMPLETED);
+
+        // Save everything
+        assignmentRepository.save(oldAssignment);
+        assetRepository.save(oldAsset);
+        assetRepository.save(newAsset);
+        requestRepository.save(request);
+
+        return assignmentRepository.save(newAssignment);
     }
 }

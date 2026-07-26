@@ -1,5 +1,8 @@
 package org.app.itassetmanagementsystem.service;
 
+import org.app.itassetmanagementsystem.dto.RepairRequestDTO;
+import org.app.itassetmanagementsystem.dto.ReplacementRequestDTO;
+import org.app.itassetmanagementsystem.dto.ReturnRequestDTO;
 import org.app.itassetmanagementsystem.model.Request;
 
 import java.util.List;
@@ -20,4 +23,13 @@ public interface RequestService {
 
     Request rejectRequest(Long requestId, String managerComments);
 
+    Request raiseReturnRequest(ReturnRequestDTO dto);
+
+    Request approveReturnRequest(Long requestId);
+
+    Request raiseRepairRequest(RepairRequestDTO dto);
+
+    Request getRequestById(Long requestId);
+
+    Request raiseReplacementRequest(ReplacementRequestDTO dto);
 }

@@ -4,7 +4,8 @@ import org.app.itassetmanagementsystem.enums.AssignmentStatus;
 import org.app.itassetmanagementsystem.model.AssetAssignment;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
-
+import java.util.Optional;
+import org.app.itassetmanagementsystem.enums.AssignmentStatus;
 import java.util.List;
 
 @Repository
@@ -12,6 +13,9 @@ public interface AssetAssignmentRepository extends JpaRepository<AssetAssignment
 
     List<AssetAssignment> findByEmployeeEmployeeId(Long employeeId);
     List<AssetAssignment> findByStatus(AssignmentStatus status);
-    List<AssetAssignment> findByAssetAssetId(Long assetId);
+    List<AssetAssignment> findByAsset_Id(Long assetId);
+    Optional<AssetAssignment> findByEmployeeEmployeeIdAndStatus(
+            Long employeeId,
+            AssignmentStatus status);
 
 }

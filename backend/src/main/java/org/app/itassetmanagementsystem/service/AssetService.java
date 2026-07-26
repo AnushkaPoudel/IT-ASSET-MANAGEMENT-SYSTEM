@@ -11,5 +11,8 @@ public interface AssetService {
     Asset getAssetById(Long id);
     Asset updateAsset(Long id,Asset asset);
     void deleteAsset(Long id);
+    Asset startRepair(Long requestId);
+
+    Asset completeRepair(Long requestId);
 
 }

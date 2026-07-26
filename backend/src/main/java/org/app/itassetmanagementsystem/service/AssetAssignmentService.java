@@ -15,4 +15,11 @@ public interface AssetAssignmentService {
 
     List<AssetAssignment> getAssetHistory(Long assetId);
 
+    AssetAssignment returnAsset(Long assignmentId);
+
+    AssetAssignment replaceAsset(
+            Long requestId,
+            Long replacementAssetId,
+            String assignedBy,
+            String comments);
 }

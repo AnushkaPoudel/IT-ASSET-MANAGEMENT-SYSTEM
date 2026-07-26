@@ -48,4 +48,19 @@ public class AssetController {
         assetService.deleteAsset(id);
         return ResponseEntity.ok("Asset deleted successfully");
     }
+    @PutMapping("/repair/start/{requestId}")
+    public ResponseEntity<Asset> startRepair(@PathVariable Long requestId) {
+
+        return ResponseEntity.ok(
+                assetService.startRepair(requestId)
+        );
+    }
+    @PutMapping("/repair/complete/{requestId}")
+    public ResponseEntity<Asset> completeRepair(
+            @PathVariable Long requestId) {
+
+        return ResponseEntity.ok(
+                assetService.completeRepair(requestId)
+        );
+    }
 }

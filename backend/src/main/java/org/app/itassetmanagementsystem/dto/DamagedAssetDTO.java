@@ -1,0 +1,27 @@
+package org.app.itassetmanagementsystem.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
+@AllArgsConstructor
+public class DamagedAssetDTO {
+
+    private String assetCode;
+
+    private String assetName;
+
+    private String category;
+
+    private String brand;
+
+    private String model;
+
+    private String location;
+
+    private String assetCondition;
+
+    private String status;
+}

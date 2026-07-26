@@ -7,6 +7,8 @@ public enum AssetStatus {
 
     UNDER_REPAIR,
 
+    DAMAGED,
+
     RETIRED
 
 }

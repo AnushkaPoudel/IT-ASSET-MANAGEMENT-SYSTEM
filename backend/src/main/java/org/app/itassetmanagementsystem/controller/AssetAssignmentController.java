@@ -67,5 +67,14 @@ public class AssetAssignmentController {
                         .getAssetHistory(assetId));
 
     }
+    @PutMapping("/{assignmentId}/return")
+    public ResponseEntity<AssetAssignment> returnAsset(
+            @PathVariable Long assignmentId) {
+
+        AssetAssignment assignment =
+                assetAssignmentService.returnAsset(assignmentId);
+
+        return ResponseEntity.ok(assignment);
+    }
 
 }

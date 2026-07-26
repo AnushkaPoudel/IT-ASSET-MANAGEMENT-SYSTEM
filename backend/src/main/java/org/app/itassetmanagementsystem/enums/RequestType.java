@@ -5,5 +5,7 @@ public enum RequestType {
 
     REPAIR,
 
+    REPLACEMENT,
+
     RETURN
 }

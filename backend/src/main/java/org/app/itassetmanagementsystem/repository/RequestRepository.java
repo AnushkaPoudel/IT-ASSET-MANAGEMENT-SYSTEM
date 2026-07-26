@@ -11,4 +11,6 @@ import java.util.List;
 public interface RequestRepository extends JpaRepository<Request, Long> {
     List<Request> findByStatus(RequestStatus status);
 
+    List<Request> findByEmployeeEmployeeId(Long employeeId);
+
 }

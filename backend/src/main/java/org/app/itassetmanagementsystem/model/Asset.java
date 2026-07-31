@@ -36,7 +36,4 @@ public class Asset {
     private String location;
     private String assetCondition;
 
-
-
-
 }

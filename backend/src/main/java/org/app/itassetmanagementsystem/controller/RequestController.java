@@ -5,7 +5,9 @@ import org.app.itassetmanagementsystem.dto.request.ManagerDecisionRequestDTO;
 import org.app.itassetmanagementsystem.dto.request.RepairRequestDTO;
 import org.app.itassetmanagementsystem.dto.request.ReplacementRequestDTO;
 import org.app.itassetmanagementsystem.dto.request.ReturnRequestDTO;
+import org.app.itassetmanagementsystem.dto.response.AssetAssignmentResponseDTO;
 import org.app.itassetmanagementsystem.dto.response.RequestResponseDTO;
+import org.app.itassetmanagementsystem.mapper.AssetAssignmentMapper;
 import org.app.itassetmanagementsystem.mapper.RequestMapper;
 import org.app.itassetmanagementsystem.model.AssetAssignment;
 import org.app.itassetmanagementsystem.model.Request;
@@ -24,15 +26,18 @@ public class RequestController {
     private final RequestService requestService;
     private final AssetAssignmentService assetAssignmentService;
     private final RequestMapper requestMapper;
+    private final AssetAssignmentMapper assetAssignmentMapper;
 
     public RequestController(
             RequestService requestService,
             AssetAssignmentService assetAssignmentService,
-            RequestMapper requestMapper) {
+            RequestMapper requestMapper,
+            AssetAssignmentMapper assetAssignmentMapper) {
 
         this.requestService = requestService;
         this.assetAssignmentService = assetAssignmentService;
         this.requestMapper = requestMapper;
+        this.assetAssignmentMapper = assetAssignmentMapper;
     }
 
     // ==========================================================
@@ -45,8 +50,7 @@ public class RequestController {
 
         Request request = requestService.raiseReturnRequest(dto);
 
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
+        return ResponseEntity.status(HttpStatus.CREATED)
                 .body(requestMapper.toResponseDTO(request));
     }
 
@@ -56,8 +60,7 @@ public class RequestController {
 
         Request request = requestService.raiseRepairRequest(dto);
 
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
+        return ResponseEntity.status(HttpStatus.CREATED)
                 .body(requestMapper.toResponseDTO(request));
     }
 
@@ -67,8 +70,7 @@ public class RequestController {
 
         Request request = requestService.raiseReplacementRequest(dto);
 
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
+        return ResponseEntity.status(HttpStatus.CREATED)
                 .body(requestMapper.toResponseDTO(request));
     }
 
@@ -120,7 +122,7 @@ public class RequestController {
     // ==========================================================
 
     @PutMapping("/replace/{requestId}/{replacementAssetId}")
-    public ResponseEntity<AssetAssignment> replaceAsset(
+    public ResponseEntity<AssetAssignmentResponseDTO> replaceAsset(
             @PathVariable Long requestId,
             @PathVariable Long replacementAssetId,
             @RequestParam String assignedBy,
@@ -133,7 +135,8 @@ public class RequestController {
                         assignedBy,
                         comments);
 
-        return ResponseEntity.ok(assignment);
+        return ResponseEntity.ok(
+                assetAssignmentMapper.toResponseDTO(assignment));
     }
 
     // ==========================================================

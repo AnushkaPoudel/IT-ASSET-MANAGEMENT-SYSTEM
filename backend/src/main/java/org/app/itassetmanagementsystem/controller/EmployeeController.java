@@ -19,8 +19,10 @@ public class EmployeeController {
     private final EmployeeService employeeService;
     private final EmployeeMapper employeeMapper;
 
-    public EmployeeController(EmployeeService employeeService,
-                              EmployeeMapper employeeMapper) {
+    public EmployeeController(
+            EmployeeService employeeService,
+            EmployeeMapper employeeMapper) {
+
         this.employeeService = employeeService;
         this.employeeMapper = employeeMapper;
     }
@@ -68,11 +70,11 @@ public class EmployeeController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<String> deleteEmployee(
+    public ResponseEntity<Void> deleteEmployee(
             @PathVariable Long id) {
 
         employeeService.deleteEmployee(id);
 
-        return ResponseEntity.ok("Employee deleted successfully.");
+        return ResponseEntity.noContent().build();
     }
 }

@@ -48,8 +48,4 @@ public class Request {
 
     private LocalDateTime updatedAt;
 
-//    private LocalDateTime managerActionDate;
-//
-//    private Long managerId;
-
 }

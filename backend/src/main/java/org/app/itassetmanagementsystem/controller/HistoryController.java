@@ -1,7 +1,11 @@
 package org.app.itassetmanagementsystem.controller;
 
-import lombok.RequiredArgsConstructor;
-import org.app.itassetmanagementsystem.dto.response.*;
+import org.app.itassetmanagementsystem.dto.response.ActiveAssignmentDTO;
+import org.app.itassetmanagementsystem.dto.response.AssetAllocationHistoryDTO;
+import org.app.itassetmanagementsystem.dto.response.DamagedAssetDTO;
+import org.app.itassetmanagementsystem.dto.response.EmployeeAssetHistoryDTO;
+import org.app.itassetmanagementsystem.dto.response.RequestHistoryDTO;
+import org.app.itassetmanagementsystem.dto.response.WarrantyReportDTO;
 import org.app.itassetmanagementsystem.service.HistoryService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -10,19 +14,20 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/history")
-@RequiredArgsConstructor
 public class HistoryController {
 
     private final HistoryService historyService;
+
+    public HistoryController(HistoryService historyService) {
+        this.historyService = historyService;
+    }
 
     @GetMapping("/employee/{employeeId}")
     public ResponseEntity<List<EmployeeAssetHistoryDTO>> getEmployeeHistory(
             @PathVariable Long employeeId) {
 
         return ResponseEntity.ok(
-                historyService.getEmployeeAssetHistory(employeeId)
-        );
-
+                historyService.getEmployeeAssetHistory(employeeId));
     }
 
     @GetMapping("/asset/{assetId}")
@@ -30,36 +35,35 @@ public class HistoryController {
             @PathVariable Long assetId) {
 
         return ResponseEntity.ok(
-                historyService.getAssetAllocationHistory(assetId)
-        );
+                historyService.getAssetAllocationHistory(assetId));
     }
+
     @GetMapping("/request/{employeeId}")
     public ResponseEntity<List<RequestHistoryDTO>> getRequestHistory(
             @PathVariable Long employeeId) {
 
         return ResponseEntity.ok(
-                historyService.getRequestHistory(employeeId)
-        );
+                historyService.getRequestHistory(employeeId));
     }
+
     @GetMapping("/assignments/active")
     public ResponseEntity<List<ActiveAssignmentDTO>> getActiveAssignments() {
 
         return ResponseEntity.ok(
-                historyService.getActiveAssignments()
-        );
+                historyService.getActiveAssignments());
     }
+
     @GetMapping("/reports/warranty")
     public ResponseEntity<List<WarrantyReportDTO>> getWarrantyReport() {
 
         return ResponseEntity.ok(
-                historyService.getWarrantyReport()
-        );
+                historyService.getWarrantyReport());
     }
+
     @GetMapping("/reports/damaged")
     public ResponseEntity<List<DamagedAssetDTO>> getDamagedAssets() {
 
         return ResponseEntity.ok(
-                historyService.getDamagedAssets()
-        );
+                historyService.getDamagedAssets());
     }
 }

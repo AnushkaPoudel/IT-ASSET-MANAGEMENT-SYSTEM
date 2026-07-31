@@ -1,24 +1,38 @@
 package org.app.itassetmanagementsystem.service;
 
-import lombok.RequiredArgsConstructor;
-import org.app.itassetmanagementsystem.dto.response.*;
+import org.app.itassetmanagementsystem.dto.response.ActiveAssignmentDTO;
+import org.app.itassetmanagementsystem.dto.response.AssetAllocationHistoryDTO;
+import org.app.itassetmanagementsystem.dto.response.DamagedAssetDTO;
+import org.app.itassetmanagementsystem.dto.response.EmployeeAssetHistoryDTO;
+import org.app.itassetmanagementsystem.dto.response.RequestHistoryDTO;
+import org.app.itassetmanagementsystem.dto.response.WarrantyReportDTO;
+import org.app.itassetmanagementsystem.enums.AssetStatus;
 import org.app.itassetmanagementsystem.enums.AssignmentStatus;
 import org.app.itassetmanagementsystem.model.AssetAssignment;
+import org.app.itassetmanagementsystem.model.Employee;
 import org.app.itassetmanagementsystem.repository.AssetAssignmentRepository;
 import org.app.itassetmanagementsystem.repository.AssetRepository;
 import org.app.itassetmanagementsystem.repository.RequestRepository;
 import org.springframework.stereotype.Service;
-import org.app.itassetmanagementsystem.enums.AssetStatus;
+
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
-@RequiredArgsConstructor
 public class HistoryServiceImpl implements HistoryService {
 
     private final AssetAssignmentRepository assignmentRepository;
     private final RequestRepository requestRepository;
     private final AssetRepository assetRepository;
+
+    public HistoryServiceImpl(
+            AssetAssignmentRepository assignmentRepository,
+            RequestRepository requestRepository,
+            AssetRepository assetRepository) {
+
+        this.assignmentRepository = assignmentRepository;
+        this.requestRepository = requestRepository;
+        this.assetRepository = assetRepository;
+    }
 
     @Override
     public List<EmployeeAssetHistoryDTO> getEmployeeAssetHistory(Long employeeId) {
@@ -35,8 +49,9 @@ public class HistoryServiceImpl implements HistoryService {
                         a.getReturnedDate(),
                         a.getStatus().name()
                 ))
-                .collect(Collectors.toList());
+                .toList();
     }
+
     @Override
     public List<AssetAllocationHistoryDTO> getAssetAllocationHistory(Long assetId) {
 
@@ -46,7 +61,7 @@ public class HistoryServiceImpl implements HistoryService {
         return assignments.stream()
                 .map(a -> new AssetAllocationHistoryDTO(
                         a.getEmployee().getEmployeeCode(),
-                        a.getEmployee().getFirstName() + " " + a.getEmployee().getLastName(),
+                        getEmployeeFullName(a.getEmployee()),
                         a.getEmployee().getDepartment(),
                         a.getAssignedDate(),
                         a.getReturnedDate(),
@@ -54,6 +69,7 @@ public class HistoryServiceImpl implements HistoryService {
                 ))
                 .toList();
     }
+
     @Override
     public List<RequestHistoryDTO> getRequestHistory(Long employeeId) {
 
@@ -71,6 +87,7 @@ public class HistoryServiceImpl implements HistoryService {
                 ))
                 .toList();
     }
+
     @Override
     public List<ActiveAssignmentDTO> getActiveAssignments() {
 
@@ -79,7 +96,7 @@ public class HistoryServiceImpl implements HistoryService {
                 .map(a -> new ActiveAssignmentDTO(
                         a.getAssignmentId(),
                         a.getEmployee().getEmployeeCode(),
-                        a.getEmployee().getFirstName() + " " + a.getEmployee().getLastName(),
+                        getEmployeeFullName(a.getEmployee()),
                         a.getAsset().getAssetCode(),
                         a.getAsset().getAssetName(),
                         a.getAsset().getCategory(),
@@ -89,6 +106,7 @@ public class HistoryServiceImpl implements HistoryService {
                 ))
                 .toList();
     }
+
     @Override
     public List<WarrantyReportDTO> getWarrantyReport() {
 
@@ -106,6 +124,7 @@ public class HistoryServiceImpl implements HistoryService {
                 ))
                 .toList();
     }
+
     @Override
     public List<DamagedAssetDTO> getDamagedAssets() {
 
@@ -122,5 +141,9 @@ public class HistoryServiceImpl implements HistoryService {
                         asset.getStatus().name()
                 ))
                 .toList();
+    }
+
+    private String getEmployeeFullName(Employee employee) {
+        return employee.getFirstName() + " " + employee.getLastName();
     }
 }

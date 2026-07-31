@@ -19,7 +19,10 @@ public class AssetController {
     private final AssetService assetService;
     private final AssetMapper assetMapper;
 
-    public AssetController(AssetService assetService, AssetMapper assetMapper) {
+    public AssetController(
+            AssetService assetService,
+            AssetMapper assetMapper) {
+
         this.assetService = assetService;
         this.assetMapper = assetMapper;
     }
@@ -29,12 +32,11 @@ public class AssetController {
             @Valid @RequestBody AssetRequestDTO assetRequestDTO) {
 
         Asset asset = assetMapper.toEntity(assetRequestDTO);
+
         Asset savedAsset = assetService.saveAsset(asset);
 
-        return new ResponseEntity<>(
-                assetMapper.toResponseDTO(savedAsset),
-                HttpStatus.CREATED
-        );
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(assetMapper.toResponseDTO(savedAsset));
     }
 
     @GetMapping
@@ -43,8 +45,7 @@ public class AssetController {
         List<Asset> assets = assetService.getAllAssets();
 
         return ResponseEntity.ok(
-                assetMapper.toResponseDTOList(assets)
-        );
+                assetMapper.toResponseDTOList(assets));
     }
 
     @GetMapping("/{id}")
@@ -54,8 +55,7 @@ public class AssetController {
         Asset asset = assetService.getAssetById(id);
 
         return ResponseEntity.ok(
-                assetMapper.toResponseDTO(asset)
-        );
+                assetMapper.toResponseDTO(asset));
     }
 
     @PutMapping("/{id}")
@@ -68,16 +68,16 @@ public class AssetController {
         Asset updatedAsset = assetService.updateAsset(id, asset);
 
         return ResponseEntity.ok(
-                assetMapper.toResponseDTO(updatedAsset)
-        );
+                assetMapper.toResponseDTO(updatedAsset));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<String> deleteAsset(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteAsset(
+            @PathVariable Long id) {
 
         assetService.deleteAsset(id);
 
-        return ResponseEntity.ok("Asset deleted successfully.");
+        return ResponseEntity.noContent().build();
     }
 
     @PutMapping("/repair/start/{requestId}")
@@ -87,8 +87,7 @@ public class AssetController {
         Asset repairedAsset = assetService.startRepair(requestId);
 
         return ResponseEntity.ok(
-                assetMapper.toResponseDTO(repairedAsset)
-        );
+                assetMapper.toResponseDTO(repairedAsset));
     }
 
     @PutMapping("/repair/complete/{requestId}")
@@ -98,7 +97,6 @@ public class AssetController {
         Asset repairedAsset = assetService.completeRepair(requestId);
 
         return ResponseEntity.ok(
-                assetMapper.toResponseDTO(repairedAsset)
-        );
+                assetMapper.toResponseDTO(repairedAsset));
     }
 }

@@ -1,18 +1,21 @@
 package org.app.itassetmanagementsystem.controller;
 
 import jakarta.validation.Valid;
-import org.app.itassetmanagementsystem.dto.ManagerActionRequest;
-import org.app.itassetmanagementsystem.dto.RepairRequestDTO;
-import org.app.itassetmanagementsystem.dto.ReturnRequestDTO;
+import org.app.itassetmanagementsystem.dto.request.ManagerDecisionRequestDTO;
+import org.app.itassetmanagementsystem.dto.request.RepairRequestDTO;
+import org.app.itassetmanagementsystem.dto.request.ReplacementRequestDTO;
+import org.app.itassetmanagementsystem.dto.request.ReturnRequestDTO;
+import org.app.itassetmanagementsystem.dto.response.RequestResponseDTO;
+import org.app.itassetmanagementsystem.mapper.RequestMapper;
 import org.app.itassetmanagementsystem.model.AssetAssignment;
 import org.app.itassetmanagementsystem.model.Request;
+import org.app.itassetmanagementsystem.service.AssetAssignmentService;
 import org.app.itassetmanagementsystem.service.RequestService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.app.itassetmanagementsystem.dto.ReplacementRequestDTO;
+
 import java.util.List;
-import org.app.itassetmanagementsystem.service.AssetAssignmentService;
 
 @RestController
 @RequestMapping("/requests")
@@ -20,99 +23,102 @@ public class RequestController {
 
     private final RequestService requestService;
     private final AssetAssignmentService assetAssignmentService;
+    private final RequestMapper requestMapper;
+
     public RequestController(
             RequestService requestService,
-            AssetAssignmentService assetAssignmentService) {
+            AssetAssignmentService assetAssignmentService,
+            RequestMapper requestMapper) {
 
         this.requestService = requestService;
         this.assetAssignmentService = assetAssignmentService;
+        this.requestMapper = requestMapper;
     }
 
-    @PostMapping
-    public ResponseEntity<Request> raiseRequest(@RequestBody Request request){
+    // ==========================================================
+    // Request Creation
+    // ==========================================================
 
-        Request savedRequest =
-                requestService.raiseRequest(request);
+    @PostMapping("/return")
+    public ResponseEntity<RequestResponseDTO> raiseReturnRequest(
+            @Valid @RequestBody ReturnRequestDTO dto) {
 
-        return new ResponseEntity<>(
-                savedRequest,
-                HttpStatus.CREATED);
+        Request request = requestService.raiseReturnRequest(dto);
 
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(requestMapper.toResponseDTO(request));
     }
-    @GetMapping("/pending")
-    public ResponseEntity<List<Request>> getPendingRequests(){
 
-        return ResponseEntity.ok(
-                requestService.getPendingRequests());
+    @PostMapping("/repair")
+    public ResponseEntity<RequestResponseDTO> raiseRepairRequest(
+            @Valid @RequestBody RepairRequestDTO dto) {
 
+        Request request = requestService.raiseRepairRequest(dto);
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(requestMapper.toResponseDTO(request));
     }
+
+    @PostMapping("/replacement")
+    public ResponseEntity<RequestResponseDTO> raiseReplacementRequest(
+            @Valid @RequestBody ReplacementRequestDTO dto) {
+
+        Request request = requestService.raiseReplacementRequest(dto);
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(requestMapper.toResponseDTO(request));
+    }
+
+    // ==========================================================
+    // Request Approval
+    // ==========================================================
 
     @PutMapping("/{id}/approve")
-    public ResponseEntity<Request> approveRequest(
+    public ResponseEntity<RequestResponseDTO> approveRequest(
             @PathVariable Long id,
-            @RequestBody ManagerActionRequest request){
+            @Valid @RequestBody ManagerDecisionRequestDTO request) {
 
-        return ResponseEntity.ok(
-
+        Request updatedRequest =
                 requestService.approveRequest(
                         id,
-                        request.getManagerComments()));
+                        request.getManagerComments());
 
+        return ResponseEntity.ok(
+                requestMapper.toResponseDTO(updatedRequest));
     }
 
     @PutMapping("/{id}/reject")
-    public ResponseEntity<Request> rejectRequest(
+    public ResponseEntity<RequestResponseDTO> rejectRequest(
             @PathVariable Long id,
-            @RequestBody ManagerActionRequest request){
+            @Valid @RequestBody ManagerDecisionRequestDTO request) {
 
-        return ResponseEntity.ok(
-
+        Request updatedRequest =
                 requestService.rejectRequest(
                         id,
-                        request.getManagerComments()));
+                        request.getManagerComments());
 
+        return ResponseEntity.ok(
+                requestMapper.toResponseDTO(updatedRequest));
     }
+
     @PutMapping("/{requestId}/return/approve")
-    public ResponseEntity<Request> approveReturnRequest(
+    public ResponseEntity<RequestResponseDTO> approveReturnRequest(
             @PathVariable Long requestId) {
 
-        return ResponseEntity.ok(
-                requestService.approveReturnRequest(requestId)
-        );
-    }
-    @PostMapping("/return")
-    public ResponseEntity<Request> raiseReturnRequest(
-            @RequestBody ReturnRequestDTO dto) {
+        Request request =
+                requestService.approveReturnRequest(requestId);
 
         return ResponseEntity.ok(
-                requestService.raiseReturnRequest(dto)
-        );
+                requestMapper.toResponseDTO(request));
     }
-    @PostMapping("/repair")
-    public ResponseEntity<Request> raiseRepairRequest(
-            @Valid @RequestBody RepairRequestDTO dto) {
 
-        return ResponseEntity.ok(
-                requestService.raiseRepairRequest(dto)
-        );
-    }
-    @GetMapping("/{id}")
-    public ResponseEntity<Request> getRequestById(
-            @PathVariable Long id) {
+    // ==========================================================
+    // Replacement Workflow
+    // ==========================================================
 
-        return ResponseEntity.ok(
-                requestService.getRequestById(id)
-        );
-
-    }
-    @PostMapping("/replacement")
-    public ResponseEntity<Request> raiseReplacementRequest(
-            @Valid @RequestBody ReplacementRequestDTO dto) {
-
-        return ResponseEntity.ok(
-                requestService.raiseReplacementRequest(dto)
-        );
-    }
     @PutMapping("/replace/{requestId}/{replacementAssetId}")
     public ResponseEntity<AssetAssignment> replaceAsset(
             @PathVariable Long requestId,
@@ -120,13 +126,36 @@ public class RequestController {
             @RequestParam String assignedBy,
             @RequestParam String comments) {
 
-        return ResponseEntity.ok(
+        AssetAssignment assignment =
                 assetAssignmentService.replaceAsset(
                         requestId,
                         replacementAssetId,
                         assignedBy,
-                        comments
-                )
-        );
+                        comments);
+
+        return ResponseEntity.ok(assignment);
+    }
+
+    // ==========================================================
+    // Retrieval
+    // ==========================================================
+
+    @GetMapping("/pending")
+    public ResponseEntity<List<RequestResponseDTO>> getPendingRequests() {
+
+        List<Request> requests = requestService.getPendingRequests();
+
+        return ResponseEntity.ok(
+                requestMapper.toResponseDTOList(requests));
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<RequestResponseDTO> getRequestById(
+            @PathVariable Long id) {
+
+        Request request = requestService.getRequestById(id);
+
+        return ResponseEntity.ok(
+                requestMapper.toResponseDTO(request));
     }
 }

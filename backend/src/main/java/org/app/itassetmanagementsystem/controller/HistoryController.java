@@ -1,7 +1,7 @@
 package org.app.itassetmanagementsystem.controller;
 
 import lombok.RequiredArgsConstructor;
-import org.app.itassetmanagementsystem.dto.*;
+import org.app.itassetmanagementsystem.dto.response.*;
 import org.app.itassetmanagementsystem.service.HistoryService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

@@ -1,6 +1,6 @@
 package org.app.itassetmanagementsystem.service;
 
-import org.app.itassetmanagementsystem.dto.*;
+import org.app.itassetmanagementsystem.dto.response.*;
 
 import java.util.List;
 

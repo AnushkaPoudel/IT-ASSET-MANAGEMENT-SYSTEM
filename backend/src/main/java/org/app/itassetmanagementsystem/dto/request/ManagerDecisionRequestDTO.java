@@ -1,11 +1,11 @@
-package org.app.itassetmanagementsystem.dto;
+package org.app.itassetmanagementsystem.dto.request;
 
 import lombok.Getter;
 import lombok.Setter;
 
 @Getter
 @Setter
-public class ManagerActionRequest {
+public class ManagerDecisionRequestDTO {
 
     private String managerComments;
 

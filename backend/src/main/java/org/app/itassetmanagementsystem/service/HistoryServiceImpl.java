@@ -1,7 +1,7 @@
 package org.app.itassetmanagementsystem.service;
 
 import lombok.RequiredArgsConstructor;
-import org.app.itassetmanagementsystem.dto.*;
+import org.app.itassetmanagementsystem.dto.response.*;
 import org.app.itassetmanagementsystem.enums.AssignmentStatus;
 import org.app.itassetmanagementsystem.model.AssetAssignment;
 import org.app.itassetmanagementsystem.repository.AssetAssignmentRepository;

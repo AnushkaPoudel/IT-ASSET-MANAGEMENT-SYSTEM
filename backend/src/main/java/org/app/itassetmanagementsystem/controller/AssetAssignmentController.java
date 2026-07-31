@@ -1,10 +1,11 @@
 package org.app.itassetmanagementsystem.controller;
-import org.app.itassetmanagementsystem.dto.AssignAssetRequest;
+
+import jakarta.validation.Valid;
+import org.app.itassetmanagementsystem.dto.request.AssignAssetRequestDTO;
+import org.app.itassetmanagementsystem.dto.response.AssetAssignmentResponseDTO;
+import org.app.itassetmanagementsystem.mapper.AssetAssignmentMapper;
 import org.app.itassetmanagementsystem.model.AssetAssignment;
 import org.app.itassetmanagementsystem.service.AssetAssignmentService;
-import org.app.itassetmanagementsystem.dto.AssignAssetRequest;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -13,68 +14,74 @@ import java.util.List;
 @RequestMapping("/assignments")
 public class AssetAssignmentController {
 
-    private final AssetAssignmentService assetAssignmentService;
+    private final AssetAssignmentService assignmentService;
+    private final AssetAssignmentMapper assignmentMapper;
 
     public AssetAssignmentController(
-            AssetAssignmentService assetAssignmentService) {
+            AssetAssignmentService assignmentService,
+            AssetAssignmentMapper assignmentMapper) {
 
-        this.assetAssignmentService = assetAssignmentService;
+        this.assignmentService = assignmentService;
+        this.assignmentMapper = assignmentMapper;
     }
 
     @PostMapping
-    public ResponseEntity<AssetAssignment> assignAsset(
-            @RequestBody AssignAssetRequest request){
+    public AssetAssignmentResponseDTO assignAsset(
+            @Valid @RequestBody AssignAssetRequestDTO request) {
 
-        return new ResponseEntity<>(
+        AssetAssignment assignment =
+                assignmentService.assignAsset(request);
 
-                assetAssignmentService.assignAsset(request),
-
-                HttpStatus.CREATED);
-
+        return assignmentMapper.toResponseDTO(assignment);
     }
 
     @GetMapping("/employee/{employeeId}")
-    public ResponseEntity<List<AssetAssignment>>
-    getAssignmentsByEmployee(
-            @PathVariable Long employeeId){
+    public List<AssetAssignmentResponseDTO> getAssignmentsByEmployee(
+            @PathVariable Long employeeId) {
 
-        return ResponseEntity.ok(
-
-                assetAssignmentService
-                        .getAssignmentsByEmployee(employeeId));
-
+        return assignmentMapper.toResponseDTOList(
+                assignmentService.getAssignmentsByEmployee(employeeId));
     }
 
     @GetMapping("/active")
-    public ResponseEntity<List<AssetAssignment>>
-    getActiveAssignments(){
+    public List<AssetAssignmentResponseDTO> getActiveAssignments() {
 
-        return ResponseEntity.ok(
-
-                assetAssignmentService
-                        .getActiveAssignments());
-
+        return assignmentMapper.toResponseDTOList(
+                assignmentService.getActiveAssignments());
     }
 
-    @GetMapping("/history/{assetId}")
-    public ResponseEntity<List<AssetAssignment>>
-    getAssetHistory(
-            @PathVariable Long assetId){
+    @GetMapping("/asset/{assetId}")
+    public List<AssetAssignmentResponseDTO> getAssetHistory(
+            @PathVariable Long assetId) {
 
-        return ResponseEntity.ok(
-
-                assetAssignmentService
-                        .getAssetHistory(assetId));
-
+        return assignmentMapper.toResponseDTOList(
+                assignmentService.getAssetHistory(assetId));
     }
+
     @PutMapping("/{assignmentId}/return")
-    public ResponseEntity<AssetAssignment> returnAsset(
+    public AssetAssignmentResponseDTO returnAsset(
             @PathVariable Long assignmentId) {
 
         AssetAssignment assignment =
-                assetAssignmentService.returnAsset(assignmentId);
+                assignmentService.returnAsset(assignmentId);
 
-        return ResponseEntity.ok(assignment);
+        return assignmentMapper.toResponseDTO(assignment);
     }
 
+    @PutMapping("/replace")
+    public AssetAssignmentResponseDTO replaceAsset(
+            @RequestParam Long requestId,
+            @RequestParam Long replacementAssetId,
+            @RequestParam String assignedBy,
+            @RequestParam(required = false) String comments) {
+
+        AssetAssignment assignment =
+                assignmentService.replaceAsset(
+                        requestId,
+                        replacementAssetId,
+                        assignedBy,
+                        comments);
+
+        return assignmentMapper.toResponseDTO(assignment);
+    }
 }

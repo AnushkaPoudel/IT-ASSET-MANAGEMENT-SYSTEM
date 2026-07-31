@@ -19,16 +19,16 @@ public class AssetAssignment {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long assignmentId;
 
-    @ManyToOne
-    @JoinColumn(name="employee_id")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "employee_id", nullable = false)
     private Employee employee;
 
-    @ManyToOne
-    @JoinColumn(name="asset_id")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "asset_id", nullable = false)
     private Asset asset;
 
-    @ManyToOne
-    @JoinColumn(name = "request_id")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "request_id", nullable = false)
     private Request request;
 
     private LocalDate assignedDate;
@@ -42,6 +42,7 @@ public class AssetAssignment {
 
     private String assignedBy;
 
+    @Column(length = 500)
     private String comments;
 
 }

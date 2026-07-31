@@ -5,7 +5,6 @@ import org.app.itassetmanagementsystem.model.AssetAssignment;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 import java.util.Optional;
-import org.app.itassetmanagementsystem.enums.AssignmentStatus;
 import java.util.List;
 
 @Repository

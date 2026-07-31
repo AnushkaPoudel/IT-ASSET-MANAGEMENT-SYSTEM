@@ -1,10 +1,11 @@
 package org.app.itassetmanagementsystem.service;
 
-
+import org.app.itassetmanagementsystem.exception.DuplicateResourceException;
 import org.app.itassetmanagementsystem.exception.EmployeeNotFoundException;
 import org.app.itassetmanagementsystem.model.Employee;
 import org.app.itassetmanagementsystem.repository.EmployeeRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -18,7 +19,11 @@ public class EmployeeServiceImpl implements EmployeeService {
     }
 
     @Override
+    @Transactional
     public Employee saveEmployee(Employee employee) {
+
+        validateDuplicateEmployee(employee);
+
         return employeeRepository.save(employee);
     }
 
@@ -30,17 +35,16 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Override
     public Employee getEmployeeById(Long id) {
 
-        return employeeRepository.findById(id)
-                .orElseThrow(() ->
-                        new EmployeeNotFoundException(id));
+        return getEmployeeByIdOrThrow(id);
     }
 
     @Override
+    @Transactional
     public Employee updateEmployee(Long id, Employee employee) {
 
-        Employee existingEmployee = employeeRepository.findById(id)
-                .orElseThrow(() ->
-                        new EmployeeNotFoundException(id));
+        Employee existingEmployee = getEmployeeByIdOrThrow(id);
+
+        validateDuplicateEmployeeForUpdate(id, employee);
 
         existingEmployee.setEmployeeCode(employee.getEmployeeCode());
         existingEmployee.setFirstName(employee.getFirstName());
@@ -57,14 +61,46 @@ public class EmployeeServiceImpl implements EmployeeService {
     }
 
     @Override
+    @Transactional
     public void deleteEmployee(Long id) {
 
-        Employee employee = employeeRepository.findById(id)
-                .orElseThrow(() ->
-                        new EmployeeNotFoundException(id));
+        Employee employee = getEmployeeByIdOrThrow(id);
 
         employeeRepository.delete(employee);
-
     }
 
+    private Employee getEmployeeByIdOrThrow(Long id) {
+
+        return employeeRepository.findById(id)
+                .orElseThrow(() ->
+                        new EmployeeNotFoundException(id));
+    }
+
+    private void validateDuplicateEmployee(Employee employee) {
+
+        if (employeeRepository.existsByEmail(employee.getEmail())) {
+            throw new DuplicateResourceException("Employee email already exists.");
+        }
+
+        if (employeeRepository.existsByEmployeeCode(employee.getEmployeeCode())) {
+            throw new DuplicateResourceException("Employee code already exists.");
+        }
+    }
+
+    private void validateDuplicateEmployeeForUpdate(Long id, Employee employee) {
+
+        employeeRepository.findByEmail(employee.getEmail())
+                .ifPresent(existingEmployee -> {
+                    if (!existingEmployee.getEmployeeId().equals(id)) {
+                        throw new DuplicateResourceException("Employee email already exists.");
+                    }
+                });
+
+        employeeRepository.findByEmployeeCode(employee.getEmployeeCode())
+                .ifPresent(existingEmployee -> {
+                    if (!existingEmployee.getEmployeeId().equals(id)) {
+                        throw new DuplicateResourceException("Employee code already exists.");
+                    }
+                });
+    }
 }

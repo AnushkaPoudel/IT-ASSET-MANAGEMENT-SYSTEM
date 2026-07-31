@@ -1,0 +1,78 @@
+package org.app.itassetmanagementsystem.mapper;
+
+import org.app.itassetmanagementsystem.dto.request.EmployeeRequestDTO;
+import org.app.itassetmanagementsystem.dto.response.EmployeeResponseDTO;
+import org.app.itassetmanagementsystem.model.Employee;
+import org.springframework.stereotype.Component;
+
+import java.util.List;
+
+@Component
+public class EmployeeMapper {
+
+    public Employee toEntity(EmployeeRequestDTO dto) {
+
+        if (dto == null) {
+            return null;
+        }
+
+        return Employee.builder()
+                .employeeCode(dto.getEmployeeCode())
+                .firstName(dto.getFirstName())
+                .lastName(dto.getLastName())
+                .email(dto.getEmail())
+                .phone(dto.getPhone())
+                .department(dto.getDepartment())
+                .designation(dto.getDesignation())
+                .joiningDate(dto.getJoiningDate())
+                .role(dto.getRole())
+                .status(dto.getStatus())
+                .build();
+    }
+
+    public EmployeeResponseDTO toResponseDTO(Employee employee) {
+
+        if (employee == null) {
+            return null;
+        }
+
+        return EmployeeResponseDTO.builder()
+                .employeeId(employee.getEmployeeId())
+                .employeeCode(employee.getEmployeeCode())
+                .firstName(employee.getFirstName())
+                .lastName(employee.getLastName())
+                .email(employee.getEmail())
+                .phone(employee.getPhone())
+                .department(employee.getDepartment())
+                .designation(employee.getDesignation())
+                .joiningDate(employee.getJoiningDate())
+                .role(employee.getRole())
+                .status(employee.getStatus())
+                .build();
+    }
+
+    public List<EmployeeResponseDTO> toResponseDTOList(List<Employee> employees) {
+
+        return employees.stream()
+                .map(this::toResponseDTO)
+                .toList();
+    }
+
+    public void updateEntity(EmployeeRequestDTO dto, Employee employee) {
+
+        if (dto == null || employee == null) {
+            return;
+        }
+
+        employee.setEmployeeCode(dto.getEmployeeCode());
+        employee.setFirstName(dto.getFirstName());
+        employee.setLastName(dto.getLastName());
+        employee.setEmail(dto.getEmail());
+        employee.setPhone(dto.getPhone());
+        employee.setDepartment(dto.getDepartment());
+        employee.setDesignation(dto.getDesignation());
+        employee.setJoiningDate(dto.getJoiningDate());
+        employee.setRole(dto.getRole());
+        employee.setStatus(dto.getStatus());
+    }
+}

@@ -1,12 +1,13 @@
 package org.app.itassetmanagementsystem.controller;
 
-import lombok.Getter;
+import jakarta.validation.Valid;
+import org.app.itassetmanagementsystem.dto.request.AssetRequestDTO;
+import org.app.itassetmanagementsystem.dto.response.AssetResponseDTO;
+import org.app.itassetmanagementsystem.mapper.AssetMapper;
 import org.app.itassetmanagementsystem.model.Asset;
-import org.app.itassetmanagementsystem.repository.AssetRepository;
 import org.app.itassetmanagementsystem.service.AssetService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Repository;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -16,51 +17,88 @@ import java.util.List;
 public class AssetController {
 
     private final AssetService assetService;
+    private final AssetMapper assetMapper;
 
-    public AssetController(AssetService assetService) {
+    public AssetController(AssetService assetService, AssetMapper assetMapper) {
         this.assetService = assetService;
+        this.assetMapper = assetMapper;
     }
 
     @PostMapping
-    public ResponseEntity<Asset> addAsset(@RequestBody Asset asset){
+    public ResponseEntity<AssetResponseDTO> addAsset(
+            @Valid @RequestBody AssetRequestDTO assetRequestDTO) {
+
+        Asset asset = assetMapper.toEntity(assetRequestDTO);
         Asset savedAsset = assetService.saveAsset(asset);
-        return new ResponseEntity<>(savedAsset, HttpStatus.CREATED);
+
+        return new ResponseEntity<>(
+                assetMapper.toResponseDTO(savedAsset),
+                HttpStatus.CREATED
+        );
     }
 
     @GetMapping
-    public ResponseEntity<List<Asset>> getAllAssets(){
+    public ResponseEntity<List<AssetResponseDTO>> getAllAssets() {
 
-        return ResponseEntity.ok(assetService.getAllAssets());
+        List<Asset> assets = assetService.getAllAssets();
+
+        return ResponseEntity.ok(
+                assetMapper.toResponseDTOList(assets)
+        );
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Asset> getAssetById(@PathVariable Long id){
-        return ResponseEntity.ok(assetService.getAssetById(id));
+    public ResponseEntity<AssetResponseDTO> getAssetById(
+            @PathVariable Long id) {
+
+        Asset asset = assetService.getAssetById(id);
+
+        return ResponseEntity.ok(
+                assetMapper.toResponseDTO(asset)
+        );
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Asset> updateAsset(@PathVariable Long id, @RequestBody Asset asset){
-        return ResponseEntity.ok(assetService.updateAsset(id, asset));
+    public ResponseEntity<AssetResponseDTO> updateAsset(
+            @PathVariable Long id,
+            @Valid @RequestBody AssetRequestDTO assetRequestDTO) {
+
+        Asset asset = assetMapper.toEntity(assetRequestDTO);
+
+        Asset updatedAsset = assetService.updateAsset(id, asset);
+
+        return ResponseEntity.ok(
+                assetMapper.toResponseDTO(updatedAsset)
+        );
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<String> deleteAsset(@PathVariable Long id){
-        assetService.deleteAsset(id);
-        return ResponseEntity.ok("Asset deleted successfully");
-    }
-    @PutMapping("/repair/start/{requestId}")
-    public ResponseEntity<Asset> startRepair(@PathVariable Long requestId) {
+    public ResponseEntity<String> deleteAsset(@PathVariable Long id) {
 
-        return ResponseEntity.ok(
-                assetService.startRepair(requestId)
-        );
+        assetService.deleteAsset(id);
+
+        return ResponseEntity.ok("Asset deleted successfully.");
     }
-    @PutMapping("/repair/complete/{requestId}")
-    public ResponseEntity<Asset> completeRepair(
+
+    @PutMapping("/repair/start/{requestId}")
+    public ResponseEntity<AssetResponseDTO> startRepair(
             @PathVariable Long requestId) {
 
+        Asset repairedAsset = assetService.startRepair(requestId);
+
         return ResponseEntity.ok(
-                assetService.completeRepair(requestId)
+                assetMapper.toResponseDTO(repairedAsset)
+        );
+    }
+
+    @PutMapping("/repair/complete/{requestId}")
+    public ResponseEntity<AssetResponseDTO> completeRepair(
+            @PathVariable Long requestId) {
+
+        Asset repairedAsset = assetService.completeRepair(requestId);
+
+        return ResponseEntity.ok(
+                assetMapper.toResponseDTO(repairedAsset)
         );
     }
 }

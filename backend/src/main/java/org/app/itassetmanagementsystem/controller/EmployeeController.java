@@ -1,5 +1,9 @@
 package org.app.itassetmanagementsystem.controller;
 
+import jakarta.validation.Valid;
+import org.app.itassetmanagementsystem.dto.request.EmployeeRequestDTO;
+import org.app.itassetmanagementsystem.dto.response.EmployeeResponseDTO;
+import org.app.itassetmanagementsystem.mapper.EmployeeMapper;
 import org.app.itassetmanagementsystem.model.Employee;
 import org.app.itassetmanagementsystem.service.EmployeeService;
 import org.springframework.http.HttpStatus;
@@ -13,49 +17,62 @@ import java.util.List;
 public class EmployeeController {
 
     private final EmployeeService employeeService;
+    private final EmployeeMapper employeeMapper;
 
-    public EmployeeController(EmployeeService employeeService) {
+    public EmployeeController(EmployeeService employeeService,
+                              EmployeeMapper employeeMapper) {
         this.employeeService = employeeService;
+        this.employeeMapper = employeeMapper;
     }
 
     @PostMapping
-    public ResponseEntity<Employee> saveEmployee(@RequestBody Employee employee) {
+    public ResponseEntity<EmployeeResponseDTO> saveEmployee(
+            @Valid @RequestBody EmployeeRequestDTO employeeRequestDTO) {
 
-        Employee savedEmployee = employeeService.saveEmployee(employee);
+        Employee savedEmployee = employeeService.saveEmployee(
+                employeeMapper.toEntity(employeeRequestDTO));
 
-        return new ResponseEntity<>(savedEmployee, HttpStatus.CREATED);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(employeeMapper.toResponseDTO(savedEmployee));
     }
 
     @GetMapping
-    public ResponseEntity<List<Employee>> getAllEmployees() {
+    public ResponseEntity<List<EmployeeResponseDTO>> getAllEmployees() {
 
-        return ResponseEntity.ok(employeeService.getAllEmployees());
-
+        return ResponseEntity.ok(
+                employeeMapper.toResponseDTOList(
+                        employeeService.getAllEmployees()));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Employee> getEmployeeById(@PathVariable Long id) {
+    public ResponseEntity<EmployeeResponseDTO> getEmployeeById(
+            @PathVariable Long id) {
 
-        return ResponseEntity.ok(employeeService.getEmployeeById(id));
+        Employee employee = employeeService.getEmployeeById(id);
 
+        return ResponseEntity.ok(
+                employeeMapper.toResponseDTO(employee));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Employee> updateEmployee(
+    public ResponseEntity<EmployeeResponseDTO> updateEmployee(
             @PathVariable Long id,
-            @RequestBody Employee employee) {
+            @Valid @RequestBody EmployeeRequestDTO employeeRequestDTO) {
 
-        return ResponseEntity.ok(employeeService.updateEmployee(id, employee));
+        Employee updatedEmployee = employeeService.updateEmployee(
+                id,
+                employeeMapper.toEntity(employeeRequestDTO));
 
+        return ResponseEntity.ok(
+                employeeMapper.toResponseDTO(updatedEmployee));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<String> deleteEmployee(@PathVariable Long id) {
+    public ResponseEntity<String> deleteEmployee(
+            @PathVariable Long id) {
 
         employeeService.deleteEmployee(id);
 
-        return ResponseEntity.ok("Employee deleted successfully");
-
+        return ResponseEntity.ok("Employee deleted successfully.");
     }
-
 }

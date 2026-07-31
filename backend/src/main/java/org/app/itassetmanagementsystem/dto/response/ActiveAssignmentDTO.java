@@ -1,4 +1,4 @@
-package org.app.itassetmanagementsystem.dto;
+package org.app.itassetmanagementsystem.dto.response;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

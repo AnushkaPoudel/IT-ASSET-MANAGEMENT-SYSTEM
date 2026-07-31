@@ -1,4 +1,4 @@
-package org.app.itassetmanagementsystem.dto;
+package org.app.itassetmanagementsystem.dto.response;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -9,13 +9,13 @@ import java.time.LocalDate;
 @Getter
 @Setter
 @AllArgsConstructor
-public class EmployeeAssetHistoryDTO {
+public class AssetAllocationHistoryDTO {
 
-    private String assetCode;
+    private String employeeCode;
 
-    private String assetName;
+    private String employeeName;
 
-    private String category;
+    private String department;
 
     private LocalDate assignedDate;
 

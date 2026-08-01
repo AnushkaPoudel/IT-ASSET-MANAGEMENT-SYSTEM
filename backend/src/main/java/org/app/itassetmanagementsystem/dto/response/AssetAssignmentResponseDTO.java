@@ -17,17 +17,21 @@ public class AssetAssignmentResponseDTO {
 
     private Long assignmentId;
 
+    // Employee
     private Long employeeId;
     private String employeeCode;
     private String employeeName;
 
+    // Asset
     private Long assetId;
     private String assetCode;
     private String assetName;
 
+    // Request
     private Long requestId;
     private RequestType requestType;
 
+    // Assignment
     private LocalDate assignedDate;
     private LocalDate expectedReturnDate;
     private LocalDate returnedDate;
@@ -35,7 +39,6 @@ public class AssetAssignmentResponseDTO {
     private AssignmentStatus status;
 
     private String assignedBy;
-
     private String comments;
 
 }

@@ -38,6 +38,7 @@ public class EmployeeMapper {
             return null;
         }
 
+
         return EmployeeResponseDTO.builder()
                 .employeeId(employee.getEmployeeId())
                 .employeeCode(employee.getEmployeeCode())
@@ -57,12 +58,7 @@ public class EmployeeMapper {
                                 : null)
 
                 .managerName(
-                        employee.getManager() != null
-                                ? employee.getManager().getFirstName() +
-                                  (employee.getManager().getLastName() != null
-                                   ? " " + employee.getManager().getLastName()
-                                   : "")
-                                : null)
+                        getEmployeeFullName(employee.getManager()))
 
                 .build();
     }
@@ -92,5 +88,23 @@ public class EmployeeMapper {
         employee.setStatus(dto.getStatus());
 
         // Manager is intentionally updated in the Service layer.
+    }
+    private String getEmployeeFullName(Employee employee) {
+
+        if (employee == null) {
+            return null;
+        }
+
+        String firstName =
+                employee.getFirstName() == null
+                        ? ""
+                        : employee.getFirstName();
+
+        String lastName =
+                employee.getLastName() == null
+                        ? ""
+                        : employee.getLastName();
+
+        return (firstName + " " + lastName).trim();
     }
 }

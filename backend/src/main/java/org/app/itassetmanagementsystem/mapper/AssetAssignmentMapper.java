@@ -1,8 +1,10 @@
 package org.app.itassetmanagementsystem.mapper;
 
 import org.app.itassetmanagementsystem.dto.response.AssetAssignmentResponseDTO;
+import org.app.itassetmanagementsystem.model.Asset;
 import org.app.itassetmanagementsystem.model.AssetAssignment;
 import org.app.itassetmanagementsystem.model.Employee;
+import org.app.itassetmanagementsystem.model.Request;
 import org.springframework.stereotype.Component;
 
 import java.util.Collections;
@@ -18,20 +20,28 @@ public class AssetAssignmentMapper {
             return null;
         }
 
+        Employee employee = assignment.getEmployee();
+        Asset asset = assignment.getAsset();
+        Request request = assignment.getRequest();
+
         return AssetAssignmentResponseDTO.builder()
                 .assignmentId(assignment.getAssignmentId())
 
-                .employeeId(assignment.getEmployee().getEmployeeId())
-                .employeeCode(assignment.getEmployee().getEmployeeCode())
-                .employeeName(getEmployeeFullName(assignment.getEmployee()))
+                // Employee
+                .employeeId(employee != null ? employee.getEmployeeId() : null)
+                .employeeCode(employee != null ? employee.getEmployeeCode() : null)
+                .employeeName(getEmployeeFullName(employee))
 
-                .assetId(assignment.getAsset().getId())
-                .assetCode(assignment.getAsset().getAssetCode())
-                .assetName(assignment.getAsset().getAssetName())
+                // Asset
+                .assetId(asset != null ? asset.getId() : null)
+                .assetCode(asset != null ? asset.getAssetCode() : null)
+                .assetName(asset != null ? asset.getAssetName() : null)
 
-                .requestId(assignment.getRequest().getRequestId())
-                .requestType(assignment.getRequest().getRequestType())
+                // Request
+                .requestId(request != null ? request.getRequestId() : null)
+                .requestType(request != null ? request.getRequestType() : null)
 
+                // Assignment
                 .assignedDate(assignment.getAssignedDate())
                 .expectedReturnDate(assignment.getExpectedReturnDate())
                 .returnedDate(assignment.getReturnedDate())

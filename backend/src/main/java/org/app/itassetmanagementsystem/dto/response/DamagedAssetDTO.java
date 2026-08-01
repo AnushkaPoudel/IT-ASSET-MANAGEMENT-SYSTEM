@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
 import org.app.itassetmanagementsystem.enums.AssetCategory;
+import org.app.itassetmanagementsystem.enums.AssetStatus;
 
 @Getter
 @Setter
@@ -24,5 +25,5 @@ public class DamagedAssetDTO {
 
     private String assetCondition;
 
-    private String status;
+    private AssetStatus status;
 }

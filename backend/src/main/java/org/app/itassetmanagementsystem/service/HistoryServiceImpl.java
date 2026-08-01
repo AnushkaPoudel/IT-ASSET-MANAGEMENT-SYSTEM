@@ -67,7 +67,7 @@ public class HistoryServiceImpl implements HistoryService {
                         assignment.getEmployee().getDepartment(),
                         assignment.getAssignedDate(),
                         assignment.getReturnedDate(),
-                        assignment.getStatus().name()
+                        assignment.getStatus()
                 ))
                 .toList();
     }
@@ -80,12 +80,12 @@ public class HistoryServiceImpl implements HistoryService {
                 .stream()
                 .map(request -> new RequestHistoryDTO(
                         request.getRequestId(),
-                        request.getRequestType().name(),
+                        request.getRequestType(),
                         request.getAsset() != null ? request.getAsset().getAssetCode() : null,
                         request.getPriority() != null
-                                ? request.getPriority().name()
+                                ? request.getPriority()
                                 : null,
-                        request.getStatus().name(),
+                        request.getStatus(),
                         request.getReason(),
                         request.getCreatedAt(),
                         request.getUpdatedAt()
@@ -127,7 +127,7 @@ public class HistoryServiceImpl implements HistoryService {
                         asset.getModel(),
                         asset.getPurchaseDate(),
                         asset.getWarrantyExpiry(),
-                        asset.getStatus().name()
+                        asset.getStatus()
                 ))
                 .toList();
     }
@@ -146,7 +146,7 @@ public class HistoryServiceImpl implements HistoryService {
                         asset.getModel(),
                         asset.getLocation(),
                         asset.getAssetCondition(),
-                        asset.getStatus().name()
+                        asset.getStatus()
                 ))
                 .toList();
     }

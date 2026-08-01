@@ -53,7 +53,9 @@ public class AssetMapper {
     }
 
     public List<AssetResponseDTO> toResponseDTOList(List<Asset> assets) {
-
+        if (assets == null) {
+            return List.of();
+        }
         return assets.stream()
                 .map(this::toResponseDTO)
                 .toList();

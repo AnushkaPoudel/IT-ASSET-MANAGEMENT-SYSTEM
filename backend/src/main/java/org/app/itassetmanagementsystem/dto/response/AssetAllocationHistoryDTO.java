@@ -3,6 +3,7 @@ package org.app.itassetmanagementsystem.dto.response;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
+import org.app.itassetmanagementsystem.enums.AssignmentStatus;
 
 import java.time.LocalDate;
 
@@ -21,5 +22,5 @@ public class AssetAllocationHistoryDTO {
 
     private LocalDate returnedDate;
 
-    private String assignmentStatus;
+    private AssignmentStatus assignmentStatus;
 }

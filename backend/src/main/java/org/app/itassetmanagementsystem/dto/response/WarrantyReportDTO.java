@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
 import org.app.itassetmanagementsystem.enums.AssetCategory;
+import org.app.itassetmanagementsystem.enums.AssetStatus;
 
 import java.time.LocalDate;
 
@@ -26,5 +27,5 @@ public class WarrantyReportDTO {
 
     private LocalDate warrantyExpiry;
 
-    private String status;
+    private AssetStatus status;
 }

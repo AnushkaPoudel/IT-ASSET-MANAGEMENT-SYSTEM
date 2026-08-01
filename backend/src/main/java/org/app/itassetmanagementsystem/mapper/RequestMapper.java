@@ -17,38 +17,55 @@ public class RequestMapper {
             return null;
         }
 
-        final Employee employee = request.getEmployee();
-        final Asset asset = request.getAsset();
+        Employee employee = request.getEmployee();
+        Asset asset = request.getAsset();
 
         return RequestResponseDTO.builder()
+
+                // Request
                 .requestId(request.getRequestId())
-
-                // Employee Information
-                .employeeId(employee != null ? employee.getEmployeeId() : null)
-                .employeeCode(employee != null ? employee.getEmployeeCode() : null)
-                .employeeName(getEmployeeFullName(employee))
-
-                // Asset Information
-                .assetId(asset != null ? asset.getId() : null)
-                .assetCode(asset != null ? asset.getAssetCode() : null)
-                .assetName(asset != null ? asset.getAssetName() : null)
-                .requestedCategory(request.getRequestedCategory())
-
-                // Request Information
                 .requestType(request.getRequestType())
                 .status(request.getStatus())
                 .priority(request.getPriority())
                 .reason(request.getReason())
                 .managerComments(request.getManagerComments())
 
-                // Audit Information
+                // Employee
+                .employeeId(
+                        employee != null
+                                ? employee.getEmployeeId()
+                                : null)
+                .employeeCode(
+                        employee != null
+                                ? employee.getEmployeeCode()
+                                : null)
+                .employeeName(
+                        getEmployeeFullName(employee))
+
+                // Asset
+                .assetId(
+                        asset != null
+                                ? asset.getId()
+                                : null)
+                .assetCode(
+                        asset != null
+                                ? asset.getAssetCode()
+                                : null)
+                .assetName(
+                        asset != null
+                                ? asset.getAssetName()
+                                : null)
+                .requestedCategory(request.getRequestedCategory())
+
+                // Audit
                 .createdAt(request.getCreatedAt())
                 .updatedAt(request.getUpdatedAt())
 
                 .build();
     }
 
-    public List<RequestResponseDTO> toResponseDTOList(List<Request> requests) {
+    public List<RequestResponseDTO> toResponseDTOList(
+            List<Request> requests) {
 
         if (requests == null) {
             return List.of();
@@ -65,13 +82,15 @@ public class RequestMapper {
             return null;
         }
 
-        String firstName = employee.getFirstName() == null
-                ? ""
-                : employee.getFirstName();
+        String firstName =
+                employee.getFirstName() == null
+                        ? ""
+                        : employee.getFirstName();
 
-        String lastName = employee.getLastName() == null
-                ? ""
-                : employee.getLastName();
+        String lastName =
+                employee.getLastName() == null
+                        ? ""
+                        : employee.getLastName();
 
         return (firstName + " " + lastName).trim();
     }

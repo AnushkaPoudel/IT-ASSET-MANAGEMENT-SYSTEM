@@ -3,6 +3,9 @@ package org.app.itassetmanagementsystem.dto.response;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
+import org.app.itassetmanagementsystem.enums.Priority;
+import org.app.itassetmanagementsystem.enums.RequestStatus;
+import org.app.itassetmanagementsystem.enums.RequestType;
 
 import java.time.LocalDateTime;
 
@@ -13,13 +16,13 @@ public class RequestHistoryDTO {
 
     private Long requestId;
 
-    private String requestType;
+    private RequestType requestType;
 
     private String assetCode;
 
-    private String priority;
+    private Priority priority;
 
-    private String status;
+    private RequestStatus status;
 
     private String reason;
 

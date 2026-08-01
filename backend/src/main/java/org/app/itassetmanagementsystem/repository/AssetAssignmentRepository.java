@@ -11,10 +11,20 @@ import java.util.List;
 public interface AssetAssignmentRepository extends JpaRepository<AssetAssignment, Long> {
 
     List<AssetAssignment> findByEmployeeEmployeeId(Long employeeId);
-    List<AssetAssignment> findByStatus(AssignmentStatus status);
+
+    List<AssetAssignment> findByStatus(
+            AssignmentStatus status);
+
     List<AssetAssignment> findByAsset_Id(Long assetId);
-    Optional<AssetAssignment> findByEmployeeEmployeeIdAndStatus(
+
+    Optional<AssetAssignment>
+    findByEmployeeEmployeeIdAndStatus(
             Long employeeId,
+            AssignmentStatus status);
+
+    Optional<AssetAssignment>
+    findByAsset_IdAndStatus(
+            Long assetId,
             AssignmentStatus status);
 
 }

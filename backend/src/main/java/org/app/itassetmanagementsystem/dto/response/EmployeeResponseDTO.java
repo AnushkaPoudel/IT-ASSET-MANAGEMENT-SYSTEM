@@ -38,4 +38,14 @@ public class EmployeeResponseDTO {
     private Role role;
 
     private EmployeeStatus status;
+
+    /**
+     * Manager details returned for frontend display.
+     * These fields eliminate the need for an additional API
+     * call just to fetch manager information.
+     */
+    private Long managerId;
+
+    private String managerName;
+
 }

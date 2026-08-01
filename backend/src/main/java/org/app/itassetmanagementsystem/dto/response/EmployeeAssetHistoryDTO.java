@@ -3,6 +3,7 @@ package org.app.itassetmanagementsystem.dto.response;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
+import org.app.itassetmanagementsystem.enums.AssetCategory;
 
 import java.time.LocalDate;
 
@@ -15,7 +16,7 @@ public class EmployeeAssetHistoryDTO {
 
     private String assetName;
 
-    private String category;
+    private AssetCategory category;
 
     private LocalDate assignedDate;
 

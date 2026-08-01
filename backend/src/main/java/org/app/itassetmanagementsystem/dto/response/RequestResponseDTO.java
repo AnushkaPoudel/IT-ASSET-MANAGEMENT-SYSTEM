@@ -7,7 +7,7 @@ import lombok.NoArgsConstructor;
 import org.app.itassetmanagementsystem.enums.Priority;
 import org.app.itassetmanagementsystem.enums.RequestStatus;
 import org.app.itassetmanagementsystem.enums.RequestType;
-
+import org.app.itassetmanagementsystem.enums.AssetCategory;
 import java.time.LocalDateTime;
 
 @Data
@@ -27,6 +27,7 @@ public class RequestResponseDTO {
     private Long assetId;
     private String assetCode;
     private String assetName;
+    private AssetCategory requestedCategory;
 
     // Request Information
     private RequestType requestType;

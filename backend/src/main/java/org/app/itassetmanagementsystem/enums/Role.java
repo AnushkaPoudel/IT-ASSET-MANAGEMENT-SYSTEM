@@ -5,5 +5,5 @@ public enum Role {
 
     MANAGER,
 
-    IT_TEAM
+    ADMIN
 }

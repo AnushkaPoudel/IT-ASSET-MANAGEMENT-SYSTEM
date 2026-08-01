@@ -5,7 +5,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.app.itassetmanagementsystem.enums.AssetStatus;
-
+import org.app.itassetmanagementsystem.enums.AssetCategory;
 import java.time.LocalDate;
 
 @Data
@@ -20,7 +20,7 @@ public class AssetResponseDTO {
 
     private String assetName;
 
-    private String category;
+    private AssetCategory category;
 
     private String brand;
 

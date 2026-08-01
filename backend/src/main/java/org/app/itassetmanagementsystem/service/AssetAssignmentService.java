@@ -1,6 +1,7 @@
 package org.app.itassetmanagementsystem.service;
 
 import org.app.itassetmanagementsystem.dto.request.AssignAssetRequestDTO;
+import org.app.itassetmanagementsystem.dto.request.AssignReplacementRequestDTO;
 import org.app.itassetmanagementsystem.model.AssetAssignment;
 
 import java.util.List;
@@ -19,7 +20,5 @@ public interface AssetAssignmentService {
 
     AssetAssignment replaceAsset(
             Long requestId,
-            Long replacementAssetId,
-            String assignedBy,
-            String comments);
+            AssignReplacementRequestDTO dto);
 }

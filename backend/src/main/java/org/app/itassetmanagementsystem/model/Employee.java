@@ -1,14 +1,17 @@
 package org.app.itassetmanagementsystem.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 import org.app.itassetmanagementsystem.enums.EmployeeStatus;
 import org.app.itassetmanagementsystem.enums.Role;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
-@Table(name ="employees")
+@Table(name = "employees")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -44,5 +47,26 @@ public class Employee {
 
     @Enumerated(EnumType.STRING)
     private EmployeeStatus status;
+
+    /**
+     * Employee's reporting manager.
+     * Null means top-level employee (CEO/Admin etc.)
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(
+            name = "manager_id",
+            foreignKey = @ForeignKey(name = "fk_employee_manager"))
+    private Employee manager;
+
+    /**
+     * Employees reporting to this manager.
+     * Hidden from JSON serialization to avoid infinite recursion.
+     */
+    @JsonIgnore
+    @OneToMany(
+            mappedBy = "manager",
+            fetch = FetchType.LAZY)
+    @Builder.Default
+    private List<Employee> subordinates = new ArrayList<>();
 
 }

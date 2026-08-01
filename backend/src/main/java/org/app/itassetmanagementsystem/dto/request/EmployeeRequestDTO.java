@@ -44,4 +44,11 @@ public class EmployeeRequestDTO {
     private Role role;
 
     private EmployeeStatus status;
+
+    /**
+     * Manager selected while creating/updating an employee.
+     * Null means the employee does not report to anyone
+     * (e.g. CEO, Admin or top-level Manager).
+     */
+    private Long managerId;
 }

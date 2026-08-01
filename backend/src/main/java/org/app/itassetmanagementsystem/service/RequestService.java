@@ -4,7 +4,7 @@ import org.app.itassetmanagementsystem.dto.request.RepairRequestDTO;
 import org.app.itassetmanagementsystem.dto.request.ReplacementRequestDTO;
 import org.app.itassetmanagementsystem.dto.request.ReturnRequestDTO;
 import org.app.itassetmanagementsystem.model.Request;
-
+import org.app.itassetmanagementsystem.dto.request.NewAssetRequestDTO;
 import java.util.List;
 
 public interface RequestService {
@@ -21,13 +21,11 @@ public interface RequestService {
 
     Request raiseReplacementRequest(ReplacementRequestDTO dto);
 
-    // ==========================================================
-    // Approval Workflow
-    // ==========================================================
+    Request raiseNewAssetRequest(NewAssetRequestDTO dto);
 
-    Request approveRequest(Long requestId, String managerComments);
-
-    Request rejectRequest(Long requestId, String managerComments);
+    // ==========================================================
+    // Return Workflow
+    // ==========================================================
 
     Request approveReturnRequest(Long requestId);
 

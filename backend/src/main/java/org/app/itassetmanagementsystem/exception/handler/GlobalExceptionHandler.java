@@ -7,6 +7,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -19,56 +20,18 @@ import java.util.Map;
 public class GlobalExceptionHandler {
 
     // ==========================================================
-    // Resource Not Found Exceptions
+    // Resource Not Found Exceptions (404)
     // ==========================================================
 
-    @ExceptionHandler(EmployeeNotFoundException.class)
-    public ResponseEntity<ApiErrorResponse> handleEmployeeNotFoundException(
-            EmployeeNotFoundException ex,
-            HttpServletRequest request) {
-
-        return buildErrorResponse(
-                HttpStatus.NOT_FOUND,
-                ex.getMessage(),
-                request.getRequestURI());
-    }
-
-    @ExceptionHandler(AssetNotFoundException.class)
-    public ResponseEntity<ApiErrorResponse> handleAssetNotFoundException(
-            AssetNotFoundException ex,
-            HttpServletRequest request) {
-
-        return buildErrorResponse(
-                HttpStatus.NOT_FOUND,
-                ex.getMessage(),
-                request.getRequestURI());
-    }
-
-    @ExceptionHandler(RequestNotFoundException.class)
-    public ResponseEntity<ApiErrorResponse> handleRequestNotFoundException(
-            RequestNotFoundException ex,
-            HttpServletRequest request) {
-
-        return buildErrorResponse(
-                HttpStatus.NOT_FOUND,
-                ex.getMessage(),
-                request.getRequestURI());
-    }
-
-    @ExceptionHandler(AssetAssignmentNotFoundException.class)
-    public ResponseEntity<ApiErrorResponse> handleAssetAssignmentNotFoundException(
-            AssetAssignmentNotFoundException ex,
-            HttpServletRequest request) {
-
-        return buildErrorResponse(
-                HttpStatus.NOT_FOUND,
-                ex.getMessage(),
-                request.getRequestURI());
-    }
-
-    @ExceptionHandler(ActiveAssignmentNotFoundException.class)
-    public ResponseEntity<ApiErrorResponse> handleActiveAssignmentNotFoundException(
-            ActiveAssignmentNotFoundException ex,
+    @ExceptionHandler({
+            EmployeeNotFoundException.class,
+            AssetNotFoundException.class,
+            RequestNotFoundException.class,
+            AssetAssignmentNotFoundException.class,
+            ActiveAssignmentNotFoundException.class
+    })
+    public ResponseEntity<ApiErrorResponse> handleResourceNotFoundException(
+            RuntimeException ex,
             HttpServletRequest request) {
 
         return buildErrorResponse(
@@ -78,34 +41,42 @@ public class GlobalExceptionHandler {
     }
 
     // ==========================================================
-    // Business Exceptions
+    // Conflict Exceptions (409)
     // ==========================================================
 
-    @ExceptionHandler(DuplicateResourceException.class)
-    public ResponseEntity<ApiErrorResponse> handleDuplicateResourceException(
-            DuplicateResourceException ex,
+    @ExceptionHandler({
+            DuplicateResourceException.class,
+            AssetUnavailableException.class,
+            DataIntegrityViolationException.class
+    })
+    public ResponseEntity<ApiErrorResponse> handleConflictExceptions(
+            Exception ex,
             HttpServletRequest request) {
+
+        String message;
+
+        if (ex instanceof DataIntegrityViolationException) {
+            message = "Database constraint violation.";
+        } else {
+            message = ex.getMessage();
+        }
 
         return buildErrorResponse(
                 HttpStatus.CONFLICT,
-                ex.getMessage(),
+                message,
                 request.getRequestURI());
     }
 
-    @ExceptionHandler(AssetUnavailableException.class)
-    public ResponseEntity<ApiErrorResponse> handleAssetUnavailableException(
-            AssetUnavailableException ex,
-            HttpServletRequest request) {
+    // ==========================================================
+    // Business Rule Exceptions (400)
+    // ==========================================================
 
-        return buildErrorResponse(
-                HttpStatus.CONFLICT,
-                ex.getMessage(),
-                request.getRequestURI());
-    }
-
-    @ExceptionHandler(InvalidRequestStateException.class)
-    public ResponseEntity<ApiErrorResponse> handleInvalidRequestStateException(
-            InvalidRequestStateException ex,
+    @ExceptionHandler({
+            InvalidRequestStateException.class,
+            EmployeeOperationNotAllowedException.class
+    })
+    public ResponseEntity<ApiErrorResponse> handleBusinessRuleExceptions(
+            RuntimeException ex,
             HttpServletRequest request) {
 
         return buildErrorResponse(
@@ -115,7 +86,25 @@ public class GlobalExceptionHandler {
     }
 
     // ==========================================================
-    // Validation Exceptions
+    // Authorization Exceptions (403)
+    // ==========================================================
+
+    @ExceptionHandler({
+            UnauthorizedManagerException.class,
+            RequestOwnershipException.class
+    })
+    public ResponseEntity<ApiErrorResponse> handleAuthorizationExceptions(
+            RuntimeException ex,
+            HttpServletRequest request) {
+
+        return buildErrorResponse(
+                HttpStatus.FORBIDDEN,
+                ex.getMessage(),
+                request.getRequestURI());
+    }
+
+    // ==========================================================
+    // Validation Exceptions (400)
     // ==========================================================
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -156,41 +145,28 @@ public class GlobalExceptionHandler {
     }
 
     // ==========================================================
-    // Database Exceptions
+    // HTTP Method Exceptions (405)
     // ==========================================================
 
-    @ExceptionHandler(DataIntegrityViolationException.class)
-    public ResponseEntity<ApiErrorResponse> handleDataIntegrityViolationException(
-            DataIntegrityViolationException ex,
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ApiErrorResponse> handleMethodNotSupported(
+            HttpRequestMethodNotSupportedException ex,
             HttpServletRequest request) {
 
         return buildErrorResponse(
-                HttpStatus.CONFLICT,
-                "Database constraint violation.",
-                request.getRequestURI());
-    }
-
-    // ==========================================================
-    // General Exceptions
-    // ==========================================================
-
-    @ExceptionHandler(IllegalStateException.class)
-    public ResponseEntity<ApiErrorResponse> handleIllegalStateException(
-            IllegalStateException ex,
-            HttpServletRequest request) {
-
-        return buildErrorResponse(
-                HttpStatus.BAD_REQUEST,
+                HttpStatus.METHOD_NOT_ALLOWED,
                 ex.getMessage(),
                 request.getRequestURI());
     }
+
+    // ==========================================================
+    // Generic Exceptions (500)
+    // ==========================================================
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiErrorResponse> handleGenericException(
             Exception ex,
             HttpServletRequest request) {
-
-        ex.printStackTrace();
 
         return buildErrorResponse(
                 HttpStatus.INTERNAL_SERVER_ERROR,

@@ -42,10 +42,9 @@ public class AssetController {
     @GetMapping
     public ResponseEntity<List<AssetResponseDTO>> getAllAssets() {
 
-        List<Asset> assets = assetService.getAllAssets();
-
         return ResponseEntity.ok(
-                assetMapper.toResponseDTOList(assets));
+                assetMapper.toResponseDTOList(
+                        assetService.getAllAssets()));
     }
 
     @GetMapping("/{id}")
@@ -80,23 +79,4 @@ public class AssetController {
         return ResponseEntity.noContent().build();
     }
 
-    @PutMapping("/repair/start/{requestId}")
-    public ResponseEntity<AssetResponseDTO> startRepair(
-            @PathVariable Long requestId) {
-
-        Asset repairedAsset = assetService.startRepair(requestId);
-
-        return ResponseEntity.ok(
-                assetMapper.toResponseDTO(repairedAsset));
-    }
-
-    @PutMapping("/repair/complete/{requestId}")
-    public ResponseEntity<AssetResponseDTO> completeRepair(
-            @PathVariable Long requestId) {
-
-        Asset repairedAsset = assetService.completeRepair(requestId);
-
-        return ResponseEntity.ok(
-                assetMapper.toResponseDTO(repairedAsset));
-    }
 }

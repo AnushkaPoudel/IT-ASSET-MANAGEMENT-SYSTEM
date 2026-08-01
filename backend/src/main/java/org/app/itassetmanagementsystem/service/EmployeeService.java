@@ -16,4 +16,8 @@ public interface EmployeeService {
 
     void deleteEmployee(Long id);
 
+    /**
+     * Returns all employees having MANAGER role.
+     */
+    List<Employee> getManagers();
 }

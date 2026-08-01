@@ -9,7 +9,6 @@ import org.app.itassetmanagementsystem.service.EmployeeService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
 
 @RestController
@@ -31,8 +30,13 @@ public class EmployeeController {
     public ResponseEntity<EmployeeResponseDTO> saveEmployee(
             @Valid @RequestBody EmployeeRequestDTO employeeRequestDTO) {
 
-        Employee savedEmployee = employeeService.saveEmployee(
-                employeeMapper.toEntity(employeeRequestDTO));
+        Employee employee = employeeMapper.toEntity(employeeRequestDTO);
+
+        assignManager(
+                employee,
+                employeeRequestDTO.getManagerId());
+
+        Employee savedEmployee = employeeService.saveEmployee(employee);
 
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(employeeMapper.toResponseDTO(savedEmployee));
@@ -56,14 +60,27 @@ public class EmployeeController {
                 employeeMapper.toResponseDTO(employee));
     }
 
+    @GetMapping("/managers")
+    public ResponseEntity<List<EmployeeResponseDTO>> getManagers() {
+
+        return ResponseEntity.ok(
+                employeeMapper.toResponseDTOList(
+                        employeeService.getManagers()));
+    }
+
     @PutMapping("/{id}")
     public ResponseEntity<EmployeeResponseDTO> updateEmployee(
             @PathVariable Long id,
             @Valid @RequestBody EmployeeRequestDTO employeeRequestDTO) {
 
-        Employee updatedEmployee = employeeService.updateEmployee(
-                id,
-                employeeMapper.toEntity(employeeRequestDTO));
+        Employee employee = employeeMapper.toEntity(employeeRequestDTO);
+
+        assignManager(
+                employee,
+                employeeRequestDTO.getManagerId());
+
+        Employee updatedEmployee =
+                employeeService.updateEmployee(id, employee);
 
         return ResponseEntity.ok(
                 employeeMapper.toResponseDTO(updatedEmployee));
@@ -76,5 +93,19 @@ public class EmployeeController {
         employeeService.deleteEmployee(id);
 
         return ResponseEntity.noContent().build();
+    }
+
+    private void assignManager(
+            Employee employee,
+            Long managerId) {
+
+        if (managerId == null) {
+            return;
+        }
+
+        Employee manager =
+                employeeService.getEmployeeById(managerId);
+
+        employee.setManager(manager);
     }
 }

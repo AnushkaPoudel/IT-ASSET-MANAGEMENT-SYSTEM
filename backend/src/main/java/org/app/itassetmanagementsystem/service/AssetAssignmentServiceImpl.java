@@ -1,6 +1,7 @@
 package org.app.itassetmanagementsystem.service;
 
 import org.app.itassetmanagementsystem.dto.request.AssignAssetRequestDTO;
+import org.app.itassetmanagementsystem.dto.request.AssignReplacementRequestDTO;
 import org.app.itassetmanagementsystem.enums.AssetStatus;
 import org.app.itassetmanagementsystem.enums.AssignmentStatus;
 import org.app.itassetmanagementsystem.enums.RequestStatus;
@@ -24,9 +25,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
+@Transactional
 public class AssetAssignmentServiceImpl implements AssetAssignmentService {
 
     private final AssetAssignmentRepository assignmentRepository;
@@ -46,9 +49,15 @@ public class AssetAssignmentServiceImpl implements AssetAssignmentService {
         this.employeeRepository = employeeRepository;
     }
 
+    // ==========================================================
+    // Asset Assignment
+    // ==========================================================
+
     @Override
-    @Transactional
     public AssetAssignment assignAsset(AssignAssetRequestDTO assignRequest) {
+
+        Request request =
+                getRequestByIdOrThrow(assignRequest.getRequestId());
 
         Employee employee =
                 getEmployeeByIdOrThrow(assignRequest.getEmployeeId());
@@ -56,60 +65,104 @@ public class AssetAssignmentServiceImpl implements AssetAssignmentService {
         Asset asset =
                 getAssetByIdOrThrow(assignRequest.getAssetId());
 
-        Request request =
-                getRequestByIdOrThrow(assignRequest.getRequestId());
+        validatePendingAdminRequest(request);
 
-        validateApprovedRequest(request);
-        validateAvailableAsset(asset);
         validateRequestEmployee(request, employee);
+
+        if (request.getRequestType() == RequestType.NEW_ASSET) {
+
+            validateRequestedCategory(request, asset);
+
+            request.setAsset(asset);
+        }
+
+        validateAvailableAsset(asset);
 
         asset.setStatus(AssetStatus.ASSIGNED);
         assetRepository.save(asset);
 
         markRequestCompleted(request);
 
-        AssetAssignment assignment = createAssignment(
-                employee,
-                asset,
-                request,
-                assignRequest.getExpectedReturnDate(),
-                assignRequest.getAssignedBy(),
-                assignRequest.getComments());
+        AssetAssignment assignment =
+                createAssignment(
+                        employee,
+                        asset,
+                        request,
+                        assignRequest.getExpectedReturnDate(),
+                        assignRequest.getAssignedBy(),
+                        assignRequest.getComments());
 
         return assignmentRepository.save(assignment);
     }
 
+    // ==========================================================
+    // Retrieval
+    // ==========================================================
+
     @Override
+    @Transactional(readOnly = true)
     public List<AssetAssignment> getAssignmentsByEmployee(Long employeeId) {
+
         return assignmentRepository.findByEmployeeEmployeeId(employeeId);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<AssetAssignment> getActiveAssignments() {
+
         return assignmentRepository.findByStatus(
                 AssignmentStatus.ACTIVE);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<AssetAssignment> getAssetHistory(Long assetId) {
+
         return assignmentRepository.findByAsset_Id(assetId);
     }
 
+    // ==========================================================
+    // Return Asset
+    // ==========================================================
+
     @Override
-    @Transactional
     public AssetAssignment returnAsset(Long assignmentId) {
 
         AssetAssignment assignment =
                 getAssignmentByIdOrThrow(assignmentId);
 
         if (assignment.getStatus() == AssignmentStatus.RETURNED) {
+
             throw new InvalidRequestStateException(
                     "Asset has already been returned.");
         }
 
-        Asset asset = assignment.getAsset();
         Request request = assignment.getRequest();
 
+        if (request == null) {
+
+            throw new InvalidRequestStateException(
+                    "Assignment is not linked to a request.");
+        }
+
+        if (request.getRequestType() != RequestType.RETURN) {
+
+            throw new InvalidRequestStateException(
+                    "This assignment is not linked to a return request.");
+        }
+
+        if (request.getStatus() != RequestStatus.PENDING_ADMIN) {
+
+            throw new InvalidRequestStateException(
+                    "Return request must be approved by Admin before returning the asset.");
+        }
+
+        Asset asset = assignment.getAsset();
+        if (asset == null) {
+
+            throw new InvalidRequestStateException(
+                    "Assignment is not linked to an asset.");
+        }
         asset.setStatus(AssetStatus.AVAILABLE);
         assetRepository.save(asset);
 
@@ -120,13 +173,14 @@ public class AssetAssignmentServiceImpl implements AssetAssignmentService {
         return assignmentRepository.save(assignment);
     }
 
+    // ==========================================================
+    // Replace Asset
+    // ==========================================================
+
     @Override
-    @Transactional
     public AssetAssignment replaceAsset(
             Long requestId,
-            Long replacementAssetId,
-            String assignedBy,
-            String comments) {
+            AssignReplacementRequestDTO dto) {
 
         Request request =
                 getRequestByIdOrThrow(requestId);
@@ -137,16 +191,29 @@ public class AssetAssignmentServiceImpl implements AssetAssignmentService {
 
         Asset oldAsset = request.getAsset();
 
+        if (oldAsset == null) {
+
+            throw new InvalidRequestStateException(
+                    "Replacement request is not linked to an asset.");
+        }
+
         Asset newAsset =
-                getAssetByIdOrThrow(replacementAssetId);
+                getAssetByIdOrThrow(dto.getReplacementAssetId());
+
+        if (newAsset.getId().equals(oldAsset.getId())) {
+
+            throw new InvalidRequestStateException(
+                    "Replacement asset cannot be the same as the current asset.");
+        }
 
         validateAvailableAsset(newAsset);
 
         AssetAssignment oldAssignment =
-                getActiveAssignmentByEmployeeOrThrow(
-                        employee.getEmployeeId());
+                getActiveAssignmentByAssetOrThrow(
+                        oldAsset.getId());
 
         closeAssignment(oldAssignment);
+
         assignmentRepository.save(oldAssignment);
 
         oldAsset.setStatus(AssetStatus.DAMAGED);
@@ -155,18 +222,22 @@ public class AssetAssignmentServiceImpl implements AssetAssignmentService {
         newAsset.setStatus(AssetStatus.ASSIGNED);
         assetRepository.save(newAsset);
 
-        AssetAssignment newAssignment = createAssignment(
-                employee,
-                newAsset,
-                request,
-                oldAssignment.getExpectedReturnDate(),
-                assignedBy,
-                comments);
+        request.setAsset(newAsset);
 
         markRequestCompleted(request);
 
+        AssetAssignment newAssignment =
+                createAssignment(
+                        employee,
+                        newAsset,
+                        request,
+                        oldAssignment.getExpectedReturnDate(),
+                        dto.getAssignedBy(),
+                        dto.getComments());
+
         return assignmentRepository.save(newAssignment);
     }
+
     // ==========================================================
     // Lookup Helper Methods
     // ==========================================================
@@ -199,32 +270,34 @@ public class AssetAssignmentServiceImpl implements AssetAssignmentService {
                         new AssetAssignmentNotFoundException(assignmentId));
     }
 
-    private AssetAssignment getActiveAssignmentByEmployeeOrThrow(
-            Long employeeId) {
+    private AssetAssignment getActiveAssignmentByAssetOrThrow(
+            Long assetId) {
 
         return assignmentRepository
-                .findByEmployeeEmployeeIdAndStatus(
-                        employeeId,
+                .findByAsset_IdAndStatus(
+                        assetId,
                         AssignmentStatus.ACTIVE)
                 .orElseThrow(() ->
-                        new ActiveAssignmentNotFoundException(employeeId));
+                        new ActiveAssignmentNotFoundException(assetId));
     }
 
     // ==========================================================
     // Validation Helper Methods
     // ==========================================================
 
-    private void validateApprovedRequest(Request request) {
+    private void validatePendingAdminRequest(Request request) {
 
-        if (request.getStatus() != RequestStatus.APPROVED) {
+        if (request.getStatus() != RequestStatus.PENDING_ADMIN) {
+
             throw new InvalidRequestStateException(
-                    "Request is not approved.");
+                    "Only requests pending admin action can be processed.");
         }
     }
 
     private void validateAvailableAsset(Asset asset) {
 
         if (asset.getStatus() != AssetStatus.AVAILABLE) {
+
             throw new AssetUnavailableException(
                     "Asset is not available for assignment.");
         }
@@ -233,11 +306,12 @@ public class AssetAssignmentServiceImpl implements AssetAssignmentService {
     private void validateReplacementRequest(Request request) {
 
         if (request.getRequestType() != RequestType.REPLACEMENT) {
+
             throw new InvalidRequestStateException(
                     "This is not a replacement request.");
         }
 
-        validateApprovedRequest(request);
+        validatePendingAdminRequest(request);
     }
 
     private void validateRequestEmployee(
@@ -253,6 +327,23 @@ public class AssetAssignmentServiceImpl implements AssetAssignmentService {
         }
     }
 
+    private void validateRequestedCategory(
+            Request request,
+            Asset asset) {
+
+        if (request.getRequestedCategory() == null) {
+
+            throw new InvalidRequestStateException(
+                    "Requested category is missing.");
+        }
+
+        if (asset.getCategory() != request.getRequestedCategory()) {
+
+            throw new InvalidRequestStateException(
+                    "Selected asset does not belong to the requested category.");
+        }
+    }
+
     // ==========================================================
     // Business Helper Methods
     // ==========================================================
@@ -265,16 +356,17 @@ public class AssetAssignmentServiceImpl implements AssetAssignmentService {
             String assignedBy,
             String comments) {
 
-        LocalDate today = LocalDate.now();
-
         AssetAssignment assignment = new AssetAssignment();
 
         assignment.setEmployee(employee);
         assignment.setAsset(asset);
         assignment.setRequest(request);
-        assignment.setAssignedDate(today);
+
+        assignment.setAssignedDate(LocalDate.now());
         assignment.setExpectedReturnDate(expectedReturnDate);
+
         assignment.setStatus(AssignmentStatus.ACTIVE);
+
         assignment.setAssignedBy(assignedBy);
         assignment.setComments(comments);
 
@@ -290,6 +382,8 @@ public class AssetAssignmentServiceImpl implements AssetAssignmentService {
     private void markRequestCompleted(Request request) {
 
         request.setStatus(RequestStatus.COMPLETED);
+        request.setUpdatedAt(LocalDateTime.now());
+
         requestRepository.save(request);
     }
 }

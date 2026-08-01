@@ -5,6 +5,7 @@ import org.app.itassetmanagementsystem.enums.RequestStatus;
 import org.app.itassetmanagementsystem.enums.RequestType;
 import org.app.itassetmanagementsystem.exception.AssetNotFoundException;
 import org.app.itassetmanagementsystem.exception.DuplicateResourceException;
+import org.app.itassetmanagementsystem.exception.InvalidRequestStateException;
 import org.app.itassetmanagementsystem.exception.RequestNotFoundException;
 import org.app.itassetmanagementsystem.model.Asset;
 import org.app.itassetmanagementsystem.model.Request;
@@ -35,6 +36,8 @@ public class AssetServiceImpl implements AssetService {
 
         validateDuplicateAsset(asset);
 
+        validateAssetDates(asset);
+
         // Every newly created asset starts as AVAILABLE.
         asset.setStatus(AssetStatus.AVAILABLE);
 
@@ -42,12 +45,14 @@ public class AssetServiceImpl implements AssetService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Asset> getAllAssets() {
 
         return assetRepository.findAll();
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Asset getAssetById(Long id) {
 
         return getAssetByIdOrThrow(id);
@@ -60,6 +65,7 @@ public class AssetServiceImpl implements AssetService {
         Asset existingAsset = getAssetByIdOrThrow(id);
 
         validateDuplicateAssetForUpdate(id, asset);
+        validateAssetDates(asset);
 
         existingAsset.setAssetCode(asset.getAssetCode());
         existingAsset.setAssetName(asset.getAssetName());
@@ -83,7 +89,10 @@ public class AssetServiceImpl implements AssetService {
     public void deleteAsset(Long id) {
 
         Asset asset = getAssetByIdOrThrow(id);
-
+        if (asset.getStatus() != AssetStatus.AVAILABLE) {
+            throw new InvalidRequestStateException(
+                    "Only available assets can be deleted.");
+        }
         assetRepository.delete(asset);
     }
 
@@ -94,19 +103,26 @@ public class AssetServiceImpl implements AssetService {
         Request request = getRequestByIdOrThrow(requestId);
 
         if (request.getRequestType() != RequestType.REPAIR) {
-            throw new IllegalStateException("This is not a repair request.");
+            throw new InvalidRequestStateException(
+                    "This is not a repair request.");
         }
 
-        if (request.getStatus() != RequestStatus.APPROVED) {
-            throw new IllegalStateException(
+        if (request.getStatus() != RequestStatus.PENDING_ADMIN) {
+            throw new InvalidRequestStateException(
                     "Only approved repair requests can be started.");
         }
 
         Asset asset = request.getAsset();
 
+        if (asset == null) {
+            throw new InvalidRequestStateException(
+                    "Repair request is not linked to an asset.");
+        }
+
         asset.setStatus(AssetStatus.UNDER_REPAIR);
 
         request.setStatus(RequestStatus.IN_PROGRESS);
+        request.setUpdatedAt(LocalDateTime.now());
 
         assetRepository.save(asset);
         requestRepository.save(request);
@@ -121,15 +137,21 @@ public class AssetServiceImpl implements AssetService {
         Request request = getRequestByIdOrThrow(requestId);
 
         if (request.getRequestType() != RequestType.REPAIR) {
-            throw new IllegalStateException("This is not a repair request.");
+            throw new InvalidRequestStateException(
+                    "This is not a repair request.");
         }
 
         if (request.getStatus() != RequestStatus.IN_PROGRESS) {
-            throw new IllegalStateException(
+            throw new InvalidRequestStateException(
                     "Repair must be IN_PROGRESS before it can be completed.");
         }
 
         Asset asset = request.getAsset();
+
+        if (asset == null) {
+            throw new InvalidRequestStateException(
+                    "Repair request is not linked to an asset.");
+        }
 
         asset.setStatus(AssetStatus.AVAILABLE);
 
@@ -141,6 +163,21 @@ public class AssetServiceImpl implements AssetService {
 
         return asset;
     }
+
+    // ==========================================================
+    // Private Helper Methods
+    // ==========================================================
+    private void validateAssetDates(Asset asset) {
+
+        if (asset.getPurchaseDate() != null
+                && asset.getWarrantyExpiry() != null
+                && asset.getWarrantyExpiry().isBefore(asset.getPurchaseDate())) {
+
+            throw new InvalidRequestStateException(
+                    "Warranty expiry date must be on or after the purchase date.");
+        }
+    }
+
 
     private Asset getAssetByIdOrThrow(Long id) {
 

@@ -32,6 +32,7 @@ public class RequestMapper {
                 .assetId(asset != null ? asset.getId() : null)
                 .assetCode(asset != null ? asset.getAssetCode() : null)
                 .assetName(asset != null ? asset.getAssetName() : null)
+                .requestedCategory(request.getRequestedCategory())
 
                 // Request Information
                 .requestType(request.getRequestType())

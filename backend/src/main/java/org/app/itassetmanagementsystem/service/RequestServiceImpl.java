@@ -18,7 +18,7 @@ import org.app.itassetmanagementsystem.repository.EmployeeRepository;
 import org.app.itassetmanagementsystem.repository.RequestRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import org.app.itassetmanagementsystem.dto.request.NewAssetRequestDTO;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -59,30 +59,39 @@ public class RequestServiceImpl implements RequestService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Request> getPendingRequests() {
-        return requestRepository.findByStatus(RequestStatus.PENDING);
+        return requestRepository.findByStatus(RequestStatus.PENDING_ADMIN);
     }
 
     @Override
     @Transactional
-    public Request approveRequest(Long requestId, String managerComments) {
+    public Request raiseNewAssetRequest(NewAssetRequestDTO dto) {
 
-        return updateRequestStatus(
-                requestId,
-                RequestStatus.APPROVED,
-                managerComments
-        );
-    }
+        Employee employee =
+                getEmployeeByIdOrThrow(dto.getEmployeeId());
 
-    @Override
-    @Transactional
-    public Request rejectRequest(Long requestId, String managerComments) {
+        Request request = new Request();
 
-        return updateRequestStatus(
-                requestId,
-                RequestStatus.REJECTED,
-                managerComments
-        );
+        request.setEmployee(employee);
+
+        request.setRequestedCategory(dto.getRequestedCategory());
+
+        request.setRequestType(RequestType.NEW_ASSET);
+
+        request.setPriority(dto.getPriority());
+
+        request.setReason(dto.getReason());
+
+        request.setStatus(RequestStatus.PENDING_MANAGER);
+
+        LocalDateTime now = LocalDateTime.now();
+
+        request.setCreatedAt(now);
+
+        request.setUpdatedAt(now);
+
+        return requestRepository.save(request);
     }
 
     @Override
@@ -107,12 +116,12 @@ public class RequestServiceImpl implements RequestService {
 
         Request request = getRequestByIdOrThrow(requestId);
 
-        if (request.getStatus() != RequestStatus.PENDING) {
+        if (request.getStatus() != RequestStatus.PENDING_MANAGER) {
             throw new InvalidRequestStateException(
                     "Only pending requests can be approved.");
         }
 
-        request.setStatus(RequestStatus.APPROVED);
+        request.setStatus(RequestStatus.COMPLETED);
         updateTimestamp(request);
 
         return requestRepository.save(request);
@@ -135,6 +144,7 @@ public class RequestServiceImpl implements RequestService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Request getRequestById(Long requestId) {
         return getRequestByIdOrThrow(requestId);
     }
@@ -169,34 +179,28 @@ public class RequestServiceImpl implements RequestService {
         Request request = new Request();
 
         request.setEmployee(employee);
+
         request.setAsset(asset);
+
+        request.setRequestedCategory(null);
+
         request.setReason(reason);
+
         request.setPriority(priority);
 
         request.setRequestType(requestType);
-        request.setStatus(RequestStatus.PENDING);
+
+        request.setStatus(RequestStatus.PENDING_MANAGER);
 
         LocalDateTime now = LocalDateTime.now();
+
         request.setCreatedAt(now);
+
         request.setUpdatedAt(now);
 
         return requestRepository.save(request);
     }
 
-    private Request updateRequestStatus(
-            Long requestId,
-            RequestStatus status,
-            String managerComments) {
-
-        Request request = getRequestByIdOrThrow(requestId);
-
-        request.setStatus(status);
-        request.setManagerComments(managerComments);
-
-        updateTimestamp(request);
-
-        return requestRepository.save(request);
-    }
 
     private Employee getEmployeeByIdOrThrow(Long employeeId) {
 

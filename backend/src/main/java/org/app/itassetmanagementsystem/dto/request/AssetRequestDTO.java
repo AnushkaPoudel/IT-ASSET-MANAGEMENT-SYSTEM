@@ -1,12 +1,13 @@
 package org.app.itassetmanagementsystem.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
+import org.app.itassetmanagementsystem.enums.AssetCategory;
 import java.time.LocalDate;
 
 @Data
@@ -23,9 +24,8 @@ public class AssetRequestDTO {
     @Size(max = 100, message = "Asset name cannot exceed 100 characters.")
     private String assetName;
 
-    @NotBlank(message = "Category is required.")
-    @Size(max = 50, message = "Category cannot exceed 50 characters.")
-    private String category;
+    @NotNull(message = "Category is required.")
+    private AssetCategory category;
 
     @Size(max = 50, message = "Brand cannot exceed 50 characters.")
     private String brand;

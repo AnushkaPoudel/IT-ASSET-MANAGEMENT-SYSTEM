@@ -61,6 +61,12 @@ public class AssetAssignmentMapper {
             return null;
         }
 
-        return employee.getFirstName() + " " + employee.getLastName();
+        String first =
+                employee.getFirstName() == null ? "" : employee.getFirstName();
+
+        String last =
+                employee.getLastName() == null ? "" : employee.getLastName();
+
+        return (first + " " + last).trim();
     }
 }

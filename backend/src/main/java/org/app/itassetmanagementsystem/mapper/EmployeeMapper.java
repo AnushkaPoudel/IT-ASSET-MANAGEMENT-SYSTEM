@@ -27,6 +27,8 @@ public class EmployeeMapper {
                 .joiningDate(dto.getJoiningDate())
                 .role(dto.getRole())
                 .status(dto.getStatus())
+                // Manager is intentionally NOT mapped here.
+                // It is resolved in the Service layer using managerId.
                 .build();
     }
 
@@ -48,6 +50,20 @@ public class EmployeeMapper {
                 .joiningDate(employee.getJoiningDate())
                 .role(employee.getRole())
                 .status(employee.getStatus())
+
+                .managerId(
+                        employee.getManager() != null
+                                ? employee.getManager().getEmployeeId()
+                                : null)
+
+                .managerName(
+                        employee.getManager() != null
+                                ? employee.getManager().getFirstName() +
+                                  (employee.getManager().getLastName() != null
+                                   ? " " + employee.getManager().getLastName()
+                                   : "")
+                                : null)
+
                 .build();
     }
 
@@ -74,5 +90,7 @@ public class EmployeeMapper {
         employee.setJoiningDate(dto.getJoiningDate());
         employee.setRole(dto.getRole());
         employee.setStatus(dto.getStatus());
+
+        // Manager is intentionally updated in the Service layer.
     }
 }

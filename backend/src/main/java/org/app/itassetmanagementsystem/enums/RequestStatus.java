@@ -2,9 +2,9 @@ package org.app.itassetmanagementsystem.enums;
 
 public enum RequestStatus {
 
-    PENDING,
+    PENDING_MANAGER,
 
-    APPROVED,
+    PENDING_ADMIN,
 
     REJECTED,
 

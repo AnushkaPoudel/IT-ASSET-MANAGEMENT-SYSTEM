@@ -1,7 +1,9 @@
 package org.app.itassetmanagementsystem.service;
 
+import org.app.itassetmanagementsystem.enums.Role;
 import org.app.itassetmanagementsystem.exception.DuplicateResourceException;
 import org.app.itassetmanagementsystem.exception.EmployeeNotFoundException;
+import org.app.itassetmanagementsystem.exception.EmployeeOperationNotAllowedException;
 import org.app.itassetmanagementsystem.model.Employee;
 import org.app.itassetmanagementsystem.repository.EmployeeRepository;
 import org.springframework.stereotype.Service;
@@ -23,18 +25,27 @@ public class EmployeeServiceImpl implements EmployeeService {
     public Employee saveEmployee(Employee employee) {
 
         validateDuplicateEmployee(employee);
+        validateManagerHierarchy(employee);
 
         return employeeRepository.save(employee);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Employee> getAllEmployees() {
         return employeeRepository.findAll();
     }
 
     @Override
-    public Employee getEmployeeById(Long id) {
+    @Transactional(readOnly = true)
+    public List<Employee> getManagers() {
 
+        return employeeRepository.findByRole(Role.MANAGER);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Employee getEmployeeById(Long id) {
         return getEmployeeByIdOrThrow(id);
     }
 
@@ -45,6 +56,7 @@ public class EmployeeServiceImpl implements EmployeeService {
         Employee existingEmployee = getEmployeeByIdOrThrow(id);
 
         validateDuplicateEmployeeForUpdate(id, employee);
+        validateManagerHierarchy(employee);
 
         existingEmployee.setEmployeeCode(employee.getEmployeeCode());
         existingEmployee.setFirstName(employee.getFirstName());
@@ -56,6 +68,7 @@ public class EmployeeServiceImpl implements EmployeeService {
         existingEmployee.setJoiningDate(employee.getJoiningDate());
         existingEmployee.setRole(employee.getRole());
         existingEmployee.setStatus(employee.getStatus());
+        existingEmployee.setManager(employee.getManager());
 
         return employeeRepository.save(existingEmployee);
     }
@@ -65,6 +78,11 @@ public class EmployeeServiceImpl implements EmployeeService {
     public void deleteEmployee(Long id) {
 
         Employee employee = getEmployeeByIdOrThrow(id);
+
+        if (employeeRepository.existsByManagerEmployeeId(id)) {
+            throw new EmployeeOperationNotAllowedException(
+                    "Cannot delete employee because other employees are assigned to this manager.");
+        }
 
         employeeRepository.delete(employee);
     }
@@ -102,5 +120,37 @@ public class EmployeeServiceImpl implements EmployeeService {
                         throw new DuplicateResourceException("Employee code already exists.");
                     }
                 });
+    }
+
+    /**
+     * Validates the employee-manager relationship.
+     */
+    private void validateManagerHierarchy(Employee employee) {
+
+        Employee manager = employee.getManager();
+
+        if (manager == null) {
+
+            if (employee.getRole() == Role.EMPLOYEE) {
+                throw new EmployeeOperationNotAllowedException(
+                        "Every employee must be assigned to a manager.");
+            }
+
+            return;
+        }
+
+        if (employee.getEmployeeId() != null &&
+                employee.getEmployeeId().equals(manager.getEmployeeId())) {
+
+            throw new EmployeeOperationNotAllowedException(
+                    "An employee cannot be their own manager.");
+        }
+
+        if (manager.getRole() != Role.MANAGER &&
+                manager.getRole() != Role.ADMIN) {
+
+            throw new EmployeeOperationNotAllowedException(
+                    "Assigned manager must have MANAGER or ADMIN role.");
+        }
     }
 }

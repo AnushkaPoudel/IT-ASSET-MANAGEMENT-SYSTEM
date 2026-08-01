@@ -14,7 +14,7 @@ import org.app.itassetmanagementsystem.repository.AssetAssignmentRepository;
 import org.app.itassetmanagementsystem.repository.AssetRepository;
 import org.app.itassetmanagementsystem.repository.RequestRepository;
 import org.springframework.stereotype.Service;
-
+import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 @Service
@@ -35,79 +35,86 @@ public class HistoryServiceImpl implements HistoryService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<EmployeeAssetHistoryDTO> getEmployeeAssetHistory(Long employeeId) {
 
         List<AssetAssignment> assignments =
                 assignmentRepository.findByEmployeeEmployeeId(employeeId);
 
         return assignments.stream()
-                .map(a -> new EmployeeAssetHistoryDTO(
-                        a.getAsset().getAssetCode(),
-                        a.getAsset().getAssetName(),
-                        a.getAsset().getCategory(),
-                        a.getAssignedDate(),
-                        a.getReturnedDate(),
-                        a.getStatus().name()
+                .map(assignment -> new EmployeeAssetHistoryDTO(
+                        assignment.getAsset().getAssetCode(),
+                        assignment.getAsset().getAssetName(),
+                        assignment.getAsset().getCategory(),
+                        assignment.getAssignedDate(),
+                        assignment.getReturnedDate(),
+                        assignment.getStatus().name()
                 ))
                 .toList();
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<AssetAllocationHistoryDTO> getAssetAllocationHistory(Long assetId) {
 
         List<AssetAssignment> assignments =
                 assignmentRepository.findByAsset_Id(assetId);
 
         return assignments.stream()
-                .map(a -> new AssetAllocationHistoryDTO(
-                        a.getEmployee().getEmployeeCode(),
-                        getEmployeeFullName(a.getEmployee()),
-                        a.getEmployee().getDepartment(),
-                        a.getAssignedDate(),
-                        a.getReturnedDate(),
-                        a.getStatus().name()
+                .map(assignment -> new AssetAllocationHistoryDTO(
+                        assignment.getEmployee().getEmployeeCode(),
+                        getEmployeeFullName(assignment.getEmployee()),
+                        assignment.getEmployee().getDepartment(),
+                        assignment.getAssignedDate(),
+                        assignment.getReturnedDate(),
+                        assignment.getStatus().name()
                 ))
                 .toList();
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<RequestHistoryDTO> getRequestHistory(Long employeeId) {
 
         return requestRepository.findByEmployeeEmployeeId(employeeId)
                 .stream()
-                .map(r -> new RequestHistoryDTO(
-                        r.getRequestId(),
-                        r.getRequestType().name(),
-                        r.getAsset() != null ? r.getAsset().getAssetCode() : null,
-                        r.getPriority().name(),
-                        r.getStatus().name(),
-                        r.getReason(),
-                        r.getCreatedAt(),
-                        r.getUpdatedAt()
+                .map(request -> new RequestHistoryDTO(
+                        request.getRequestId(),
+                        request.getRequestType().name(),
+                        request.getAsset() != null ? request.getAsset().getAssetCode() : null,
+                        request.getPriority() != null
+                                ? request.getPriority().name()
+                                : null,
+                        request.getStatus().name(),
+                        request.getReason(),
+                        request.getCreatedAt(),
+                        request.getUpdatedAt()
                 ))
                 .toList();
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<ActiveAssignmentDTO> getActiveAssignments() {
 
         return assignmentRepository.findByStatus(AssignmentStatus.ACTIVE)
                 .stream()
-                .map(a -> new ActiveAssignmentDTO(
-                        a.getAssignmentId(),
-                        a.getEmployee().getEmployeeCode(),
-                        getEmployeeFullName(a.getEmployee()),
-                        a.getAsset().getAssetCode(),
-                        a.getAsset().getAssetName(),
-                        a.getAsset().getCategory(),
-                        a.getAssignedDate(),
-                        a.getExpectedReturnDate(),
-                        a.getAssignedBy()
+                .map(assignment -> new ActiveAssignmentDTO(
+                        assignment.getAssignmentId(),
+                        assignment.getEmployee().getEmployeeCode(),
+                        getEmployeeFullName(assignment.getEmployee()),
+                        assignment.getAsset().getAssetCode(),
+                        assignment.getAsset().getAssetName(),
+                        assignment.getAsset().getCategory(),
+                        assignment.getAssignedDate(),
+                        assignment.getExpectedReturnDate(),
+                        assignment.getAssignedBy()
                 ))
                 .toList();
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<WarrantyReportDTO> getWarrantyReport() {
 
         return assetRepository.findAllByOrderByWarrantyExpiryAsc()
@@ -126,6 +133,7 @@ public class HistoryServiceImpl implements HistoryService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<DamagedAssetDTO> getDamagedAssets() {
 
         return assetRepository.findByStatus(AssetStatus.DAMAGED)
@@ -144,6 +152,17 @@ public class HistoryServiceImpl implements HistoryService {
     }
 
     private String getEmployeeFullName(Employee employee) {
-        return employee.getFirstName() + " " + employee.getLastName();
+
+        String first =
+                employee.getFirstName() == null
+                        ? ""
+                        : employee.getFirstName();
+
+        String last =
+                employee.getLastName() == null
+                        ? ""
+                        : employee.getLastName();
+
+        return (first + " " + last).trim();
     }
 }

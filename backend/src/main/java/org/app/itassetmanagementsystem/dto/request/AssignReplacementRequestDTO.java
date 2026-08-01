@@ -18,10 +18,14 @@ public class AssignReplacementRequestDTO {
     private Long replacementAssetId;
 
     @NotBlank(message = "Assigned By is required.")
-    @Size(max = 100)
+    @Size(
+            max = 100,
+            message = "Assigned By cannot exceed 100 characters.")
     private String assignedBy;
 
     @NotBlank(message = "Comments are required.")
-    @Size(max = 500)
+    @Size(
+            max = 100,
+            message = "Assigned By cannot exceed 100 characters.")
     private String comments;
 }

@@ -2,6 +2,7 @@ package org.app.itassetmanagementsystem.dto.request;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -20,23 +21,29 @@ import java.time.LocalDate;
 public class EmployeeRequestDTO {
 
     @NotBlank(message = "Employee code is required.")
+    @Size(max = 50)
     private String employeeCode;
 
     @NotBlank(message = "First name is required.")
+    @Size(max = 50)
     private String firstName;
 
+    @Size(max = 50)
     private String lastName;
 
     @NotBlank(message = "Email is required.")
     @Email(message = "Invalid email format.")
     private String email;
 
+    @Size(max = 15)
     private String phone;
 
     @NotBlank(message = "Department is required.")
+    @Size(max = 50)
     private String department;
 
     @NotBlank(message = "Designation is required.")
+    @Size(max = 50)
     private String designation;
 
     private LocalDate joiningDate;

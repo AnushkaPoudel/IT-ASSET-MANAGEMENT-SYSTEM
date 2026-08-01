@@ -35,7 +35,7 @@ public class HistoryController {
                 historyService.getAssetAllocationHistory(assetId));
     }
 
-    @GetMapping("/request/{employeeId}")
+    @GetMapping("/requests/{employeeId}")
     public ResponseEntity<List<RequestHistoryDTO>> getRequestHistory(
             @PathVariable Long employeeId) {
 

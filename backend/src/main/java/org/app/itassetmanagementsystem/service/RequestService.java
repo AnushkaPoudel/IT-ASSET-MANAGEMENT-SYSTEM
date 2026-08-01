@@ -13,7 +13,6 @@ public interface RequestService {
     // Request Creation
     // ==========================================================
 
-    Request raiseRequest(Request request);
 
     Request raiseReturnRequest(ReturnRequestDTO dto);
 

@@ -31,6 +31,7 @@ public class AssetAssignment {
     @JoinColumn(name = "request_id", nullable = false)
     private Request request;
 
+    @Column(nullable = false)
     private LocalDate assignedDate;
 
     private LocalDate expectedReturnDate;
@@ -38,8 +39,10 @@ public class AssetAssignment {
     private LocalDate returnedDate;
 
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private AssignmentStatus status;
 
+    @Column(nullable = false, length = 100)
     private String assignedBy;
 
     @Column(length = 500)

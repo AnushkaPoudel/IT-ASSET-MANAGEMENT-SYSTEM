@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -56,7 +57,7 @@ public class GlobalExceptionHandler {
         String message;
 
         if (ex instanceof DataIntegrityViolationException) {
-            message = "Database constraint violation.";
+            message = "The requested operation violates a database constraint.";
         } else {
             message = ex.getMessage();
         }
@@ -133,6 +134,10 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(response);
     }
 
+    // ==========================================================
+    // Invalid JSON / Enum
+    // ==========================================================
+
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiErrorResponse> handleHttpMessageNotReadableException(
             HttpMessageNotReadableException ex,
@@ -189,7 +194,7 @@ public class GlobalExceptionHandler {
                 .error(status.name())
                 .message(message)
                 .path(path)
-                .errors(null)
+                .errors(Collections.emptyMap())
                 .build();
 
         return ResponseEntity.status(status).body(response);

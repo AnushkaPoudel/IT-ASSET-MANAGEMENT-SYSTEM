@@ -39,24 +39,6 @@ public class RequestServiceImpl implements RequestService {
         this.assetRepository = assetRepository;
     }
 
-    @Override
-    @Transactional
-    public Request raiseRequest(Request request) {
-
-        Employee employee = getEmployeeByIdOrThrow(
-                request.getEmployee().getEmployeeId());
-
-        Asset asset = getAssetByIdOrThrow(
-                request.getAsset().getId());
-
-        return createRequest(
-                employee,
-                asset,
-                request.getReason(),
-                request.getPriority(),
-                request.getRequestType()
-        );
-    }
 
     @Override
     @Transactional(readOnly = true)

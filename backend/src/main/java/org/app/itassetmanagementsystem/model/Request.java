@@ -45,7 +45,7 @@ public class Request {
     @Enumerated(EnumType.STRING)
     private Priority priority;
 
-    @Column(length = 500)
+    @Column(nullable = false, length = 500)
     private String reason;
 
     @Column(length = 500)
@@ -59,8 +59,10 @@ public class Request {
 
     private LocalDateTime approvedAt;
 
+    @Column(nullable = false)
     private LocalDateTime createdAt;
 
+    @Column(nullable = false)
     private LocalDateTime updatedAt;
 
 }

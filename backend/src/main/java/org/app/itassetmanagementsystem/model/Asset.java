@@ -30,8 +30,10 @@ public class Asset {
     @Column(nullable = false)
     private AssetCategory category;
 
+    @Column(length = 50)
     private String brand;
 
+    @Column(length = 50)
     private String model;
 
     @Column(unique = true)
@@ -42,10 +44,13 @@ public class Asset {
     private LocalDate warrantyExpiry;
 
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private AssetStatus status;
 
+    @Column(length = 100)
     private String location;
 
+    @Column(length = 50)
     private String assetCondition;
 
 }

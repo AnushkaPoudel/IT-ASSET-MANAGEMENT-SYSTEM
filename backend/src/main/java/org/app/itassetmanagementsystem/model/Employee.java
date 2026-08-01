@@ -34,18 +34,23 @@ public class Employee {
     @Column(nullable = false, unique = true)
     private String email;
 
+    @Column(length = 20)
     private String phone;
 
+    @Column(length = 100)
     private String department;
 
+    @Column(length = 100)
     private String designation;
 
     private LocalDate joiningDate;
 
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private Role role;
 
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private EmployeeStatus status;
 
     /**
@@ -68,5 +73,9 @@ public class Employee {
             fetch = FetchType.LAZY)
     @Builder.Default
     private List<Employee> subordinates = new ArrayList<>();
+
+
+    @Column(nullable = false)
+    private String password;
 
 }

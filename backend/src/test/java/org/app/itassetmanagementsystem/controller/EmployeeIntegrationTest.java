@@ -511,4 +511,65 @@ public class EmployeeIntegrationTest extends BaseIntegrationTest {
 
                 .andExpect(status().isNotFound());
     }
+    // ==========================================================
+// SECURITY
+// ==========================================================
+
+    @Test
+    void shouldRejectRequestWithoutJwt() throws Exception {
+
+        mockMvc.perform(get("/employees"))
+
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void shouldRejectInvalidJwt() throws Exception {
+
+        mockMvc.perform(get("/employees")
+                        .header(
+                                TestConstants.AUTHORIZATION,
+                                TestConstants.BEARER + "invalid.jwt.token"))
+
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void shouldRejectManagerAccess() throws Exception {
+
+        String managerToken =
+                testTokenProvider.getManagerToken();
+
+        mockMvc.perform(get("/employees")
+                        .header(
+                                TestConstants.AUTHORIZATION,
+                                TestConstants.BEARER + managerToken))
+
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void shouldRejectEmployeeAccess() throws Exception {
+
+        String employeeToken =
+                testTokenProvider.getEmployeeToken();
+
+        mockMvc.perform(get("/employees")
+                        .header(
+                                TestConstants.AUTHORIZATION,
+                                TestConstants.BEARER + employeeToken))
+
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void shouldAllowAdminAccess() throws Exception {
+
+        mockMvc.perform(get("/employees")
+                        .header(
+                                TestConstants.AUTHORIZATION,
+                                TestConstants.BEARER + adminToken))
+
+                .andExpect(status().isOk());
+    }
 }

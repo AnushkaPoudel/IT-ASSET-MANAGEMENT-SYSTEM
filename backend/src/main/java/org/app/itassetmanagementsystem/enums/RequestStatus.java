@@ -6,6 +6,8 @@ public enum RequestStatus {
 
     PENDING_ADMIN,
 
+    APPROVED,
+
     REJECTED,
 
     IN_PROGRESS,

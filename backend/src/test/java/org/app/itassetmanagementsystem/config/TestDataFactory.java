@@ -1,11 +1,15 @@
 package org.app.itassetmanagementsystem.config;
 
 import lombok.RequiredArgsConstructor;
+import org.app.itassetmanagementsystem.enums.AssetStatus;
 import org.app.itassetmanagementsystem.enums.EmployeeStatus;
 import org.app.itassetmanagementsystem.enums.Role;
 import org.app.itassetmanagementsystem.model.Employee;
 import org.app.itassetmanagementsystem.repository.EmployeeRepository;
 import org.app.itassetmanagementsystem.util.constants.TestConstants;
+import org.app.itassetmanagementsystem.builder.AssetBuilder;
+import org.app.itassetmanagementsystem.model.Asset;
+import org.app.itassetmanagementsystem.repository.AssetRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
@@ -15,6 +19,26 @@ public class TestDataFactory {
 
     private final EmployeeRepository employeeRepository;
     private final PasswordEncoder passwordEncoder;
+    private final AssetRepository assetRepository;
+
+    public Asset createAsset() {
+
+        return assetRepository
+                .findByAssetCode(TestConstants.ASSET_CODE)
+                .orElseGet(() ->
+                        assetRepository.save(
+                                AssetBuilder.standardLaptop()));
+    }
+
+    public Asset createAssignedAsset() {
+
+        Asset asset = createAsset();
+
+        asset.setStatus(AssetStatus.ASSIGNED);
+
+        return assetRepository.save(asset);
+    }
+
 
     public Employee createAdmin() {
 
@@ -72,6 +96,15 @@ public class TestDataFactory {
         Employee admin = createAdmin();
 
         return createManager(admin);
+    }
+
+    public Asset createDamagedAsset() {
+
+        Asset asset = createAsset();
+
+        asset.setStatus(AssetStatus.DAMAGED);
+
+        return assetRepository.save(asset);
     }
 
     public Employee createEmployee(Employee manager) {

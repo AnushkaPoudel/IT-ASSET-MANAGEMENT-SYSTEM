@@ -151,7 +151,7 @@ public class AssetAssignmentServiceImpl implements AssetAssignmentService {
                     "This assignment is not linked to a return request.");
         }
 
-        if (request.getStatus() != RequestStatus.PENDING_ADMIN) {
+        if (request.getStatus() != RequestStatus.APPROVED) {
 
             throw new InvalidRequestStateException(
                     "Return request must be approved by Admin before returning the asset.");

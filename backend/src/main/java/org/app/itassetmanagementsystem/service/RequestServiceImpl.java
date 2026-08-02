@@ -98,12 +98,13 @@ public class RequestServiceImpl implements RequestService {
 
         Request request = getRequestByIdOrThrow(requestId);
 
-        if (request.getStatus() != RequestStatus.PENDING_MANAGER) {
+        if (request.getStatus() != RequestStatus.PENDING_ADMIN) {
             throw new InvalidRequestStateException(
-                    "Only pending requests can be approved.");
+                    "Only requests pending admin approval can be approved.");
         }
 
-        request.setStatus(RequestStatus.COMPLETED);
+        request.setStatus(RequestStatus.APPROVED);
+
         updateTimestamp(request);
 
         return requestRepository.save(request);

@@ -58,4 +58,6 @@ public interface RequestRepository extends JpaRepository<Request, Long> {
             Long requestId,
             Long managerId);
 
+    Optional<Request> findTopByOrderByRequestIdDesc();
+
 }

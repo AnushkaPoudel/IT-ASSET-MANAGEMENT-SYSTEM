@@ -76,9 +76,8 @@ public class HistoryIntegrationTest extends BaseIntegrationTest {
         decision.setManagerComments("Approved");
 
         mockMvc.perform(
-                        put("/managers/{managerId}/requests/{requestId}/approve",
-                                manager.getEmployeeId(),
-                                dbRequest.getRequestId())
+                        put("/manager/requests/{requestId}/approve",
+                               dbRequest.getRequestId())
                                 .header(TestConstants.AUTHORIZATION,
                                         TestConstants.BEARER
                                                 + testTokenProvider.getManagerToken())
@@ -134,8 +133,7 @@ public class HistoryIntegrationTest extends BaseIntegrationTest {
         decision.setManagerComments("Approved");
 
         mockMvc.perform(
-                        put("/managers/{managerId}/requests/{requestId}/approve",
-                                manager.getEmployeeId(),
+                        put("/manager/requests/{requestId}/approve",
                                 returnRequest.getRequestId())
                                 .header(TestConstants.AUTHORIZATION,
                                         TestConstants.BEARER
@@ -172,8 +170,7 @@ public class HistoryIntegrationTest extends BaseIntegrationTest {
     @Test
     void shouldReturnEmptyEmployeeHistory() throws Exception {
 
-        mockMvc.perform(get("/history/employee/{employeeId}",
-                        employee.getEmployeeId())
+        mockMvc.perform(get("/history/my-assets")
                         .header(TestConstants.AUTHORIZATION,
                                 TestConstants.BEARER
                                         + testTokenProvider.getEmployeeToken()))
@@ -186,8 +183,7 @@ public class HistoryIntegrationTest extends BaseIntegrationTest {
 
         assignNewAssetToEmployee();
 
-        mockMvc.perform(get("/history/employee/{employeeId}",
-                        employee.getEmployeeId())
+        mockMvc.perform(get("/history/my-assets")
                         .header(TestConstants.AUTHORIZATION,
                                 TestConstants.BEARER
                                         + testTokenProvider.getEmployeeToken()))
@@ -205,8 +201,7 @@ public class HistoryIntegrationTest extends BaseIntegrationTest {
 
         completeReturnWorkflow(asset);
 
-        mockMvc.perform(get("/history/employee/{employeeId}",
-                        employee.getEmployeeId())
+        mockMvc.perform(get("/history/my-assets")
                         .header(TestConstants.AUTHORIZATION,
                                 TestConstants.BEARER
                                         + testTokenProvider.getEmployeeToken()))
@@ -255,8 +250,7 @@ public class HistoryIntegrationTest extends BaseIntegrationTest {
     @Test
     void shouldReturnEmptyRequestHistory() throws Exception {
 
-        mockMvc.perform(get("/history/requests/{employeeId}",
-                        employee.getEmployeeId())
+        mockMvc.perform(get("/history/my-assets")
                         .header(TestConstants.AUTHORIZATION,
                                 TestConstants.BEARER
                                         + testTokenProvider.getEmployeeToken()))
@@ -283,8 +277,7 @@ public class HistoryIntegrationTest extends BaseIntegrationTest {
                         .content(toJson(repair)))
                 .andExpect(status().isCreated());
 
-        mockMvc.perform(get("/history/requests/{employeeId}",
-                        employee.getEmployeeId())
+        mockMvc.perform(get("/history/my-requests")
                         .header(TestConstants.AUTHORIZATION,
                                 TestConstants.BEARER
                                         + testTokenProvider.getEmployeeToken()))
@@ -441,8 +434,7 @@ public class HistoryIntegrationTest extends BaseIntegrationTest {
         Asset asset =
                 assignNewAssetToEmployee();
 
-        mockMvc.perform(get("/history/employee/{employeeId}",
-                        employee.getEmployeeId())
+        mockMvc.perform(get("/history/my-assets")
                         .header(TestConstants.AUTHORIZATION,
                                 TestConstants.BEARER
                                         + testTokenProvider.getEmployeeToken()))
@@ -456,8 +448,7 @@ public class HistoryIntegrationTest extends BaseIntegrationTest {
 
         assignNewAssetToEmployee();
 
-        mockMvc.perform(get("/history/employee/{employeeId}",
-                        employee.getEmployeeId())
+        mockMvc.perform(get("/history/my-assets")
                         .header(TestConstants.AUTHORIZATION,
                                 TestConstants.BEARER
                                         + testTokenProvider.getEmployeeToken()))
@@ -471,8 +462,7 @@ public class HistoryIntegrationTest extends BaseIntegrationTest {
 
         assignNewAssetToEmployee();
 
-        mockMvc.perform(get("/history/employee/{employeeId}",
-                        employee.getEmployeeId())
+        mockMvc.perform(get("/history/my-assets")
                         .header(TestConstants.AUTHORIZATION,
                                 TestConstants.BEARER
                                         + testTokenProvider.getEmployeeToken()))
@@ -487,8 +477,7 @@ public class HistoryIntegrationTest extends BaseIntegrationTest {
         Asset asset =
                 assignNewAssetToEmployee();
 
-        mockMvc.perform(get("/history/employee/{employeeId}",
-                        employee.getEmployeeId())
+        mockMvc.perform(get("/history/my-assets")
                         .header(TestConstants.AUTHORIZATION,
                                 TestConstants.BEARER
                                         + testTokenProvider.getEmployeeToken()))
@@ -539,8 +528,7 @@ public class HistoryIntegrationTest extends BaseIntegrationTest {
         decision.setManagerComments("Approved");
 
         mockMvc.perform(
-                        put("/managers/{managerId}/requests/{requestId}/approve",
-                                manager.getEmployeeId(),
+                        put("/manager/requests/{requestId}/approve",
                                 savedRequest.getRequestId())
                                 .header(
                                         TestConstants.AUTHORIZATION,

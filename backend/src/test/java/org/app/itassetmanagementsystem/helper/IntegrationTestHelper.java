@@ -175,8 +175,7 @@ public class IntegrationTestHelper {
         dto.setManagerComments("Approved");
 
         mockMvc.perform(
-                        put("/managers/{managerId}/requests/{requestId}/approve",
-                                manager.getEmployeeId(),
+                        put("/manager/requests/{requestId}/approve",
                                 request.getRequestId())
 
                                 .header(
@@ -206,8 +205,7 @@ public class IntegrationTestHelper {
         dto.setManagerComments("Rejected");
 
         mockMvc.perform(
-                        put("/managers/{managerId}/requests/{requestId}/reject",
-                                manager.getEmployeeId(),
+                        put("/manager/requests/{requestId}/reject",
                                 request.getRequestId())
 
                                 .header(
@@ -397,8 +395,7 @@ public class IntegrationTestHelper {
         Employee manager = employee.getManager();
 
         mockMvc.perform(
-                        put("/managers/{managerId}/requests/{requestId}/approve",
-                                manager.getEmployeeId(),
+                        put("/manager/requests/{requestId}/approve",
                                 savedRequest.getRequestId())
                                 .header(
                                         TestConstants.AUTHORIZATION,

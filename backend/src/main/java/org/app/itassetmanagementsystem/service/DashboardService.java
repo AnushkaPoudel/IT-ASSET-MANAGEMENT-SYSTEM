@@ -5,7 +5,7 @@ import org.app.itassetmanagementsystem.dto.response.EmployeeDashboardDTO;
 
 public interface DashboardService {
 
-    EmployeeDashboardDTO getEmployeeDashboard(Long employeeId);
+    EmployeeDashboardDTO getEmployeeDashboard();
 
     AdminDashboardDTO getAdminDashboard();
 }

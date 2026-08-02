@@ -9,6 +9,7 @@ import org.app.itassetmanagementsystem.model.Request;
 import org.app.itassetmanagementsystem.repository.AssetAssignmentRepository;
 import org.app.itassetmanagementsystem.repository.AssetRepository;
 import org.app.itassetmanagementsystem.repository.RequestRepository;
+import org.app.itassetmanagementsystem.security.SecurityUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -28,6 +29,9 @@ class HistoryServiceTest {
 
     @Mock
     private AssetAssignmentRepository assignmentRepository;
+
+    @Mock
+    private SecurityUtils securityUtils;
 
     @Mock
     private RequestRepository requestRepository;
@@ -90,6 +94,7 @@ class HistoryServiceTest {
                 .createdAt(LocalDateTime.now())
                 .updatedAt(LocalDateTime.now())
                 .build();
+
     }
 
     // ==========================================================
@@ -99,11 +104,14 @@ class HistoryServiceTest {
     @Test
     void shouldReturnEmployeeAssetHistory() {
 
+        when(securityUtils.getCurrentEmployee())
+                .thenReturn(employee);
+
         when(assignmentRepository.findByEmployeeEmployeeId(1L))
                 .thenReturn(List.of(assignment));
 
         List<EmployeeAssetHistoryDTO> result =
-                historyService.getEmployeeAssetHistory(1L);
+                historyService.getEmployeeAssetHistory();
 
         assertEquals(1, result.size());
 
@@ -115,11 +123,14 @@ class HistoryServiceTest {
     @Test
     void shouldReturnEmptyEmployeeAssetHistory() {
 
+        when(securityUtils.getCurrentEmployee())
+                .thenReturn(employee);
+
         when(assignmentRepository.findByEmployeeEmployeeId(1L))
                 .thenReturn(List.of());
 
         assertTrue(
-                historyService.getEmployeeAssetHistory(1L).isEmpty());
+                historyService.getEmployeeAssetHistory().isEmpty());
     }
 
     // ==========================================================
@@ -179,11 +190,14 @@ class HistoryServiceTest {
     @Test
     void shouldReturnRequestHistory() {
 
+        when(securityUtils.getCurrentEmployee())
+                .thenReturn(employee);
+
         when(requestRepository.findByEmployeeEmployeeId(1L))
                 .thenReturn(List.of(request));
 
         List<RequestHistoryDTO> result =
-                historyService.getRequestHistory(1L);
+                historyService.getRequestHistory();
 
         assertEquals(1, result.size());
 
@@ -195,13 +209,16 @@ class HistoryServiceTest {
     @Test
     void shouldHandleNullAssetInRequestHistory() {
 
+        when(securityUtils.getCurrentEmployee())
+                .thenReturn(employee);
+
         request.setAsset(null);
 
         when(requestRepository.findByEmployeeEmployeeId(1L))
                 .thenReturn(List.of(request));
 
         List<RequestHistoryDTO> result =
-                historyService.getRequestHistory(1L);
+                historyService.getRequestHistory();
 
         assertNull(
                 result.get(0).getAssetCode());
@@ -210,13 +227,16 @@ class HistoryServiceTest {
     @Test
     void shouldHandleNullPriorityInRequestHistory() {
 
+        when(securityUtils.getCurrentEmployee())
+                .thenReturn(employee);
+
         request.setPriority(null);
 
         when(requestRepository.findByEmployeeEmployeeId(1L))
                 .thenReturn(List.of(request));
 
         List<RequestHistoryDTO> result =
-                historyService.getRequestHistory(1L);
+                historyService.getRequestHistory();
 
         assertNull(
                 result.get(0).getPriority());
@@ -225,11 +245,14 @@ class HistoryServiceTest {
     @Test
     void shouldReturnEmptyRequestHistory() {
 
+        when(securityUtils.getCurrentEmployee())
+                .thenReturn(employee);
+
         when(requestRepository.findByEmployeeEmployeeId(1L))
                 .thenReturn(List.of());
 
         assertTrue(
-                historyService.getRequestHistory(1L).isEmpty());
+                historyService.getRequestHistory().isEmpty());
     }
 
     // ==========================================================
@@ -331,10 +354,13 @@ class HistoryServiceTest {
     @Test
     void shouldCallAssignmentRepositoryForEmployeeHistory() {
 
+        when(securityUtils.getCurrentEmployee())
+                .thenReturn(employee);
+
         when(assignmentRepository.findByEmployeeEmployeeId(1L))
                 .thenReturn(List.of());
 
-        historyService.getEmployeeAssetHistory(1L);
+        historyService.getEmployeeAssetHistory();
 
         verify(assignmentRepository)
                 .findByEmployeeEmployeeId(1L);
@@ -343,10 +369,13 @@ class HistoryServiceTest {
     @Test
     void shouldCallRequestRepositoryForRequestHistory() {
 
+        when(securityUtils.getCurrentEmployee())
+                .thenReturn(employee);
+
         when(requestRepository.findByEmployeeEmployeeId(1L))
                 .thenReturn(List.of());
 
-        historyService.getRequestHistory(1L);
+        historyService.getRequestHistory();
 
         verify(requestRepository)
                 .findByEmployeeEmployeeId(1L);

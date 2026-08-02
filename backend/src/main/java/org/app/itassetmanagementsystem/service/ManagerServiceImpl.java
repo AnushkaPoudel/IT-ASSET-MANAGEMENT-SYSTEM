@@ -1,9 +1,10 @@
 package org.app.itassetmanagementsystem.service;
 
+import lombok.RequiredArgsConstructor;
 import org.app.itassetmanagementsystem.dto.response.ManagerDashboardDTO;
 import org.app.itassetmanagementsystem.dto.response.PendingApprovalDTO;
 import org.app.itassetmanagementsystem.enums.RequestStatus;
-import org.app.itassetmanagementsystem.exception.EmployeeNotFoundException;
+import org.app.itassetmanagementsystem.enums.Role;
 import org.app.itassetmanagementsystem.exception.InvalidRequestStateException;
 import org.app.itassetmanagementsystem.exception.RequestOwnershipException;
 import org.app.itassetmanagementsystem.exception.UnauthorizedManagerException;
@@ -11,7 +12,7 @@ import org.app.itassetmanagementsystem.model.Employee;
 import org.app.itassetmanagementsystem.model.Request;
 import org.app.itassetmanagementsystem.repository.EmployeeRepository;
 import org.app.itassetmanagementsystem.repository.RequestRepository;
-import org.app.itassetmanagementsystem.enums.Role;
+import org.app.itassetmanagementsystem.security.SecurityUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,19 +21,15 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 @Transactional
 public class ManagerServiceImpl implements ManagerService {
 
     private final EmployeeRepository employeeRepository;
+
     private final RequestRepository requestRepository;
 
-    public ManagerServiceImpl(
-            EmployeeRepository employeeRepository,
-            RequestRepository requestRepository) {
-
-        this.employeeRepository = employeeRepository;
-        this.requestRepository = requestRepository;
-    }
+    private final SecurityUtils securityUtils;
 
     // ==========================================================
     // Dashboard
@@ -40,12 +37,14 @@ public class ManagerServiceImpl implements ManagerService {
 
     @Override
     @Transactional(readOnly = true)
-    public ManagerDashboardDTO getDashboard(Long managerId) {
+    public ManagerDashboardDTO getDashboard() {
 
-        Employee manager = getManagerOrThrow(managerId);
+        Employee manager = getCurrentManager();
+
+        Long managerId = manager.getEmployeeId();
 
         List<PendingApprovalDTO> pendingRequests =
-                getPendingRequests(managerId);
+                getPendingRequests();
 
         int totalTeamMembers =
                 employeeRepository
@@ -82,7 +81,7 @@ public class ManagerServiceImpl implements ManagerService {
                         .count();
 
         return ManagerDashboardDTO.builder()
-                .managerId(manager.getEmployeeId())
+                .managerId(managerId)
                 .managerName(getEmployeeFullName(manager))
                 .totalTeamMembers(totalTeamMembers)
                 .pendingApprovalCount(pendingRequests.size())
@@ -98,15 +97,14 @@ public class ManagerServiceImpl implements ManagerService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<PendingApprovalDTO> getPendingRequests(
-            Long managerId) {
+    public List<PendingApprovalDTO> getPendingRequests() {
 
-        getManagerOrThrow(managerId);
+        Employee manager = getCurrentManager();
 
         List<Request> requests =
                 requestRepository
                         .findByEmployeeManagerEmployeeIdAndStatus(
-                                managerId,
+                                manager.getEmployeeId(),
                                 RequestStatus.PENDING_MANAGER);
 
         return requests.stream()
@@ -115,20 +113,20 @@ public class ManagerServiceImpl implements ManagerService {
     }
 
     // ==========================================================
-    // Approve Request
+    // Approve
     // ==========================================================
 
     @Override
     public Request approveRequest(
-            Long managerId,
             Long requestId,
             String managerComments) {
 
-        Employee manager = getManagerOrThrow(managerId);
+        Employee manager = getCurrentManager();
 
-        Request request = getManagerRequestOrThrow(
-                managerId,
-                requestId);
+        Request request =
+                getManagerRequestOrThrow(
+                        manager.getEmployeeId(),
+                        requestId);
 
         validatePendingManagerRequest(request);
 
@@ -147,20 +145,20 @@ public class ManagerServiceImpl implements ManagerService {
     }
 
     // ==========================================================
-    // Reject Request
+    // Reject
     // ==========================================================
 
     @Override
     public Request rejectRequest(
-            Long managerId,
             Long requestId,
             String managerComments) {
 
-        Employee manager = getManagerOrThrow(managerId);
+        Employee manager = getCurrentManager();
 
-        Request request = getManagerRequestOrThrow(
-                managerId,
-                requestId);
+        Request request =
+                getManagerRequestOrThrow(
+                        manager.getEmployeeId(),
+                        requestId);
 
         validatePendingManagerRequest(request);
 
@@ -179,18 +177,18 @@ public class ManagerServiceImpl implements ManagerService {
     }
 
     // ==========================================================
-    // Private Helper Methods
+    // Private Helpers
     // ==========================================================
 
-    private Employee getManagerOrThrow(Long managerId) {
+    private Employee getCurrentManager() {
 
-        Employee manager = employeeRepository.findById(managerId)
-                .orElseThrow(() ->
-                        new EmployeeNotFoundException(managerId));
+        Employee manager =
+                securityUtils.getCurrentEmployee();
 
         if (manager.getRole() != Role.MANAGER) {
+
             throw new UnauthorizedManagerException(
-                    "Employee is not a manager.");
+                    "Authenticated user is not a manager.");
         }
 
         return manager;
@@ -198,6 +196,7 @@ public class ManagerServiceImpl implements ManagerService {
 
     private PendingApprovalDTO mapToPendingApprovalDTO(
             Request request) {
+
         Employee employee = request.getEmployee();
 
         if (employee == null) {
@@ -209,18 +208,13 @@ public class ManagerServiceImpl implements ManagerService {
 
                 .requestId(request.getRequestId())
 
-                .employeeId(
-                        employee.getEmployeeId())
+                .employeeId(employee.getEmployeeId())
 
-                .employeeCode(
-                        employee.getEmployeeCode())
+                .employeeCode(employee.getEmployeeCode())
 
-                .employeeName(
-                        getEmployeeFullName(
-                                employee))
+                .employeeName(getEmployeeFullName(employee))
 
-                .department(
-                        employee.getDepartment())
+                .department(employee.getDepartment())
 
                 .assetId(
                         request.getAsset() != null

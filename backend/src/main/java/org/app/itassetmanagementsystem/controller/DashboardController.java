@@ -14,13 +14,20 @@ public class DashboardController {
 
     private final DashboardService dashboardService;
 
-    @GetMapping("/employee/{employeeId}")
-    public ResponseEntity<EmployeeDashboardDTO> getEmployeeDashboard(
-            @PathVariable Long employeeId) {
+    // ==========================================================
+    // Employee Dashboard
+    // ==========================================================
+
+    @GetMapping("/me")
+    public ResponseEntity<EmployeeDashboardDTO> getEmployeeDashboard() {
 
         return ResponseEntity.ok(
-                dashboardService.getEmployeeDashboard(employeeId));
+                dashboardService.getEmployeeDashboard());
     }
+
+    // ==========================================================
+    // Admin Dashboard
+    // ==========================================================
 
     @GetMapping("/admin")
     public ResponseEntity<AdminDashboardDTO> getAdminDashboard() {

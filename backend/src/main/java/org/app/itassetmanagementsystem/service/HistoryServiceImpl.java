@@ -1,5 +1,6 @@
 package org.app.itassetmanagementsystem.service;
 
+import lombok.RequiredArgsConstructor;
 import org.app.itassetmanagementsystem.dto.response.ActiveAssignmentDTO;
 import org.app.itassetmanagementsystem.dto.response.AssetAllocationHistoryDTO;
 import org.app.itassetmanagementsystem.dto.response.DamagedAssetDTO;
@@ -13,91 +14,89 @@ import org.app.itassetmanagementsystem.model.Employee;
 import org.app.itassetmanagementsystem.repository.AssetAssignmentRepository;
 import org.app.itassetmanagementsystem.repository.AssetRepository;
 import org.app.itassetmanagementsystem.repository.RequestRepository;
+import org.app.itassetmanagementsystem.security.SecurityUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class HistoryServiceImpl implements HistoryService {
 
     private final AssetAssignmentRepository assignmentRepository;
+
     private final RequestRepository requestRepository;
+
     private final AssetRepository assetRepository;
 
-    public HistoryServiceImpl(
-            AssetAssignmentRepository assignmentRepository,
-            RequestRepository requestRepository,
-            AssetRepository assetRepository) {
-
-        this.assignmentRepository = assignmentRepository;
-        this.requestRepository = requestRepository;
-        this.assetRepository = assetRepository;
-    }
+    private final SecurityUtils securityUtils;
 
     @Override
-    @Transactional(readOnly = true)
-    public List<EmployeeAssetHistoryDTO> getEmployeeAssetHistory(Long employeeId) {
+    public List<EmployeeAssetHistoryDTO> getEmployeeAssetHistory() {
 
-        List<AssetAssignment> assignments =
-                assignmentRepository.findByEmployeeEmployeeId(employeeId);
+        Employee employee =
+                securityUtils.getCurrentEmployee();
 
-        return assignments.stream()
+        return assignmentRepository
+                .findByEmployeeEmployeeId(employee.getEmployeeId())
+                .stream()
                 .map(assignment -> new EmployeeAssetHistoryDTO(
                         assignment.getAsset().getAssetCode(),
                         assignment.getAsset().getAssetName(),
                         assignment.getAsset().getCategory(),
                         assignment.getAssignedDate(),
                         assignment.getReturnedDate(),
-                        assignment.getStatus().name()
-                ))
+                        assignment.getStatus().name()))
                 .toList();
     }
 
     @Override
-    @Transactional(readOnly = true)
-    public List<AssetAllocationHistoryDTO> getAssetAllocationHistory(Long assetId) {
+    public List<AssetAllocationHistoryDTO> getAssetAllocationHistory(
+            Long assetId) {
 
-        List<AssetAssignment> assignments =
-                assignmentRepository.findByAsset_Id(assetId);
-
-        return assignments.stream()
+        return assignmentRepository
+                .findByAsset_Id(assetId)
+                .stream()
                 .map(assignment -> new AssetAllocationHistoryDTO(
                         assignment.getEmployee().getEmployeeCode(),
                         getEmployeeFullName(assignment.getEmployee()),
                         assignment.getEmployee().getDepartment(),
                         assignment.getAssignedDate(),
                         assignment.getReturnedDate(),
-                        assignment.getStatus()
-                ))
+                        assignment.getStatus()))
                 .toList();
     }
 
     @Override
-    @Transactional(readOnly = true)
-    public List<RequestHistoryDTO> getRequestHistory(Long employeeId) {
+    public List<RequestHistoryDTO> getRequestHistory() {
 
-        return requestRepository.findByEmployeeEmployeeId(employeeId)
+        Employee employee =
+                securityUtils.getCurrentEmployee();
+
+        return requestRepository
+                .findByEmployeeEmployeeId(employee.getEmployeeId())
                 .stream()
                 .map(request -> new RequestHistoryDTO(
                         request.getRequestId(),
                         request.getRequestType(),
-                        request.getAsset() != null ? request.getAsset().getAssetCode() : null,
-                        request.getPriority() != null
-                                ? request.getPriority()
+                        request.getAsset() != null
+                                ? request.getAsset().getAssetCode()
                                 : null,
+                        request.getPriority(),
                         request.getStatus(),
                         request.getReason(),
                         request.getCreatedAt(),
-                        request.getUpdatedAt()
-                ))
+                        request.getUpdatedAt()))
                 .toList();
     }
 
     @Override
-    @Transactional(readOnly = true)
     public List<ActiveAssignmentDTO> getActiveAssignments() {
 
-        return assignmentRepository.findByStatus(AssignmentStatus.ACTIVE)
+        return assignmentRepository
+                .findByStatus(AssignmentStatus.ACTIVE)
                 .stream()
                 .map(assignment -> new ActiveAssignmentDTO(
                         assignment.getAssignmentId(),
@@ -108,16 +107,15 @@ public class HistoryServiceImpl implements HistoryService {
                         assignment.getAsset().getCategory(),
                         assignment.getAssignedDate(),
                         assignment.getExpectedReturnDate(),
-                        assignment.getAssignedBy()
-                ))
+                        assignment.getAssignedBy()))
                 .toList();
     }
 
     @Override
-    @Transactional(readOnly = true)
     public List<WarrantyReportDTO> getWarrantyReport() {
 
-        return assetRepository.findAllByOrderByWarrantyExpiryAsc()
+        return assetRepository
+                .findAllByOrderByWarrantyExpiryAsc()
                 .stream()
                 .map(asset -> new WarrantyReportDTO(
                         asset.getAssetCode(),
@@ -127,16 +125,15 @@ public class HistoryServiceImpl implements HistoryService {
                         asset.getModel(),
                         asset.getPurchaseDate(),
                         asset.getWarrantyExpiry(),
-                        asset.getStatus()
-                ))
+                        asset.getStatus()))
                 .toList();
     }
 
     @Override
-    @Transactional(readOnly = true)
     public List<DamagedAssetDTO> getDamagedAssets() {
 
-        return assetRepository.findByStatus(AssetStatus.DAMAGED)
+        return assetRepository
+                .findByStatus(AssetStatus.DAMAGED)
                 .stream()
                 .map(asset -> new DamagedAssetDTO(
                         asset.getAssetCode(),
@@ -146,8 +143,7 @@ public class HistoryServiceImpl implements HistoryService {
                         asset.getModel(),
                         asset.getLocation(),
                         asset.getAssetCondition(),
-                        asset.getStatus()
-                ))
+                        asset.getStatus()))
                 .toList();
     }
 

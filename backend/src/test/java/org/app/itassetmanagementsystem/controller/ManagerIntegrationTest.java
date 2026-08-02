@@ -40,8 +40,7 @@ public class ManagerIntegrationTest extends BaseIntegrationTest {
     void shouldReturnManagerDashboard() throws Exception {
 
         mockMvc.perform(
-                        get("/managers/{managerId}/dashboard",
-                                manager.getEmployeeId())
+                        get("/manager/dashboard")
 
                                 .header(
                                         TestConstants.AUTHORIZATION,
@@ -67,8 +66,7 @@ public class ManagerIntegrationTest extends BaseIntegrationTest {
     void shouldReturnEmptyPendingRequestsInitially() throws Exception {
 
         mockMvc.perform(
-                        get("/managers/{managerId}/pending-requests",
-                                manager.getEmployeeId())
+                        get("/manager/pending-requests")
 
                                 .header(
                                         TestConstants.AUTHORIZATION,
@@ -90,8 +88,7 @@ public class ManagerIntegrationTest extends BaseIntegrationTest {
                                 employee.getEmployeeId()));
 
         mockMvc.perform(
-                        get("/managers/{managerId}/dashboard",
-                                manager.getEmployeeId())
+                        get("/manager/dashboard")
 
                                 .header(
                                         TestConstants.AUTHORIZATION,
@@ -123,8 +120,7 @@ public class ManagerIntegrationTest extends BaseIntegrationTest {
                                 employee.getEmployeeId()));
 
         mockMvc.perform(
-                        get("/managers/{managerId}/pending-requests",
-                                manager.getEmployeeId())
+                        get("/manager/pending-requests")
 
                                 .header(
                                         TestConstants.AUTHORIZATION,
@@ -200,9 +196,7 @@ public class ManagerIntegrationTest extends BaseIntegrationTest {
         dto.setManagerComments("Approved");
 
         mockMvc.perform(
-                        put("/managers/{managerId}/requests/{requestId}/approve",
-                                manager.getEmployeeId(),
-                                99999L)
+                        put("/manager/requests/{requestId}/approve",99999L)
 
                                 .header(
                                         TestConstants.AUTHORIZATION,
@@ -228,9 +222,7 @@ public class ManagerIntegrationTest extends BaseIntegrationTest {
         dto.setManagerComments("Rejected");
 
         mockMvc.perform(
-                        put("/managers/{managerId}/requests/{requestId}/reject",
-                                manager.getEmployeeId(),
-                                99999L)
+                        put("/manager/requests/{requestId}/reject",99999L)
 
                                 .header(
                                         TestConstants.AUTHORIZATION,
@@ -265,8 +257,8 @@ public class ManagerIntegrationTest extends BaseIntegrationTest {
         dto.setManagerComments("Again");
 
         mockMvc.perform(
-                        put("/managers/{managerId}/requests/{requestId}/approve",
-                                manager.getEmployeeId(),
+                        put("/manager/requests/{requestId}/approve",
+                                
                                 request.getRequestId())
 
                                 .header(
@@ -299,8 +291,7 @@ public class ManagerIntegrationTest extends BaseIntegrationTest {
         dto.setManagerComments("Again");
 
         mockMvc.perform(
-                        put("/managers/{managerId}/requests/{requestId}/reject",
-                                manager.getEmployeeId(),
+                        put("/manager/requests/{requestId}/reject",
                                 request.getRequestId())
 
                                 .header(
@@ -315,50 +306,7 @@ public class ManagerIntegrationTest extends BaseIntegrationTest {
                 .andExpect(status().isBadRequest());
     }
 
-    @Test
-    void shouldRejectApproveWithInvalidManagerId() throws Exception {
-
-        Request request =
-                integrationHelper.raiseNewAssetRequest(
-                        NewAssetRequestBuilder.standard(
-                                employee.getEmployeeId()));
-
-        ManagerDecisionRequestDTO dto =
-                new ManagerDecisionRequestDTO();
-
-        dto.setManagerComments("Approved");
-
-        mockMvc.perform(
-                        put("/managers/{managerId}/requests/{requestId}/approve",
-                                99999L,
-                                request.getRequestId())
-
-                                .header(
-                                        TestConstants.AUTHORIZATION,
-                                        TestConstants.BEARER
-                                                + testTokenProvider.getManagerToken())
-
-                                .contentType(MediaType.APPLICATION_JSON)
-
-                                .content(toJson(dto)))
-
-                .andExpect(status().isNotFound());
-    }
-
-    @Test
-    void shouldRejectDashboardForInvalidManager() throws Exception {
-
-        mockMvc.perform(
-                        get("/managers/{managerId}/dashboard",
-                                99999L)
-
-                                .header(
-                                        TestConstants.AUTHORIZATION,
-                                        TestConstants.BEARER
-                                                + testTokenProvider.getManagerToken()))
-
-                .andExpect(status().isNotFound());
-    }
+    
 
     // ==========================================================
 // Manager Ownership
@@ -379,8 +327,7 @@ public class ManagerIntegrationTest extends BaseIntegrationTest {
                         anotherEmployee.getEmployeeId()));
 
         mockMvc.perform(
-                        get("/managers/{managerId}/pending-requests",
-                                manager.getEmployeeId())
+                        get("/manager/pending-requests")
 
                                 .header(
                                         TestConstants.AUTHORIZATION,
@@ -414,8 +361,8 @@ public class ManagerIntegrationTest extends BaseIntegrationTest {
         dto.setManagerComments("Approved");
 
         mockMvc.perform(
-                        put("/managers/{managerId}/requests/{requestId}/approve",
-                                manager.getEmployeeId(),
+                        put("/manager/requests/{requestId}/approve",
+                                
                                 request.getRequestId())
 
                                 .header(
@@ -451,8 +398,7 @@ public class ManagerIntegrationTest extends BaseIntegrationTest {
         dto.setManagerComments("Rejected");
 
         mockMvc.perform(
-                        put("/managers/{managerId}/requests/{requestId}/reject",
-                                manager.getEmployeeId(),
+                        put("/manager/requests/{requestId}/reject",
                                 request.getRequestId())
 
                                 .header(
@@ -485,8 +431,7 @@ public class ManagerIntegrationTest extends BaseIntegrationTest {
                         employee.getEmployeeId()));
 
         mockMvc.perform(
-                        get("/managers/{managerId}/dashboard",
-                                manager.getEmployeeId())
+                        get("/manager/dashboard")
 
                                 .header(
                                         TestConstants.AUTHORIZATION,
@@ -512,8 +457,7 @@ public class ManagerIntegrationTest extends BaseIntegrationTest {
                 request);
 
         mockMvc.perform(
-                        get("/managers/{managerId}/dashboard",
-                                manager.getEmployeeId())
+                        get("/manager/dashboard")
 
                                 .header(
                                         TestConstants.AUTHORIZATION,
@@ -539,8 +483,7 @@ public class ManagerIntegrationTest extends BaseIntegrationTest {
                 request);
 
         mockMvc.perform(
-                        get("/managers/{managerId}/dashboard",
-                                manager.getEmployeeId())
+                        get("/manager/dashboard")
 
                                 .header(
                                         TestConstants.AUTHORIZATION,
@@ -574,8 +517,8 @@ public class ManagerIntegrationTest extends BaseIntegrationTest {
                 "Approved after verification.");
 
         mockMvc.perform(
-                        put("/managers/{managerId}/requests/{requestId}/approve",
-                                manager.getEmployeeId(),
+                        put("/manager/requests/{requestId}/approve",
+                                
                                 request.getRequestId())
 
                                 .header(
@@ -614,8 +557,7 @@ public class ManagerIntegrationTest extends BaseIntegrationTest {
                 "Insufficient justification.");
 
         mockMvc.perform(
-                        put("/managers/{managerId}/requests/{requestId}/reject",
-                                manager.getEmployeeId(),
+                        put("/manager/requests/{requestId}/reject",
                                 request.getRequestId())
 
                                 .header(
@@ -649,8 +591,7 @@ public class ManagerIntegrationTest extends BaseIntegrationTest {
     void shouldRejectDashboardWithoutToken() throws Exception {
 
         mockMvc.perform(
-                        get("/managers/{managerId}/dashboard",
-                                manager.getEmployeeId()))
+                        get("/manager/dashboard"))
 
                 .andExpect(status().isForbidden());
     }
@@ -659,8 +600,7 @@ public class ManagerIntegrationTest extends BaseIntegrationTest {
     void shouldRejectPendingRequestsWithoutToken() throws Exception {
 
         mockMvc.perform(
-                        get("/managers/{managerId}/pending-requests",
-                                manager.getEmployeeId()))
+                        get("/manager/pending-requests"))
 
                 .andExpect(status().isForbidden());
     }
@@ -674,8 +614,8 @@ public class ManagerIntegrationTest extends BaseIntegrationTest {
         dto.setManagerComments("Approved");
 
         mockMvc.perform(
-                        put("/managers/{managerId}/requests/{requestId}/approve",
-                                manager.getEmployeeId(),
+                        put("/manager/requests/{requestId}/approve",
+                                
                                 1L)
 
                                 .contentType(MediaType.APPLICATION_JSON)
@@ -694,8 +634,7 @@ public class ManagerIntegrationTest extends BaseIntegrationTest {
         dto.setManagerComments("Rejected");
 
         mockMvc.perform(
-                        put("/managers/{managerId}/requests/{requestId}/reject",
-                                manager.getEmployeeId(),
+                        put("/manager/requests/{requestId}/reject",
                                 1L)
 
                                 .contentType(MediaType.APPLICATION_JSON)

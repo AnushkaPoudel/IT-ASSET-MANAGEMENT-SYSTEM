@@ -44,8 +44,7 @@ class DashboardIntegrationTest extends BaseIntegrationTest {
     void shouldReturnEmployeeDashboard() throws Exception {
 
         mockMvc.perform(
-                        get("/dashboard/employee/{id}",
-                                employee.getEmployeeId())
+                        get("/dashboard/me")
                                 .header(
                                         TestConstants.AUTHORIZATION,
                                         TestConstants.BEARER +
@@ -70,8 +69,7 @@ class DashboardIntegrationTest extends BaseIntegrationTest {
     void shouldReturnEmployeePendingRequestCount() throws Exception {
 
         mockMvc.perform(
-                        get("/dashboard/employee/{id}",
-                                employee.getEmployeeId())
+                        get("/dashboard/me")
                                 .header(
                                         TestConstants.AUTHORIZATION,
                                         TestConstants.BEARER +
@@ -87,8 +85,7 @@ class DashboardIntegrationTest extends BaseIntegrationTest {
     void shouldReturnEmployeeCompletedRequestCount() throws Exception {
 
         mockMvc.perform(
-                        get("/dashboard/employee/{id}",
-                                employee.getEmployeeId())
+                        get("/dashboard/me")
                                 .header(
                                         TestConstants.AUTHORIZATION,
                                         TestConstants.BEARER +

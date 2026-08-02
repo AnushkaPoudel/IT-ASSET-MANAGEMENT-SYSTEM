@@ -77,9 +77,7 @@ public class WorkflowIntegrationTest extends BaseIntegrationTest {
 
         mockMvc.perform(
 
-                        put("/managers/{managerId}/requests/{requestId}/approve",
-
-                                manager.getEmployeeId(),
+                        put("/manager/requests/{requestId}/approve",
                                 savedRequest.getRequestId())
 
                                 .header(
@@ -289,8 +287,7 @@ public class WorkflowIntegrationTest extends BaseIntegrationTest {
 
         decision.setManagerComments("Approved");
 
-        mockMvc.perform(put("/managers/{managerId}/requests/{requestId}/approve",
-                        manager.getEmployeeId(),
+        mockMvc.perform(put("/manager/requests/{requestId}/approve",
                         savedRequest.getRequestId())
                         .header(TestConstants.AUTHORIZATION,
                                 TestConstants.BEARER + testTokenProvider.getManagerToken())
@@ -342,8 +339,7 @@ public class WorkflowIntegrationTest extends BaseIntegrationTest {
 
         decision.setManagerComments("Approved");
 
-        mockMvc.perform(put("/managers/{managerId}/requests/{requestId}/approve",
-                        manager.getEmployeeId(),
+        mockMvc.perform(put("/manager/requests/{requestId}/approve",
                         savedRequest.getRequestId())
                         .header(TestConstants.AUTHORIZATION,
                                 TestConstants.BEARER + testTokenProvider.getManagerToken())
@@ -401,8 +397,7 @@ public class WorkflowIntegrationTest extends BaseIntegrationTest {
         decision.setManagerComments("Approved");
 
         mockMvc.perform(
-                        put("/managers/{managerId}/requests/{requestId}/approve",
-                                manager.getEmployeeId(),
+                        put("/manager/requests/{requestId}/approve",
                                 savedRequest.getRequestId())
                                 .header(
                                         TestConstants.AUTHORIZATION,
@@ -493,8 +488,7 @@ public class WorkflowIntegrationTest extends BaseIntegrationTest {
         decision.setManagerComments("Repair Approved");
 
         mockMvc.perform(
-                        put("/managers/{managerId}/requests/{requestId}/approve",
-                                manager.getEmployeeId(),
+                        put("/manager/requests/{requestId}/approve",
                                 request.getRequestId())
                                 .header(
                                         TestConstants.AUTHORIZATION,
@@ -635,8 +629,7 @@ public class WorkflowIntegrationTest extends BaseIntegrationTest {
         decision.setManagerComments("Approved");
 
         mockMvc.perform(
-                        put("/managers/{managerId}/requests/{requestId}/approve",
-                                manager.getEmployeeId(),
+                        put("/manager/requests/{requestId}/approve",
                                 request.getRequestId())
                                 .header(
                                         TestConstants.AUTHORIZATION,
@@ -684,8 +677,7 @@ public class WorkflowIntegrationTest extends BaseIntegrationTest {
         decision.setManagerComments("Rejected due to insufficient justification.");
 
         mockMvc.perform(
-                        put("/managers/{managerId}/requests/{requestId}/reject",
-                                manager.getEmployeeId(),
+                        put("/manager/requests/{requestId}/reject",
                                 savedRequest.getRequestId())
                                 .header(
                                         TestConstants.AUTHORIZATION,
@@ -747,8 +739,7 @@ public class WorkflowIntegrationTest extends BaseIntegrationTest {
         decision.setManagerComments("Rejected");
 
         mockMvc.perform(
-                        put("/managers/{managerId}/requests/{requestId}/reject",
-                                manager.getEmployeeId(),
+                        put("/manager/requests/{requestId}/reject",
                                 savedRequest.getRequestId())
                                 .header(
                                         TestConstants.AUTHORIZATION,
@@ -829,8 +820,7 @@ public class WorkflowIntegrationTest extends BaseIntegrationTest {
         decision.setManagerComments("Rejected");
 
         mockMvc.perform(
-                        put("/managers/{managerId}/requests/{requestId}/reject",
-                                manager.getEmployeeId(),
+                        put("/manager/requests/{requestId}/reject",
                                 savedRequest.getRequestId())
                                 .header(
                                         TestConstants.AUTHORIZATION,
@@ -841,8 +831,7 @@ public class WorkflowIntegrationTest extends BaseIntegrationTest {
                 .andExpect(status().isOk());
 
         mockMvc.perform(
-                        put("/managers/{managerId}/requests/{requestId}/reject",
-                                manager.getEmployeeId(),
+                        put("/manager/requests/{requestId}/reject",
                                 savedRequest.getRequestId())
                                 .header(
                                         TestConstants.AUTHORIZATION,
@@ -883,8 +872,7 @@ public class WorkflowIntegrationTest extends BaseIntegrationTest {
         decision.setManagerComments("Approved");
 
         mockMvc.perform(
-                        put("/managers/{managerId}/requests/{requestId}/approve",
-                                manager.getEmployeeId(),
+                        put("/manager/requests/{requestId}/approve",
                                 savedRequest.getRequestId())
                                 .header(TestConstants.AUTHORIZATION,
                                         TestConstants.BEARER +
@@ -982,8 +970,7 @@ public class WorkflowIntegrationTest extends BaseIntegrationTest {
         decision.setManagerComments("Approved");
 
         mockMvc.perform(
-                        put("/managers/{managerId}/requests/{requestId}/approve",
-                                manager.getEmployeeId(),
+                        put("/manager/requests/{requestId}/approve",
                                 savedRequest.getRequestId())
                                 .header(TestConstants.AUTHORIZATION,
                                         TestConstants.BEARER +
@@ -1037,8 +1024,7 @@ public class WorkflowIntegrationTest extends BaseIntegrationTest {
         decision.setManagerComments("Approved");
 
         mockMvc.perform(
-                        put("/managers/{managerId}/requests/{requestId}/approve",
-                                manager.getEmployeeId(),
+                        put("/manager/requests/{requestId}/approve",
                                 savedRequest.getRequestId())
                                 .header(TestConstants.AUTHORIZATION,
                                         TestConstants.BEARER +
@@ -1092,8 +1078,7 @@ public class WorkflowIntegrationTest extends BaseIntegrationTest {
         decision.setManagerComments("Approved");
 
         mockMvc.perform(
-                        put("/managers/{managerId}/requests/{requestId}/approve",
-                                manager.getEmployeeId(),
+                        put("/manager/requests/{requestId}/approve",
                                 savedRequest.getRequestId())
                                 .header(TestConstants.AUTHORIZATION,
                                         TestConstants.BEARER +
@@ -1103,8 +1088,7 @@ public class WorkflowIntegrationTest extends BaseIntegrationTest {
                 .andExpect(status().isOk());
 
         mockMvc.perform(
-                        put("/managers/{managerId}/requests/{requestId}/approve",
-                                manager.getEmployeeId(),
+                        put("/manager/requests/{requestId}/approve",
                                 savedRequest.getRequestId())
                                 .header(TestConstants.AUTHORIZATION,
                                         TestConstants.BEARER +
@@ -1137,8 +1121,7 @@ public class WorkflowIntegrationTest extends BaseIntegrationTest {
 
         decision.setManagerComments("Rejected");
 
-        mockMvc.perform(put("/managers/{managerId}/requests/{requestId}/reject",
-                        manager.getEmployeeId(),
+        mockMvc.perform(put("/manager/requests/{requestId}/reject",
                         savedRequest.getRequestId())
                         .header(TestConstants.AUTHORIZATION,
                                 TestConstants.BEARER + testTokenProvider.getManagerToken())
@@ -1148,8 +1131,7 @@ public class WorkflowIntegrationTest extends BaseIntegrationTest {
 
         decision.setManagerComments("Trying Again");
 
-        mockMvc.perform(put("/managers/{managerId}/requests/{requestId}/approve",
-                        manager.getEmployeeId(),
+        mockMvc.perform(put("/manager/requests/{requestId}/approve",
                         savedRequest.getRequestId())
                         .header(TestConstants.AUTHORIZATION,
                                 TestConstants.BEARER + testTokenProvider.getManagerToken())
@@ -1182,8 +1164,7 @@ public class WorkflowIntegrationTest extends BaseIntegrationTest {
 
         decision.setManagerComments("Approved");
 
-        mockMvc.perform(put("/managers/{managerId}/requests/{requestId}/approve",
-                        manager.getEmployeeId(),
+        mockMvc.perform(put("/manager/requests/{requestId}/approve",
                         savedRequest.getRequestId())
                         .header(TestConstants.AUTHORIZATION,
                                 TestConstants.BEARER + testTokenProvider.getManagerToken())
@@ -1193,8 +1174,7 @@ public class WorkflowIntegrationTest extends BaseIntegrationTest {
 
         decision.setManagerComments("Reject");
 
-        mockMvc.perform(put("/managers/{managerId}/requests/{requestId}/reject",
-                        manager.getEmployeeId(),
+        mockMvc.perform(put("/manager/requests/{requestId}/reject",
                         savedRequest.getRequestId())
                         .header(TestConstants.AUTHORIZATION,
                                 TestConstants.BEARER + testTokenProvider.getManagerToken())
@@ -1234,8 +1214,7 @@ public class WorkflowIntegrationTest extends BaseIntegrationTest {
         decision.setManagerComments("Approved");
 
         mockMvc.perform(
-                        put("/managers/{managerId}/requests/{requestId}/approve",
-                                manager.getEmployeeId(),
+                        put("/manager/requests/{requestId}/approve",
                                 repairRequest.getRequestId())
                                 .header(TestConstants.AUTHORIZATION,
                                         TestConstants.BEARER + testTokenProvider.getManagerToken())
@@ -1284,8 +1263,7 @@ public class WorkflowIntegrationTest extends BaseIntegrationTest {
         decision.setManagerComments("Approved");
 
         mockMvc.perform(
-                        put("/managers/{managerId}/requests/{requestId}/approve",
-                                manager.getEmployeeId(),
+                        put("/manager/requests/{requestId}/approve",
                                 repairRequest.getRequestId())
                                 .header(TestConstants.AUTHORIZATION,
                                         TestConstants.BEARER + testTokenProvider.getManagerToken())
@@ -1340,8 +1318,7 @@ public class WorkflowIntegrationTest extends BaseIntegrationTest {
         decision.setManagerComments("Approved");
 
         mockMvc.perform(
-                        put("/managers/{managerId}/requests/{requestId}/approve",
-                                manager.getEmployeeId(),
+                        put("/manager/requests/{requestId}/approve",
                                 returnRequest.getRequestId())
                                 .header(TestConstants.AUTHORIZATION,
                                         TestConstants.BEARER + testTokenProvider.getManagerToken())
@@ -1409,8 +1386,7 @@ public class WorkflowIntegrationTest extends BaseIntegrationTest {
         decision.setManagerComments("Approved");
 
         mockMvc.perform(
-                        put("/managers/{managerId}/requests/{requestId}/approve",
-                                manager.getEmployeeId(),
+                        put("/manager/requests/{requestId}/approve",
                                 newRequest.getRequestId())
                                 .header(
                                         TestConstants.AUTHORIZATION,
@@ -1469,8 +1445,7 @@ public class WorkflowIntegrationTest extends BaseIntegrationTest {
         decision.setManagerComments("Repair Approved");
 
         mockMvc.perform(
-                        put("/managers/{managerId}/requests/{requestId}/approve",
-                                manager.getEmployeeId(),
+                        put("/manager/requests/{requestId}/approve",
                                 repairRequestEntity.getRequestId())
                                 .header(
                                         TestConstants.AUTHORIZATION,
@@ -1555,8 +1530,7 @@ public class WorkflowIntegrationTest extends BaseIntegrationTest {
 
         decision.setManagerComments("Approved");
 
-        mockMvc.perform(put("/managers/{managerId}/requests/{requestId}/approve",
-                        manager.getEmployeeId(),
+        mockMvc.perform(put("/manager/requests/{requestId}/approve",
                         savedRequest.getRequestId())
                         .header(TestConstants.AUTHORIZATION,
                                 TestConstants.BEARER + testTokenProvider.getManagerToken())
@@ -1643,8 +1617,7 @@ public class WorkflowIntegrationTest extends BaseIntegrationTest {
         decision.setManagerComments("Approved");
 
         mockMvc.perform(
-                        put("/managers/{managerId}/requests/{requestId}/approve",
-                                manager.getEmployeeId(),
+                        put("/manager/requests/{requestId}/approve",
                                 request.getRequestId())
                                 .header(TestConstants.AUTHORIZATION,
                                         TestConstants.BEARER
@@ -1720,8 +1693,7 @@ public class WorkflowIntegrationTest extends BaseIntegrationTest {
         decision.setManagerComments("Approved");
 
         mockMvc.perform(
-                        put("/managers/{managerId}/requests/{requestId}/approve",
-                                manager.getEmployeeId(),
+                        put("/manager/requests/{requestId}/approve",
                                 newRequest.getRequestId())
                                 .header(
                                         TestConstants.AUTHORIZATION,
@@ -1780,8 +1752,7 @@ public class WorkflowIntegrationTest extends BaseIntegrationTest {
         decision.setManagerComments("Return Approved");
 
         mockMvc.perform(
-                        put("/managers/{managerId}/requests/{requestId}/approve",
-                                manager.getEmployeeId(),
+                        put("/manager/requests/{requestId}/approve",
                                 returnRequestEntity.getRequestId())
                                 .header(
                                         TestConstants.AUTHORIZATION,

@@ -8,31 +8,15 @@ import java.util.List;
 
 public interface ManagerService {
 
-    /**
-     * Returns the dashboard of a manager.
-     */
-    ManagerDashboardDTO getDashboard(Long managerId);
+    ManagerDashboardDTO getDashboard();
 
-    /**
-     * Returns all pending requests belonging to
-     * employees reporting to this manager.
-     */
-    List<PendingApprovalDTO> getPendingRequests(Long managerId);
+    List<PendingApprovalDTO> getPendingRequests();
 
-    /**
-     * Approves a request.
-     */
     Request approveRequest(
-            Long managerId,
             Long requestId,
             String managerComments);
 
-    /**
-     * Rejects a request.
-     */
     Request rejectRequest(
-            Long managerId,
             Long requestId,
             String managerComments);
-
 }

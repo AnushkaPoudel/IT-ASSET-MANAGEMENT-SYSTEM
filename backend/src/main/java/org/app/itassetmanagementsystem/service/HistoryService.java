@@ -6,11 +6,11 @@ import java.util.List;
 
 public interface HistoryService {
 
-    List<EmployeeAssetHistoryDTO> getEmployeeAssetHistory(Long employeeId);
+    List<EmployeeAssetHistoryDTO> getEmployeeAssetHistory();
 
     List<AssetAllocationHistoryDTO> getAssetAllocationHistory(Long assetId);
 
-    List<RequestHistoryDTO> getRequestHistory(Long employeeId);
+    List<RequestHistoryDTO> getRequestHistory();
 
     List<ActiveAssignmentDTO> getActiveAssignments();
 

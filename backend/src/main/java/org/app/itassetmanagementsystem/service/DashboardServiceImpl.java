@@ -15,6 +15,7 @@ import org.app.itassetmanagementsystem.model.Employee;
 import org.app.itassetmanagementsystem.repository.AssetRepository;
 import org.app.itassetmanagementsystem.repository.EmployeeRepository;
 import org.app.itassetmanagementsystem.repository.RequestRepository;
+import org.app.itassetmanagementsystem.security.SecurityUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,13 +34,16 @@ public class DashboardServiceImpl implements DashboardService {
 
     private final HistoryService historyService;
 
+    private final SecurityUtils securityUtils;
+
     @Override
-    public EmployeeDashboardDTO getEmployeeDashboard(Long employeeId) {
+    public EmployeeDashboardDTO getEmployeeDashboard() {
 
         Employee employee =
-                employeeRepository.findById(employeeId)
-                        .orElseThrow(() ->
-                                new EmployeeNotFoundException(employeeId));
+                securityUtils.getCurrentEmployee();
+
+        Long employeeId =
+                employee.getEmployeeId();
 
         List<ActiveAssignmentDTO> activeAssignments =
                 historyService.getActiveAssignments()
@@ -50,7 +54,7 @@ public class DashboardServiceImpl implements DashboardService {
                         .toList();
 
         List<RequestHistoryDTO> requests =
-                historyService.getRequestHistory(employeeId);
+                historyService.getRequestHistory();
 
         long pendingRequests =
                 requestRepository.countByEmployeeEmployeeIdAndStatus(
@@ -68,7 +72,7 @@ public class DashboardServiceImpl implements DashboardService {
 
         return EmployeeDashboardDTO.builder()
 
-                .employeeId(employee.getEmployeeId())
+                .employeeId(employeeId)
 
                 .employeeCode(employee.getEmployeeCode())
 

@@ -67,7 +67,7 @@ public class SecurityConfig {
                         // Manager Endpoints
                         // ======================================================
 
-                        .requestMatchers("/managers/**")
+                        .requestMatchers("/manager/**")
                         .hasRole("MANAGER")
 
                         // ======================================================

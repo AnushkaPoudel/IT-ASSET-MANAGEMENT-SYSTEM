@@ -10,6 +10,7 @@ import org.app.itassetmanagementsystem.model.Employee;
 import org.app.itassetmanagementsystem.model.Request;
 import org.app.itassetmanagementsystem.repository.EmployeeRepository;
 import org.app.itassetmanagementsystem.repository.RequestRepository;
+import org.app.itassetmanagementsystem.security.SecurityUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -34,6 +35,9 @@ class ManagerServiceTest {
 
     @Mock
     private RequestRepository requestRepository;
+
+    @Mock
+    private SecurityUtils securityUtils;
 
     @InjectMocks
     private ManagerServiceImpl managerService;
@@ -71,13 +75,15 @@ class ManagerServiceTest {
                 .createdAt(LocalDateTime.now())
                 .updatedAt(LocalDateTime.now())
                 .build();
+
+        when(securityUtils.getCurrentEmployee())
+                .thenReturn(manager);
     }
 
     @Test
     void shouldReturnDashboard() {
 
-        when(employeeRepository.findById(1L))
-                .thenReturn(Optional.of(manager));
+        
 
         when(employeeRepository.findByManagerEmployeeId(1L))
                 .thenReturn(List.of(employee));
@@ -94,7 +100,7 @@ class ManagerServiceTest {
                 .thenReturn(Collections.emptyList());
 
         ManagerDashboardDTO dashboard =
-                managerService.getDashboard(1L);
+                managerService.getDashboard();
 
         assertNotNull(dashboard);
         assertEquals(1L, dashboard.getManagerId());
@@ -103,8 +109,7 @@ class ManagerServiceTest {
     @Test
     void shouldReturnPendingApprovalCount() {
 
-        when(employeeRepository.findById(1L))
-                .thenReturn(Optional.of(manager));
+        
 
         when(employeeRepository.findByManagerEmployeeId(1L))
                 .thenReturn(List.of(employee));
@@ -121,7 +126,7 @@ class ManagerServiceTest {
                 .thenReturn(Collections.emptyList());
 
         ManagerDashboardDTO dashboard =
-                managerService.getDashboard(1L);
+                managerService.getDashboard();
 
         assertEquals(1,
                 dashboard.getPendingApprovalCount());
@@ -130,8 +135,7 @@ class ManagerServiceTest {
     @Test
     void shouldReturnTotalTeamMembers() {
 
-        when(employeeRepository.findById(1L))
-                .thenReturn(Optional.of(manager));
+        
 
         when(employeeRepository.findByManagerEmployeeId(1L))
                 .thenReturn(List.of(employee));
@@ -148,7 +152,7 @@ class ManagerServiceTest {
                 .thenReturn(Collections.emptyList());
 
         ManagerDashboardDTO dashboard =
-                managerService.getDashboard(1L);
+                managerService.getDashboard();
 
         assertEquals(1,
                 dashboard.getTotalTeamMembers());
@@ -157,8 +161,7 @@ class ManagerServiceTest {
     @Test
     void shouldReturnEmptyPendingRequests() {
 
-        when(employeeRepository.findById(1L))
-                .thenReturn(Optional.of(manager));
+        
 
         when(employeeRepository.findByManagerEmployeeId(1L))
                 .thenReturn(Collections.emptyList());
@@ -175,7 +178,7 @@ class ManagerServiceTest {
                 .thenReturn(Collections.emptyList());
 
         ManagerDashboardDTO dashboard =
-                managerService.getDashboard(1L);
+                managerService.getDashboard();
 
         assertTrue(
                 dashboard.getPendingRequests().isEmpty());
@@ -183,13 +186,14 @@ class ManagerServiceTest {
 
     @Test
     void shouldThrowWhenManagerNotFound() {
-
-        when(employeeRepository.findById(1L))
-                .thenReturn(Optional.empty());
+        when(securityUtils.getCurrentEmployee())
+        .thenThrow(
+                new EmployeeNotFoundException(
+                        "Authenticated employee not found."));
 
         assertThrows(
                 EmployeeNotFoundException.class,
-                () -> managerService.getDashboard(1L));
+                () -> managerService.getDashboard());
     }
 
     @Test
@@ -197,19 +201,18 @@ class ManagerServiceTest {
 
         employee.setRole(Role.EMPLOYEE);
 
-        when(employeeRepository.findById(2L))
-                .thenReturn(Optional.of(employee));
+        when(securityUtils.getCurrentEmployee())
+                .thenReturn(employee);
 
         assertThrows(
                 UnauthorizedManagerException.class,
-                () -> managerService.getDashboard(2L));
+                () -> managerService.getDashboard());
     }
 
     @Test
     void shouldReturnPendingRequests() {
 
-        when(employeeRepository.findById(1L))
-                .thenReturn(Optional.of(manager));
+        
 
         when(requestRepository.findByEmployeeManagerEmployeeIdAndStatus(
                 1L,
@@ -217,7 +220,7 @@ class ManagerServiceTest {
                 .thenReturn(List.of(request));
 
         List<PendingApprovalDTO> list =
-                managerService.getPendingRequests(1L);
+                managerService.getPendingRequests();
 
         assertEquals(1, list.size());
     }
@@ -226,8 +229,7 @@ class ManagerServiceTest {
     @Test
     void shouldReturnNoPendingRequests() {
 
-        when(employeeRepository.findById(1L))
-                .thenReturn(Optional.of(manager));
+        
 
         when(requestRepository.findByEmployeeManagerEmployeeIdAndStatus(
                 1L,
@@ -235,7 +237,7 @@ class ManagerServiceTest {
                 .thenReturn(Collections.emptyList());
 
         List<PendingApprovalDTO> list =
-                managerService.getPendingRequests(1L);
+                managerService.getPendingRequests();
 
         assertTrue(list.isEmpty());
     }
@@ -243,8 +245,7 @@ class ManagerServiceTest {
     @Test
     void shouldApproveRequest() {
 
-        when(employeeRepository.findById(1L))
-                .thenReturn(Optional.of(manager));
+        
 
         when(requestRepository.findByRequestIdAndEmployeeManagerEmployeeId(10L, 1L))
                 .thenReturn(Optional.of(request));
@@ -254,7 +255,6 @@ class ManagerServiceTest {
 
         Request approved =
                 managerService.approveRequest(
-                        1L,
                         10L,
                         "Approved");
 
@@ -280,8 +280,7 @@ class ManagerServiceTest {
     @Test
     void shouldRejectRequest() {
 
-        when(employeeRepository.findById(1L))
-                .thenReturn(Optional.of(manager));
+        
 
         when(requestRepository.findByRequestIdAndEmployeeManagerEmployeeId(10L, 1L))
                 .thenReturn(Optional.of(request));
@@ -291,7 +290,6 @@ class ManagerServiceTest {
 
         Request rejected =
                 managerService.rejectRequest(
-                        1L,
                         10L,
                         "Rejected");
 
@@ -317,13 +315,14 @@ class ManagerServiceTest {
     @Test
     void shouldThrowWhenApproveManagerNotFound() {
 
-        when(employeeRepository.findById(1L))
-                .thenReturn(Optional.empty());
+        when(securityUtils.getCurrentEmployee())
+                .thenThrow(
+                        new EmployeeNotFoundException(
+                                "Authenticated employee not found."));
 
         assertThrows(
                 EmployeeNotFoundException.class,
                 () -> managerService.approveRequest(
-                        1L,
                         10L,
                         "Approved"));
     }
@@ -331,13 +330,16 @@ class ManagerServiceTest {
     @Test
     void shouldThrowWhenRejectManagerNotFound() {
 
-        when(employeeRepository.findById(1L))
-                .thenReturn(Optional.empty());
+        when(securityUtils.getCurrentEmployee())
+        .thenThrow(
+                new EmployeeNotFoundException(
+                        "Authenticated employee not found."));
+
+        
 
         assertThrows(
                 EmployeeNotFoundException.class,
                 () -> managerService.rejectRequest(
-                        1L,
                         10L,
                         "Rejected"));
     }
@@ -345,8 +347,7 @@ class ManagerServiceTest {
     @Test
     void shouldThrowWhenApproveRequestNotOwnedByManager() {
 
-        when(employeeRepository.findById(1L))
-                .thenReturn(Optional.of(manager));
+        
 
         when(requestRepository.findByRequestIdAndEmployeeManagerEmployeeId(10L, 1L))
                 .thenReturn(Optional.empty());
@@ -354,7 +355,6 @@ class ManagerServiceTest {
         assertThrows(
                 org.app.itassetmanagementsystem.exception.RequestOwnershipException.class,
                 () -> managerService.approveRequest(
-                        1L,
                         10L,
                         "Approved"));
     }
@@ -362,8 +362,7 @@ class ManagerServiceTest {
     @Test
     void shouldThrowWhenRejectRequestNotOwnedByManager() {
 
-        when(employeeRepository.findById(1L))
-                .thenReturn(Optional.of(manager));
+        
 
         when(requestRepository.findByRequestIdAndEmployeeManagerEmployeeId(10L, 1L))
                 .thenReturn(Optional.empty());
@@ -371,7 +370,6 @@ class ManagerServiceTest {
         assertThrows(
                 org.app.itassetmanagementsystem.exception.RequestOwnershipException.class,
                 () -> managerService.rejectRequest(
-                        1L,
                         10L,
                         "Rejected"));
     }
@@ -381,8 +379,7 @@ class ManagerServiceTest {
 
         request.setStatus(RequestStatus.REJECTED);
 
-        when(employeeRepository.findById(1L))
-                .thenReturn(Optional.of(manager));
+        
 
         when(requestRepository.findByRequestIdAndEmployeeManagerEmployeeId(10L, 1L))
                 .thenReturn(Optional.of(request));
@@ -390,7 +387,6 @@ class ManagerServiceTest {
         assertThrows(
                 org.app.itassetmanagementsystem.exception.InvalidRequestStateException.class,
                 () -> managerService.approveRequest(
-                        1L,
                         10L,
                         "Approved"));
     }
@@ -400,8 +396,7 @@ class ManagerServiceTest {
 
         request.setStatus(RequestStatus.PENDING_ADMIN);
 
-        when(employeeRepository.findById(1L))
-                .thenReturn(Optional.of(manager));
+        
 
         when(requestRepository.findByRequestIdAndEmployeeManagerEmployeeId(10L, 1L))
                 .thenReturn(Optional.of(request));
@@ -409,7 +404,6 @@ class ManagerServiceTest {
         assertThrows(
                 org.app.itassetmanagementsystem.exception.InvalidRequestStateException.class,
                 () -> managerService.rejectRequest(
-                        1L,
                         10L,
                         "Rejected"));
     }
@@ -421,8 +415,7 @@ class ManagerServiceTest {
                 .status(RequestStatus.PENDING_ADMIN)
                 .build();
 
-        when(employeeRepository.findById(1L))
-                .thenReturn(Optional.of(manager));
+        
 
         when(employeeRepository.findByManagerEmployeeId(1L))
                 .thenReturn(List.of(employee));
@@ -439,7 +432,7 @@ class ManagerServiceTest {
                 .thenReturn(List.of(approvedToday));
 
         ManagerDashboardDTO dto =
-                managerService.getDashboard(1L);
+                managerService.getDashboard();
 
         assertEquals(
                 1,
@@ -453,8 +446,7 @@ class ManagerServiceTest {
                 .status(RequestStatus.REJECTED)
                 .build();
 
-        when(employeeRepository.findById(1L))
-                .thenReturn(Optional.of(manager));
+        
 
         when(employeeRepository.findByManagerEmployeeId(1L))
                 .thenReturn(List.of(employee));
@@ -471,7 +463,7 @@ class ManagerServiceTest {
                 .thenReturn(List.of(rejectedToday));
 
         ManagerDashboardDTO dto =
-                managerService.getDashboard(1L);
+                managerService.getDashboard();
 
         assertEquals(
                 1,
@@ -481,8 +473,7 @@ class ManagerServiceTest {
     @Test
     void shouldVerifyDashboardRepositoryCalls() {
 
-        when(employeeRepository.findById(1L))
-                .thenReturn(Optional.of(manager));
+        
 
         when(employeeRepository.findByManagerEmployeeId(1L))
                 .thenReturn(Collections.emptyList());
@@ -498,7 +489,7 @@ class ManagerServiceTest {
                 any()))
                 .thenReturn(Collections.emptyList());
 
-        managerService.getDashboard(1L);
+        managerService.getDashboard();
 
         verify(employeeRepository)
                 .findByManagerEmployeeId(1L);
@@ -512,15 +503,14 @@ class ManagerServiceTest {
     @Test
     void shouldVerifyPendingRequestsRepositoryCall() {
 
-        when(employeeRepository.findById(1L))
-                .thenReturn(Optional.of(manager));
+        
 
         when(requestRepository.findByEmployeeManagerEmployeeIdAndStatus(
                 1L,
                 RequestStatus.PENDING_MANAGER))
                 .thenReturn(Collections.emptyList());
 
-        managerService.getPendingRequests(1L);
+        managerService.getDashboard();
 
         verify(requestRepository)
                 .findByEmployeeManagerEmployeeIdAndStatus(

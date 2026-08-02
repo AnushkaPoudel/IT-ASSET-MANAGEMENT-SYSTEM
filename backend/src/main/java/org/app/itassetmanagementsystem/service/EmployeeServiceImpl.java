@@ -6,6 +6,7 @@ import org.app.itassetmanagementsystem.exception.EmployeeNotFoundException;
 import org.app.itassetmanagementsystem.exception.EmployeeOperationNotAllowedException;
 import org.app.itassetmanagementsystem.model.Employee;
 import org.app.itassetmanagementsystem.repository.EmployeeRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,9 +16,14 @@ import java.util.List;
 public class EmployeeServiceImpl implements EmployeeService {
 
     private final EmployeeRepository employeeRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public EmployeeServiceImpl(EmployeeRepository employeeRepository) {
+    public EmployeeServiceImpl(
+            EmployeeRepository employeeRepository,
+            PasswordEncoder passwordEncoder) {
+
         this.employeeRepository = employeeRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
@@ -26,6 +32,9 @@ public class EmployeeServiceImpl implements EmployeeService {
 
         validateDuplicateEmployee(employee);
         validateManagerHierarchy(employee);
+
+        employee.setPassword(
+                passwordEncoder.encode(employee.getPassword()));
 
         return employeeRepository.save(employee);
     }
@@ -68,6 +77,12 @@ public class EmployeeServiceImpl implements EmployeeService {
         existingEmployee.setJoiningDate(employee.getJoiningDate());
         existingEmployee.setRole(employee.getRole());
         existingEmployee.setStatus(employee.getStatus());
+        if (employee.getPassword() != null &&
+                !employee.getPassword().isBlank()) {
+
+            existingEmployee.setPassword(
+                    passwordEncoder.encode(employee.getPassword()));
+        }
         existingEmployee.setManager(employee.getManager());
 
         return employeeRepository.save(existingEmployee);

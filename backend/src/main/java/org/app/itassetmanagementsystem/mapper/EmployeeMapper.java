@@ -21,6 +21,7 @@ public class EmployeeMapper {
                 .firstName(dto.getFirstName())
                 .lastName(dto.getLastName())
                 .email(dto.getEmail())
+                .password(dto.getPassword())
                 .phone(dto.getPhone())
                 .department(dto.getDepartment())
                 .designation(dto.getDesignation())
@@ -80,6 +81,7 @@ public class EmployeeMapper {
         employee.setFirstName(dto.getFirstName());
         employee.setLastName(dto.getLastName());
         employee.setEmail(dto.getEmail());
+        employee.setPassword(dto.getPassword());
         employee.setPhone(dto.getPhone());
         employee.setDepartment(dto.getDepartment());
         employee.setDesignation(dto.getDesignation());

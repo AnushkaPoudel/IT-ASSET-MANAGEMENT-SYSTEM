@@ -75,6 +75,15 @@ public class EmployeeServiceImpl implements EmployeeService {
         Employee existingEmployee =
                 getEmployeeByIdOrThrow(id);
 
+        // ==========================================================
+        // IMPORTANT:
+        // Preserve the employee ID before validation so that
+        // business-rule checks (like self-manager validation)
+        // work correctly during updates.
+        // ==========================================================
+
+        employee.setEmployeeId(id);
+
         validateDuplicateEmployeeForUpdate(id, employee);
 
         Employee manager = resolveManager(managerId);

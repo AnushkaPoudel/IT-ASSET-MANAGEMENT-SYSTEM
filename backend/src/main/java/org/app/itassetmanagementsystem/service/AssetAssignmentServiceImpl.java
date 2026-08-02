@@ -153,12 +153,6 @@ public class AssetAssignmentServiceImpl implements AssetAssignmentService {
         }
 
 
-        if (request == null) {
-
-            throw new InvalidRequestStateException(
-                    "Assignment is not linked to a request.");
-        }
-
         if (request.getRequestType() != RequestType.RETURN) {
 
             throw new InvalidRequestStateException(

@@ -44,4 +44,8 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
      */
     boolean existsByManagerEmployeeId(Long managerId);
 
+    long countByRole(Role role);
+
+    long count();
+
 }

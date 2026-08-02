@@ -64,4 +64,10 @@ public interface RequestRepository extends JpaRepository<Request, Long> {
             Long assetId,
             List<RequestStatus> statuses);
 
+    long countByStatus(RequestStatus status);
+
+    long countByEmployeeEmployeeIdAndStatus(
+            Long employeeId,
+            RequestStatus status);
+
 }

@@ -22,4 +22,8 @@ public interface AssetRepository extends JpaRepository<Asset, Long> {
     Optional<Asset> findByAssetCode(String assetCode);
 
     Optional<Asset> findBySerialNumber(String serialNumber);
+
+    long countByStatus(AssetStatus status);
+
+    long count();
 }

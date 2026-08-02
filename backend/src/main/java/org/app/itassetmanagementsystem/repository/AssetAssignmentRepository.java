@@ -27,4 +27,9 @@ public interface AssetAssignmentRepository extends JpaRepository<AssetAssignment
             Long assetId,
             AssignmentStatus status);
 
+    Optional<AssetAssignment>
+    findByRequestRequestIdAndStatus(
+            Long requestId,
+            AssignmentStatus status);
+
 }

@@ -3,6 +3,7 @@ package org.app.itassetmanagementsystem.service;
 import org.app.itassetmanagementsystem.dto.request.RepairRequestDTO;
 import org.app.itassetmanagementsystem.dto.request.ReplacementRequestDTO;
 import org.app.itassetmanagementsystem.dto.request.ReturnRequestDTO;
+import org.app.itassetmanagementsystem.enums.AssetStatus;
 import org.app.itassetmanagementsystem.enums.Priority;
 import org.app.itassetmanagementsystem.enums.RequestStatus;
 import org.app.itassetmanagementsystem.enums.RequestType;
@@ -82,6 +83,8 @@ public class RequestServiceImpl implements RequestService {
 
         Employee employee = getEmployeeByIdOrThrow(dto.getEmployeeId());
         Asset asset = getAssetByIdOrThrow(dto.getAssetId());
+        validateAssignedAsset(asset);
+        validateNoActiveRequest(asset);
 
         return createRequest(
                 employee,
@@ -116,6 +119,8 @@ public class RequestServiceImpl implements RequestService {
 
         Employee employee = getEmployeeByIdOrThrow(dto.getEmployeeId());
         Asset asset = getAssetByIdOrThrow(dto.getAssetId());
+        validateAssignedAsset(asset);
+        validateNoActiveRequest(asset);
 
         return createRequest(
                 employee,
@@ -136,8 +141,15 @@ public class RequestServiceImpl implements RequestService {
     @Transactional
     public Request raiseReplacementRequest(ReplacementRequestDTO dto) {
 
-        Employee employee = getEmployeeByIdOrThrow(dto.getEmployeeId());
-        Asset asset = getAssetByIdOrThrow(dto.getAssetId());
+        Employee employee =
+                getEmployeeByIdOrThrow(dto.getEmployeeId());
+
+        Asset asset =
+                getAssetByIdOrThrow(dto.getAssetId());
+
+        validateAssignedAsset(asset);
+
+        validateNoActiveRequest(asset);
 
         return createRequest(
                 employee,
@@ -206,6 +218,28 @@ public class RequestServiceImpl implements RequestService {
                         new RequestNotFoundException(requestId));
     }
 
+    private void validateAssignedAsset(Asset asset) {
+
+        if (asset.getStatus() != AssetStatus.ASSIGNED) {
+            throw new InvalidRequestStateException(
+                    "Asset must be assigned before this request can be created.");
+        }
+    }
+
+    private void validateNoActiveRequest(Asset asset) {
+
+        if (requestRepository.existsByAsset_IdAndStatusIn(
+                asset.getId(),
+                List.of(
+                        RequestStatus.PENDING_MANAGER,
+                        RequestStatus.PENDING_ADMIN,
+                        RequestStatus.APPROVED,
+                        RequestStatus.IN_PROGRESS))) {
+
+            throw new InvalidRequestStateException(
+                    "An active request already exists for this asset.");
+        }
+    }
     private void updateTimestamp(Request request) {
         request.setUpdatedAt(LocalDateTime.now());
     }

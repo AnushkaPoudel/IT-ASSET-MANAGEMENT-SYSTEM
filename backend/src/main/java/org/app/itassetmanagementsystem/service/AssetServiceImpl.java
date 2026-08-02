@@ -153,7 +153,7 @@ public class AssetServiceImpl implements AssetService {
                     "Repair request is not linked to an asset.");
         }
 
-        asset.setStatus(AssetStatus.AVAILABLE);
+        asset.setStatus(AssetStatus.ASSIGNED);
 
         request.setStatus(RequestStatus.COMPLETED);
         request.setUpdatedAt(LocalDateTime.now());

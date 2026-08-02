@@ -60,4 +60,8 @@ public interface RequestRepository extends JpaRepository<Request, Long> {
 
     Optional<Request> findTopByOrderByRequestIdDesc();
 
+    boolean existsByAsset_IdAndStatusIn(
+            Long assetId,
+            List<RequestStatus> statuses);
+
 }

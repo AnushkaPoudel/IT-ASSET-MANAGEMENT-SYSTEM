@@ -16,7 +16,7 @@ public interface AssetAssignmentService {
 
     List<AssetAssignment> getAssetHistory(Long assetId);
 
-    AssetAssignment returnAsset(Long assignmentId);
+    AssetAssignment returnAsset(Long requestId);
 
     AssetAssignment replaceAsset(
             Long requestId,

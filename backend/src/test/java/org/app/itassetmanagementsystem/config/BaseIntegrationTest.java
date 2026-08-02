@@ -1,6 +1,9 @@
 package org.app.itassetmanagementsystem.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.app.itassetmanagementsystem.repository.AssetAssignmentRepository;
+import org.app.itassetmanagementsystem.repository.AssetRepository;
+import org.app.itassetmanagementsystem.repository.RequestRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -27,6 +30,15 @@ public abstract class BaseIntegrationTest {
 
     @Autowired
     protected TestTokenProvider testTokenProvider;
+
+    @Autowired
+    protected RequestRepository requestRepository;
+
+    @Autowired
+    protected AssetRepository assetRepository;
+
+    @Autowired
+    protected AssetAssignmentRepository assignmentRepository;
 
     @BeforeEach
     void setUp() {

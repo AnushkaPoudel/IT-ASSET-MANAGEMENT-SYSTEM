@@ -126,10 +126,25 @@ public class AssetAssignmentServiceImpl implements AssetAssignmentService {
     // ==========================================================
 
     @Override
-    public AssetAssignment returnAsset(Long assignmentId) {
+    public AssetAssignment returnAsset(Long requestId) {
+
+        Request request =
+                getRequestByIdOrThrow(requestId);
+
+        if (request.getAsset() == null) {
+
+            throw new InvalidRequestStateException(
+                    "Return request is not linked to an asset.");
+        }
 
         AssetAssignment assignment =
-                getAssignmentByIdOrThrow(assignmentId);
+                assignmentRepository
+                        .findByAsset_IdAndStatus(
+                                request.getAsset().getId(),
+                                AssignmentStatus.ACTIVE)
+                        .orElseThrow(() ->
+                                new ActiveAssignmentNotFoundException(
+                                        request.getAsset().getId()));
 
         if (assignment.getStatus() == AssignmentStatus.RETURNED) {
 
@@ -137,7 +152,6 @@ public class AssetAssignmentServiceImpl implements AssetAssignmentService {
                     "Asset has already been returned.");
         }
 
-        Request request = assignment.getRequest();
 
         if (request == null) {
 
@@ -157,18 +171,21 @@ public class AssetAssignmentServiceImpl implements AssetAssignmentService {
                     "Return request must be approved by Admin before returning the asset.");
         }
 
-        Asset asset = assignment.getAsset();
+        Asset asset =
+                assignment.getAsset();
         if (asset == null) {
 
             throw new InvalidRequestStateException(
                     "Assignment is not linked to an asset.");
         }
-        asset.setStatus(AssetStatus.AVAILABLE);
-        assetRepository.save(asset);
 
         closeAssignment(assignment);
 
+        asset.setStatus(AssetStatus.AVAILABLE);
+
         markRequestCompleted(request);
+
+        assetRepository.save(asset);
 
         return assignmentRepository.save(assignment);
     }

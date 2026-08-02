@@ -30,13 +30,49 @@ public class TestDataFactory {
                                 AssetBuilder.standardLaptop()));
     }
 
+    private static int assetCounter = 1;
+
     public Asset createAssignedAsset() {
 
-        Asset asset = createAsset();
+        Asset asset = AssetBuilder.standardLaptop();
+
+        asset.setAssetCode(
+                "AST_TEST_" + assetCounter);
+
+        asset.setSerialNumber(
+                "SERIAL_TEST_" + assetCounter);
+
+        assetCounter++;
 
         asset.setStatus(AssetStatus.ASSIGNED);
 
         return assetRepository.save(asset);
+    }
+
+    public Employee createAnotherEmployee(Employee manager) {
+
+        Employee existing = employeeRepository
+                .findByEmail("another@company.com")
+                .orElse(null);
+
+        if (existing != null) {
+            return existing;
+        }
+
+        Employee employee = Employee.builder()
+                .employeeCode("EMP999")
+                .firstName("Another")
+                .lastName("Employee")
+                .email("another@company.com")
+                .password(passwordEncoder.encode("Password@123"))
+                .department(TestConstants.IT_DEPARTMENT)
+                .designation(TestConstants.EMPLOYEE_DESIGNATION)
+                .role(Role.EMPLOYEE)
+                .status(EmployeeStatus.ACTIVE)
+                .manager(manager)
+                .build();
+
+        return employeeRepository.save(employee);
     }
 
 
@@ -137,5 +173,35 @@ public class TestDataFactory {
         Employee manager = createManager();
 
         return createEmployee(manager);
+    }
+    public Employee createAnotherManager() {
+
+        Employee existing =
+                employeeRepository
+                        .findByEmail("manager2@company.com")
+                        .orElse(null);
+
+        if (existing != null) {
+            return existing;
+        }
+
+        Employee admin =
+                createAdmin();
+
+        Employee manager =
+                Employee.builder()
+                        .employeeCode("MGR002")
+                        .firstName("Rohit")
+                        .lastName("Verma")
+                        .email("manager2@company.com")
+                        .password(passwordEncoder.encode("Manager@123"))
+                        .department("IT")
+                        .designation("IT Manager")
+                        .role(Role.MANAGER)
+                        .status(EmployeeStatus.ACTIVE)
+                        .manager(admin)
+                        .build();
+
+        return employeeRepository.save(manager);
     }
 }

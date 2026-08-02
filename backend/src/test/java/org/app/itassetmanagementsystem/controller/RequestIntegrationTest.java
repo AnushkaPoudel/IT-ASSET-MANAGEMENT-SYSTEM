@@ -22,8 +22,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
-
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import org.springframework.http.MediaType;
 public class RequestIntegrationTest extends BaseIntegrationTest {
 
     @Autowired
@@ -885,6 +886,127 @@ public class RequestIntegrationTest extends BaseIntegrationTest {
                         .content(toJson(dto)))
 
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void shouldRejectReturnRequestForAvailableAsset() throws Exception {
+
+        Asset asset = testDataFactory.createAsset();
+
+        ReturnRequestDTO request =
+                ReturnRequestBuilder.standard(
+                        employee.getEmployeeId(),
+                        asset.getId());
+
+        mockMvc.perform(post("/requests/return")
+                        .header(
+                                TestConstants.AUTHORIZATION,
+                                TestConstants.BEARER + testTokenProvider.getEmployeeToken())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(toJson(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message")
+                        .value("Asset must be assigned before this request can be created."));
+    }
+
+    @Test
+    void shouldRejectRepairRequestForAvailableAsset() throws Exception {
+
+        Asset asset = testDataFactory.createAsset();
+
+        RepairRequestDTO request =
+                RepairRequestBuilder.standard(
+                        employee.getEmployeeId(),
+                        asset.getId());
+
+        mockMvc.perform(post("/requests/repair")
+                        .header(
+                                TestConstants.AUTHORIZATION,
+                                TestConstants.BEARER + testTokenProvider.getEmployeeToken())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(toJson(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message")
+                        .value("Asset must be assigned before this request can be created."));
+    }
+
+    @Test
+    void shouldRejectReplacementRequestForAvailableAsset() throws Exception {
+
+        Asset asset = testDataFactory.createAsset();
+
+        ReplacementRequestDTO request =
+                ReplacementRequestBuilder.standard(
+                        employee.getEmployeeId(),
+                        asset.getId());
+
+        mockMvc.perform(post("/requests/replacement")
+                        .header(
+                                TestConstants.AUTHORIZATION,
+                                TestConstants.BEARER + testTokenProvider.getEmployeeToken())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(toJson(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message")
+                        .value("Asset must be assigned before this request can be created."));
+    }
+
+    @Test
+    void shouldRejectDuplicateRepairRequest() throws Exception {
+
+        Asset asset = testDataFactory.createAssignedAsset();
+
+        RepairRequestDTO request =
+                RepairRequestBuilder.standard(
+                        employee.getEmployeeId(),
+                        asset.getId());
+
+        mockMvc.perform(post("/requests/repair")
+                        .header(
+                                TestConstants.AUTHORIZATION,
+                                TestConstants.BEARER + testTokenProvider.getEmployeeToken())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(toJson(request)))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(post("/requests/repair")
+                        .header(
+                                TestConstants.AUTHORIZATION,
+                                TestConstants.BEARER + testTokenProvider.getEmployeeToken())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(toJson(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message")
+                        .value("An active request already exists for this asset."));
+    }
+
+    @Test
+    void shouldRejectDuplicateReturnRequest() throws Exception {
+
+        Asset asset = testDataFactory.createAssignedAsset();
+
+        ReturnRequestDTO request =
+                ReturnRequestBuilder.standard(
+                        employee.getEmployeeId(),
+                        asset.getId());
+
+        mockMvc.perform(post("/requests/return")
+                        .header(
+                                TestConstants.AUTHORIZATION,
+                                TestConstants.BEARER + testTokenProvider.getEmployeeToken())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(toJson(request)))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(post("/requests/return")
+                        .header(
+                                TestConstants.AUTHORIZATION,
+                                TestConstants.BEARER + testTokenProvider.getEmployeeToken())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(toJson(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message")
+                        .value("An active request already exists for this asset."));
     }
 
 }

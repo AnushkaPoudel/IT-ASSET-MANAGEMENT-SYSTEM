@@ -116,6 +116,21 @@ public class AdminController {
                 requestMapper.toResponseDTO(request));
     }
 
+
+
+    @PutMapping("/return-asset/{assignmentId}")
+    public ResponseEntity<AssetAssignmentResponseDTO> returnAsset(
+            @PathVariable Long assignmentId) {
+
+        AssetAssignment assignment =
+                assetAssignmentService.returnAsset(
+                        assignmentId);
+
+        return ResponseEntity.ok(
+                assignmentMapper.toResponseDTO(
+                        assignment));
+    }
+
     // ==========================================================
     // Start Repair
     // ==========================================================
@@ -178,5 +193,18 @@ public class AdminController {
         return ResponseEntity.ok(
                 historyService.getDamagedAssets());
     }
+    // ==========================================================
+    // Complete Return
+    // ==========================================================
 
+    @PutMapping("/return/complete/{requestId}")
+    public ResponseEntity<AssetAssignmentResponseDTO> completeReturn(
+            @PathVariable Long requestId) {
+
+        AssetAssignment assignment =
+                assetAssignmentService.returnAsset(requestId);
+
+        return ResponseEntity.ok(
+                assignmentMapper.toResponseDTO(assignment));
+    }
 }

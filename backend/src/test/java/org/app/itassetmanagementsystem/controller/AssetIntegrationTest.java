@@ -60,11 +60,14 @@ public class AssetIntegrationTest extends BaseIntegrationTest {
                 testDataFactory.createAsset();
 
         mockMvc.perform(get("/assets/" + asset.getId())
-                        .header("Authorization", "Bearer " + adminToken))
+                        .header(
+                                TestConstants.AUTHORIZATION,
+                                TestConstants.BEARER + adminToken))
 
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(asset.getId()))
-                .andExpect(jsonPath("$.assetCode").value("AST001"));
+                .andExpect(jsonPath("$.assetCode").value(asset.getAssetCode()))
+                .andExpect(jsonPath("$.serialNumber").value(asset.getSerialNumber()));
     }
 
     @Test
@@ -79,14 +82,20 @@ public class AssetIntegrationTest extends BaseIntegrationTest {
     @Test
     void shouldGetAllAssets() throws Exception {
 
-        testDataFactory.createAsset();
+        Asset asset =
+                testDataFactory.createAsset();
 
         mockMvc.perform(get("/assets")
-                        .header("Authorization", "Bearer " + adminToken))
+                        .header(
+                                TestConstants.AUTHORIZATION,
+                                TestConstants.BEARER + adminToken))
 
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isArray())
-                .andExpect(jsonPath("$[0].assetCode").value("AST001"));
+                .andExpect(jsonPath("$[0].assetCode")
+                        .value(asset.getAssetCode()))
+                .andExpect(jsonPath("$[0].serialNumber")
+                        .value(asset.getSerialNumber()));
     }
 
     // ==========================================================
@@ -141,9 +150,14 @@ public class AssetIntegrationTest extends BaseIntegrationTest {
     @Test
     void shouldRejectDuplicateAssetCode() throws Exception {
 
-        testDataFactory.createAsset();
+        Asset existingAsset =
+                testDataFactory.createAsset();
 
-        var request = AssetRequestBuilder.standardLaptop();
+        var request =
+                AssetRequestBuilder.standardLaptop();
+
+        request.setAssetCode(
+                existingAsset.getAssetCode());
 
         request.setSerialNumber("SN-20001");
 
@@ -162,11 +176,16 @@ public class AssetIntegrationTest extends BaseIntegrationTest {
     @Test
     void shouldRejectDuplicateSerialNumber() throws Exception {
 
-        testDataFactory.createAsset();
+        Asset existingAsset =
+                testDataFactory.createAsset();
 
-        var request = AssetRequestBuilder.standardLaptop();
+        var request =
+                AssetRequestBuilder.standardLaptop();
 
         request.setAssetCode("AST002");
+
+        request.setSerialNumber(
+                existingAsset.getSerialNumber());
 
         mockMvc.perform(post("/assets")
                         .header(

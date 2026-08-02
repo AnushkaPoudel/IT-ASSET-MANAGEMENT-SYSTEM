@@ -1,8 +1,6 @@
 package org.app.itassetmanagementsystem.controller;
 
-import org.app.itassetmanagementsystem.dto.response.AssetAllocationHistoryDTO;
-import org.app.itassetmanagementsystem.dto.response.EmployeeAssetHistoryDTO;
-import org.app.itassetmanagementsystem.dto.response.RequestHistoryDTO;
+import org.app.itassetmanagementsystem.dto.response.*;
 import org.app.itassetmanagementsystem.service.HistoryService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -41,6 +39,27 @@ public class HistoryController {
 
         return ResponseEntity.ok(
                 historyService.getRequestHistory(employeeId));
+    }
+
+    @GetMapping("/active-assignments")
+    public ResponseEntity<List<ActiveAssignmentDTO>> getActiveAssignments() {
+
+        return ResponseEntity.ok(
+                historyService.getActiveAssignments());
+    }
+
+    @GetMapping("/warranty")
+    public ResponseEntity<List<WarrantyReportDTO>> getWarrantyReport() {
+
+        return ResponseEntity.ok(
+                historyService.getWarrantyReport());
+    }
+
+    @GetMapping("/damaged-assets")
+    public ResponseEntity<List<DamagedAssetDTO>> getDamagedAssets() {
+
+        return ResponseEntity.ok(
+                historyService.getDamagedAssets());
     }
 
 }

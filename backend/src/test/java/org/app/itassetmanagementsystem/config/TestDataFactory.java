@@ -1,15 +1,15 @@
 package org.app.itassetmanagementsystem.config;
 
 import lombok.RequiredArgsConstructor;
+import org.app.itassetmanagementsystem.builder.AssetBuilder;
 import org.app.itassetmanagementsystem.enums.AssetStatus;
 import org.app.itassetmanagementsystem.enums.EmployeeStatus;
 import org.app.itassetmanagementsystem.enums.Role;
+import org.app.itassetmanagementsystem.model.Asset;
 import org.app.itassetmanagementsystem.model.Employee;
+import org.app.itassetmanagementsystem.repository.AssetRepository;
 import org.app.itassetmanagementsystem.repository.EmployeeRepository;
 import org.app.itassetmanagementsystem.util.constants.TestConstants;
-import org.app.itassetmanagementsystem.builder.AssetBuilder;
-import org.app.itassetmanagementsystem.model.Asset;
-import org.app.itassetmanagementsystem.repository.AssetRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
@@ -21,18 +21,13 @@ public class TestDataFactory {
     private final PasswordEncoder passwordEncoder;
     private final AssetRepository assetRepository;
 
-    public Asset createAsset() {
-
-        return assetRepository
-                .findByAssetCode(TestConstants.ASSET_CODE)
-                .orElseGet(() ->
-                        assetRepository.save(
-                                AssetBuilder.standardLaptop()));
-    }
+    // ==========================================================
+    // Asset Factory
+    // ==========================================================
 
     private static int assetCounter = 1;
 
-    public Asset createAssignedAsset() {
+    public Asset createAsset() {
 
         Asset asset = AssetBuilder.standardLaptop();
 
@@ -44,37 +39,30 @@ public class TestDataFactory {
 
         assetCounter++;
 
+        return assetRepository.save(asset);
+    }
+
+    public Asset createAssignedAsset() {
+
+        Asset asset = createAsset();
+
         asset.setStatus(AssetStatus.ASSIGNED);
 
         return assetRepository.save(asset);
     }
 
-    public Employee createAnotherEmployee(Employee manager) {
+    public Asset createDamagedAsset() {
 
-        Employee existing = employeeRepository
-                .findByEmail("another@company.com")
-                .orElse(null);
+        Asset asset = createAsset();
 
-        if (existing != null) {
-            return existing;
-        }
+        asset.setStatus(AssetStatus.DAMAGED);
 
-        Employee employee = Employee.builder()
-                .employeeCode("EMP999")
-                .firstName("Another")
-                .lastName("Employee")
-                .email("another@company.com")
-                .password(passwordEncoder.encode("Password@123"))
-                .department(TestConstants.IT_DEPARTMENT)
-                .designation(TestConstants.EMPLOYEE_DESIGNATION)
-                .role(Role.EMPLOYEE)
-                .status(EmployeeStatus.ACTIVE)
-                .manager(manager)
-                .build();
-
-        return employeeRepository.save(employee);
+        return assetRepository.save(asset);
     }
 
+    // ==========================================================
+    // Employee Factory
+    // ==========================================================
 
     public Employee createAdmin() {
 
@@ -129,18 +117,7 @@ public class TestDataFactory {
 
     public Employee createManager() {
 
-        Employee admin = createAdmin();
-
-        return createManager(admin);
-    }
-
-    public Asset createDamagedAsset() {
-
-        Asset asset = createAsset();
-
-        asset.setStatus(AssetStatus.DAMAGED);
-
-        return assetRepository.save(asset);
+        return createManager(createAdmin());
     }
 
     public Employee createEmployee(Employee manager) {
@@ -168,39 +145,60 @@ public class TestDataFactory {
 
         return employeeRepository.save(employee);
     }
+
     public Employee createEmployee() {
 
-        Employee manager = createManager();
-
-        return createEmployee(manager);
+        return createEmployee(createManager());
     }
-    public Employee createAnotherManager() {
 
-        Employee existing =
-                employeeRepository
-                        .findByEmail("manager2@company.com")
-                        .orElse(null);
+    public Employee createAnotherEmployee(Employee manager) {
+
+        Employee existing = employeeRepository
+                .findByEmail("another@company.com")
+                .orElse(null);
 
         if (existing != null) {
             return existing;
         }
 
-        Employee admin =
-                createAdmin();
+        Employee employee = Employee.builder()
+                .employeeCode("EMP999")
+                .firstName("Another")
+                .lastName("Employee")
+                .email("another@company.com")
+                .password(passwordEncoder.encode("Password@123"))
+                .department(TestConstants.IT_DEPARTMENT)
+                .designation(TestConstants.EMPLOYEE_DESIGNATION)
+                .role(Role.EMPLOYEE)
+                .status(EmployeeStatus.ACTIVE)
+                .manager(manager)
+                .build();
 
-        Employee manager =
-                Employee.builder()
-                        .employeeCode("MGR002")
-                        .firstName("Rohit")
-                        .lastName("Verma")
-                        .email("manager2@company.com")
-                        .password(passwordEncoder.encode("Manager@123"))
-                        .department("IT")
-                        .designation("IT Manager")
-                        .role(Role.MANAGER)
-                        .status(EmployeeStatus.ACTIVE)
-                        .manager(admin)
-                        .build();
+        return employeeRepository.save(employee);
+    }
+
+    public Employee createAnotherManager() {
+
+        Employee existing = employeeRepository
+                .findByEmail("manager2@company.com")
+                .orElse(null);
+
+        if (existing != null) {
+            return existing;
+        }
+
+        Employee manager = Employee.builder()
+                .employeeCode("MGR002")
+                .firstName("Rohit")
+                .lastName("Verma")
+                .email("manager2@company.com")
+                .password(passwordEncoder.encode("Manager@123"))
+                .department(TestConstants.IT_DEPARTMENT)
+                .designation(TestConstants.MANAGER_DESIGNATION)
+                .role(Role.MANAGER)
+                .status(EmployeeStatus.ACTIVE)
+                .manager(createAdmin())
+                .build();
 
         return employeeRepository.save(manager);
     }

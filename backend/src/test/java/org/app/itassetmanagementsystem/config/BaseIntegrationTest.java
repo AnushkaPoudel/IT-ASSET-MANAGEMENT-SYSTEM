@@ -1,6 +1,7 @@
 package org.app.itassetmanagementsystem.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.app.itassetmanagementsystem.helper.IntegrationTestHelper;
 import org.app.itassetmanagementsystem.repository.AssetAssignmentRepository;
 import org.app.itassetmanagementsystem.repository.AssetRepository;
 import org.app.itassetmanagementsystem.repository.RequestRepository;
@@ -39,6 +40,9 @@ public abstract class BaseIntegrationTest {
 
     @Autowired
     protected AssetAssignmentRepository assignmentRepository;
+
+    @Autowired
+    protected IntegrationTestHelper integrationHelper;
 
     @BeforeEach
     void setUp() {

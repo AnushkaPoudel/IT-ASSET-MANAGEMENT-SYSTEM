@@ -11,7 +11,8 @@ import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.core.AuthenticationException;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.HashMap;
@@ -161,6 +162,24 @@ public class GlobalExceptionHandler {
         return buildErrorResponse(
                 HttpStatus.METHOD_NOT_ALLOWED,
                 ex.getMessage(),
+                request.getRequestURI());
+    }
+
+    // ==========================================================
+    // Authentication Exceptions (401)
+    // ==========================================================
+
+    @ExceptionHandler({
+            BadCredentialsException.class,
+            AuthenticationException.class
+    })
+    public ResponseEntity<ApiErrorResponse> handleAuthenticationException(
+            Exception ex,
+            HttpServletRequest request) {
+
+        return buildErrorResponse(
+                HttpStatus.UNAUTHORIZED,
+                "Invalid email or password.",
                 request.getRequestURI());
     }
 

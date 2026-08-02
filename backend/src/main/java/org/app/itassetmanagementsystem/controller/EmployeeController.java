@@ -30,13 +30,13 @@ public class EmployeeController {
     public ResponseEntity<EmployeeResponseDTO> saveEmployee(
             @Valid @RequestBody EmployeeRequestDTO employeeRequestDTO) {
 
-        Employee employee = employeeMapper.toEntity(employeeRequestDTO);
+        Employee employee =
+                employeeMapper.toEntity(employeeRequestDTO);
 
-        assignManager(
-                employee,
-                employeeRequestDTO.getManagerId());
-
-        Employee savedEmployee = employeeService.saveEmployee(employee);
+        Employee savedEmployee =
+                employeeService.saveEmployee(
+                        employee,
+                        employeeRequestDTO.getManagerId());
 
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(employeeMapper.toResponseDTO(savedEmployee));
@@ -73,14 +73,14 @@ public class EmployeeController {
             @PathVariable Long id,
             @Valid @RequestBody EmployeeRequestDTO employeeRequestDTO) {
 
-        Employee employee = employeeMapper.toEntity(employeeRequestDTO);
-
-        assignManager(
-                employee,
-                employeeRequestDTO.getManagerId());
+        Employee employee =
+                employeeMapper.toEntity(employeeRequestDTO);
 
         Employee updatedEmployee =
-                employeeService.updateEmployee(id, employee);
+                employeeService.updateEmployee(
+                        id,
+                        employee,
+                        employeeRequestDTO.getManagerId());
 
         return ResponseEntity.ok(
                 employeeMapper.toResponseDTO(updatedEmployee));
@@ -93,19 +93,5 @@ public class EmployeeController {
         employeeService.deleteEmployee(id);
 
         return ResponseEntity.noContent().build();
-    }
-
-    private void assignManager(
-            Employee employee,
-            Long managerId) {
-
-        if (managerId == null) {
-            return;
-        }
-
-        Employee manager =
-                employeeService.getEmployeeById(managerId);
-
-        employee.setManager(manager);
     }
 }

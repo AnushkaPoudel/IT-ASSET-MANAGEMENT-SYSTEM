@@ -28,9 +28,16 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     @Override
     @Transactional
-    public Employee saveEmployee(Employee employee) {
+    public Employee saveEmployee(
+            Employee employee,
+            Long managerId) {
 
         validateDuplicateEmployee(employee);
+
+        Employee manager = resolveManager(managerId);
+
+        employee.setManager(manager);
+
         validateManagerHierarchy(employee);
 
         employee.setPassword(
@@ -60,11 +67,20 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     @Override
     @Transactional
-    public Employee updateEmployee(Long id, Employee employee) {
+    public Employee updateEmployee(
+            Long id,
+            Employee employee,
+            Long managerId) {
 
-        Employee existingEmployee = getEmployeeByIdOrThrow(id);
+        Employee existingEmployee =
+                getEmployeeByIdOrThrow(id);
 
         validateDuplicateEmployeeForUpdate(id, employee);
+
+        Employee manager = resolveManager(managerId);
+
+        employee.setManager(manager);
+
         validateManagerHierarchy(employee);
 
         existingEmployee.setEmployeeCode(employee.getEmployeeCode());
@@ -77,13 +93,14 @@ public class EmployeeServiceImpl implements EmployeeService {
         existingEmployee.setJoiningDate(employee.getJoiningDate());
         existingEmployee.setRole(employee.getRole());
         existingEmployee.setStatus(employee.getStatus());
+        existingEmployee.setManager(manager);
+
         if (employee.getPassword() != null &&
                 !employee.getPassword().isBlank()) {
 
             existingEmployee.setPassword(
                     passwordEncoder.encode(employee.getPassword()));
         }
-        existingEmployee.setManager(employee.getManager());
 
         return employeeRepository.save(existingEmployee);
     }
@@ -135,6 +152,15 @@ public class EmployeeServiceImpl implements EmployeeService {
                         throw new DuplicateResourceException("Employee code already exists.");
                     }
                 });
+    }
+
+    private Employee resolveManager(Long managerId) {
+
+        if (managerId == null) {
+            return null;
+        }
+
+        return getEmployeeByIdOrThrow(managerId);
     }
 
     /**

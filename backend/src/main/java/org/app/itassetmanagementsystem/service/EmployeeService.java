@@ -6,18 +6,20 @@ import java.util.List;
 
 public interface EmployeeService {
 
-    Employee saveEmployee(Employee employee);
+    Employee saveEmployee(
+            Employee employee,
+            Long managerId);
 
     List<Employee> getAllEmployees();
 
     Employee getEmployeeById(Long id);
 
-    Employee updateEmployee(Long id, Employee employee);
+    Employee updateEmployee(
+            Long id,
+            Employee employee,
+            Long managerId);
 
     void deleteEmployee(Long id);
 
-    /**
-     * Returns all employees having MANAGER role.
-     */
     List<Employee> getManagers();
 }

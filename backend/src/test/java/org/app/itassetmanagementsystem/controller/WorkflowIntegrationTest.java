@@ -454,7 +454,7 @@ public class WorkflowIntegrationTest extends BaseIntegrationTest {
     @Test
     void shouldCompleteRepairWorkflow() throws Exception {
 
-        Asset asset = testDataFactory.createAssignedAsset();
+        Asset asset = testDataFactory.createAssignedAsset(employee);
 
         RepairRequestDTO repairRequest =
                 RepairRequestBuilder.standard(
@@ -568,7 +568,7 @@ public class WorkflowIntegrationTest extends BaseIntegrationTest {
     @Test
     void shouldRejectRepairStartBeforeManagerApproval() throws Exception {
 
-        Asset asset = testDataFactory.createAssignedAsset();
+        Asset asset = testDataFactory.createAssignedAsset(employee);
 
         RepairRequestDTO repairRequest =
                 RepairRequestBuilder.standard(
@@ -603,7 +603,7 @@ public class WorkflowIntegrationTest extends BaseIntegrationTest {
     @Test
     void shouldRejectCompletingRepairBeforeStarting() throws Exception {
 
-        Asset asset = testDataFactory.createAssignedAsset();
+        Asset asset = testDataFactory.createAssignedAsset(employee);
 
         RepairRequestDTO repairRequest =
                 RepairRequestBuilder.standard(
@@ -1190,7 +1190,7 @@ public class WorkflowIntegrationTest extends BaseIntegrationTest {
     void shouldRejectStartingRepairTwice() throws Exception {
 
         Asset asset =
-                testDataFactory.createAssignedAsset();
+                testDataFactory.createAssignedAsset(employee);
 
         RepairRequestDTO repair =
                 RepairRequestBuilder.standard(
@@ -1239,7 +1239,7 @@ public class WorkflowIntegrationTest extends BaseIntegrationTest {
     void shouldRejectCompletingRepairTwice() throws Exception {
 
         Asset asset =
-                testDataFactory.createAssignedAsset();
+                testDataFactory.createAssignedAsset(employee);
 
         RepairRequestDTO repair =
                 RepairRequestBuilder.standard(
@@ -1294,7 +1294,7 @@ public class WorkflowIntegrationTest extends BaseIntegrationTest {
     void shouldRejectApprovingReturnRequestTwice() throws Exception {
 
         Asset asset =
-                testDataFactory.createAssignedAsset();
+                testDataFactory.createAssignedAsset(employee);
 
         ReturnRequestDTO request =
                 ReturnRequestBuilder.standard(
@@ -1590,7 +1590,7 @@ public class WorkflowIntegrationTest extends BaseIntegrationTest {
 
         // Current asset assigned to employee
         Asset currentAsset =
-                testDataFactory.createAssignedAsset();
+                testDataFactory.createAssignedAsset(employee);
 
         ReplacementRequestDTO replacementRequest =
                 ReplacementRequestBuilder.standard(
@@ -1839,7 +1839,7 @@ public class WorkflowIntegrationTest extends BaseIntegrationTest {
     void shouldRejectSecondActiveRequestForSameAsset() throws Exception {
 
         Asset asset =
-                testDataFactory.createAssignedAsset();
+                testDataFactory.createAssignedAsset(employee);
 
         // ==========================================================
         // First Repair Request
@@ -1877,8 +1877,11 @@ public class WorkflowIntegrationTest extends BaseIntegrationTest {
                 .andExpect(jsonPath("$.message")
                         .value("An active request already exists for this asset."));
 
-        assertEquals(
-                1,
-                requestRepository.findAll().size());
+        long repairRequests = requestRepository.findAll()
+                .stream()
+                .filter(r -> r.getRequestType() == RequestType.REPAIR)
+                .count();
+
+        assertEquals(1, repairRequests);
     }
 }

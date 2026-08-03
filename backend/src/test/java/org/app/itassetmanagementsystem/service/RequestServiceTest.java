@@ -4,20 +4,16 @@ import org.app.itassetmanagementsystem.dto.request.NewAssetRequestDTO;
 import org.app.itassetmanagementsystem.dto.request.RepairRequestDTO;
 import org.app.itassetmanagementsystem.dto.request.ReplacementRequestDTO;
 import org.app.itassetmanagementsystem.dto.request.ReturnRequestDTO;
-import org.app.itassetmanagementsystem.enums.AssetCategory;
-import org.app.itassetmanagementsystem.enums.AssetStatus;
-import org.app.itassetmanagementsystem.enums.EmployeeStatus;
-import org.app.itassetmanagementsystem.enums.Priority;
-import org.app.itassetmanagementsystem.enums.RequestStatus;
-import org.app.itassetmanagementsystem.enums.RequestType;
-import org.app.itassetmanagementsystem.enums.Role;
+import org.app.itassetmanagementsystem.enums.*;
 import org.app.itassetmanagementsystem.exception.AssetNotFoundException;
 import org.app.itassetmanagementsystem.exception.EmployeeNotFoundException;
 import org.app.itassetmanagementsystem.exception.InvalidRequestStateException;
 import org.app.itassetmanagementsystem.exception.RequestNotFoundException;
 import org.app.itassetmanagementsystem.model.Asset;
+import org.app.itassetmanagementsystem.model.AssetAssignment;
 import org.app.itassetmanagementsystem.model.Employee;
 import org.app.itassetmanagementsystem.model.Request;
+import org.app.itassetmanagementsystem.repository.AssetAssignmentRepository;
 import org.app.itassetmanagementsystem.repository.AssetRepository;
 import org.app.itassetmanagementsystem.repository.EmployeeRepository;
 import org.app.itassetmanagementsystem.repository.RequestRepository;
@@ -28,6 +24,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;
 import java.util.Optional;
@@ -37,7 +34,8 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class RequestServiceTest {
-
+    @Mock
+    private AssetAssignmentRepository assignmentRepository;
     @Mock
     private RequestRepository requestRepository;
 
@@ -396,6 +394,7 @@ class RequestServiceTest {
     @Test
     void shouldRaiseReturnRequest() {
 
+
         ReturnRequestDTO dto =
                 ReturnRequestDTO.builder()
                         .employeeId(1L)
@@ -416,6 +415,14 @@ class RequestServiceTest {
 
         when(requestRepository.save(any()))
                 .thenAnswer(i -> i.getArgument(0));
+
+
+        when(assignmentRepository
+                .findByAsset_IdAndEmployeeEmployeeIdAndStatus(
+                        asset.getId(),
+                        employee.getEmployeeId(),
+                        AssignmentStatus.ACTIVE))
+                .thenReturn(Optional.of(mock(AssetAssignment.class)));
 
         Request request =
                 requestService.raiseReturnRequest(dto);
@@ -512,6 +519,13 @@ class RequestServiceTest {
                 anyList()))
                 .thenReturn(true);
 
+        when(assignmentRepository
+                .findByAsset_IdAndEmployeeEmployeeIdAndStatus(
+                        asset.getId(),
+                        employee.getEmployeeId(),
+                        AssignmentStatus.ACTIVE))
+                .thenReturn(Optional.of(mock(AssetAssignment.class)));
+
         assertThrows(
                 InvalidRequestStateException.class,
                 () -> requestService.raiseReturnRequest(dto));
@@ -545,6 +559,13 @@ class RequestServiceTest {
 
         when(requestRepository.save(any()))
                 .thenAnswer(i -> i.getArgument(0));
+
+        when(assignmentRepository
+                .findByAsset_IdAndEmployeeEmployeeIdAndStatus(
+                        asset.getId(),
+                        employee.getEmployeeId(),
+                        AssignmentStatus.ACTIVE))
+                .thenReturn(Optional.of(mock(AssetAssignment.class)));
 
         Request request =
                 requestService.raiseRepairRequest(dto);
@@ -604,6 +625,13 @@ class RequestServiceTest {
                 anyList()))
                 .thenReturn(true);
 
+        when(assignmentRepository
+                .findByAsset_IdAndEmployeeEmployeeIdAndStatus(
+                        asset.getId(),
+                        employee.getEmployeeId(),
+                        AssignmentStatus.ACTIVE))
+                .thenReturn(Optional.of(mock(AssetAssignment.class)));
+
         assertThrows(
                 InvalidRequestStateException.class,
                 () -> requestService.raiseRepairRequest(dto));
@@ -637,6 +665,14 @@ class RequestServiceTest {
 
         when(requestRepository.save(any()))
                 .thenAnswer(i -> i.getArgument(0));
+
+
+        when(assignmentRepository
+                .findByAsset_IdAndEmployeeEmployeeIdAndStatus(
+                        asset.getId(),
+                        employee.getEmployeeId(),
+                        AssignmentStatus.ACTIVE))
+                .thenReturn(Optional.of(mock(AssetAssignment.class)));
 
         Request request =
                 requestService.raiseReplacementRequest(dto);
@@ -691,6 +727,13 @@ class RequestServiceTest {
                 eq(10L),
                 anyList()))
                 .thenReturn(true);
+
+        when(assignmentRepository
+                .findByAsset_IdAndEmployeeEmployeeIdAndStatus(
+                        asset.getId(),
+                        employee.getEmployeeId(),
+                        AssignmentStatus.ACTIVE))
+                .thenReturn(Optional.of(mock(AssetAssignment.class)));
 
         assertThrows(
                 InvalidRequestStateException.class,
@@ -759,6 +802,91 @@ class RequestServiceTest {
         assertEquals(
                 RequestType.NEW_ASSET,
                 captor.getValue().getRequestType());
+    }
+
+    @Test
+    void shouldThrowWhenRepairAssetDoesNotBelongToEmployee() {
+
+        Employee anotherEmployee = Employee.builder()
+                .employeeId(2L)
+                .build();
+
+        when(employeeRepository.findById(1L))
+                .thenReturn(Optional.of(employee));
+
+        when(assetRepository.findById(10L))
+                .thenReturn(Optional.of(asset));
+
+        when(assignmentRepository
+                .findByAsset_IdAndEmployeeEmployeeIdAndStatus(
+                        10L,
+                        1L,
+                        AssignmentStatus.ACTIVE))
+                .thenReturn(Optional.empty());
+
+        RepairRequestDTO dto = new RepairRequestDTO();
+
+        dto.setEmployeeId(1L);
+        dto.setAssetId(10L);
+        dto.setReason("Repair");
+
+        assertThrows(
+                InvalidRequestStateException.class,
+                () -> requestService.raiseRepairRequest(dto));
+    }
+
+    @Test
+    void shouldThrowWhenReturnAssetDoesNotBelongToEmployee() {
+
+        when(employeeRepository.findById(1L))
+                .thenReturn(Optional.of(employee));
+
+        when(assetRepository.findById(10L))
+                .thenReturn(Optional.of(asset));
+
+        when(assignmentRepository
+                .findByAsset_IdAndEmployeeEmployeeIdAndStatus(
+                        10L,
+                        1L,
+                        AssignmentStatus.ACTIVE))
+                .thenReturn(Optional.empty());
+
+        ReturnRequestDTO dto = new ReturnRequestDTO();
+
+        dto.setEmployeeId(1L);
+        dto.setAssetId(10L);
+        dto.setReason("Return");
+
+        assertThrows(
+                InvalidRequestStateException.class,
+                () -> requestService.raiseReturnRequest(dto));
+    }
+
+    @Test
+    void shouldThrowWhenReplacementAssetDoesNotBelongToEmployee() {
+
+        when(employeeRepository.findById(1L))
+                .thenReturn(Optional.of(employee));
+
+        when(assetRepository.findById(10L))
+                .thenReturn(Optional.of(asset));
+
+        when(assignmentRepository
+                .findByAsset_IdAndEmployeeEmployeeIdAndStatus(
+                        10L,
+                        1L,
+                        AssignmentStatus.ACTIVE))
+                .thenReturn(Optional.empty());
+
+        ReplacementRequestDTO dto = new ReplacementRequestDTO();
+
+        dto.setEmployeeId(1L);
+        dto.setAssetId(10L);
+        dto.setReason("Replace");
+
+        assertThrows(
+                InvalidRequestStateException.class,
+                () -> requestService.raiseReplacementRequest(dto));
     }
 
 }

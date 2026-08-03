@@ -14,6 +14,7 @@ import org.app.itassetmanagementsystem.enums.RequestType;
 import org.app.itassetmanagementsystem.model.Asset;
 import org.app.itassetmanagementsystem.model.Employee;
 import org.app.itassetmanagementsystem.model.Request;
+import org.app.itassetmanagementsystem.repository.AssetAssignmentRepository;
 import org.app.itassetmanagementsystem.repository.RequestRepository;
 import org.app.itassetmanagementsystem.util.constants.TestConstants;
 import org.junit.jupiter.api.BeforeEach;
@@ -29,6 +30,9 @@ public class RequestIntegrationTest extends BaseIntegrationTest {
 
     @Autowired
     private RequestRepository requestRepository;
+
+    @Autowired
+    private AssetAssignmentRepository assignmentRepository;
 
     private String employeeToken;
 
@@ -307,7 +311,7 @@ public class RequestIntegrationTest extends BaseIntegrationTest {
     @Test
     void shouldRaiseReturnRequest() throws Exception {
 
-        Asset asset = testDataFactory.createAssignedAsset();
+        Asset asset = testDataFactory.createAssignedAsset(employee);
 
         ReturnRequestDTO request =
                 ReturnRequestBuilder.standard(
@@ -353,7 +357,7 @@ public class RequestIntegrationTest extends BaseIntegrationTest {
     @Test
     void shouldPersistReturnRequest() throws Exception {
 
-        Asset asset = testDataFactory.createAssignedAsset();
+        Asset asset = testDataFactory.createAssignedAsset(employee);
 
         ReturnRequestDTO request =
                 ReturnRequestBuilder.standard(
@@ -410,7 +414,7 @@ public class RequestIntegrationTest extends BaseIntegrationTest {
     @Test
     void shouldRejectUnknownEmployeeForReturnRequest() throws Exception {
 
-        Asset asset = testDataFactory.createAssignedAsset();
+        Asset asset = testDataFactory.createAssignedAsset(employee);
 
         ReturnRequestDTO request =
                 ReturnRequestBuilder.standard(
@@ -480,7 +484,7 @@ public class RequestIntegrationTest extends BaseIntegrationTest {
     @Test
     void shouldRejectBlankReasonForReturnRequest() throws Exception {
 
-        Asset asset = testDataFactory.createAssignedAsset();
+        Asset asset = testDataFactory.createAssignedAsset(employee);
 
         ReturnRequestDTO request =
                 ReturnRequestBuilder.standard(
@@ -511,7 +515,7 @@ public class RequestIntegrationTest extends BaseIntegrationTest {
     @Test
     void shouldRaiseRepairRequest() throws Exception {
 
-        Asset asset = testDataFactory.createAssignedAsset();
+        Asset asset = testDataFactory.createAssignedAsset(employee);
 
         RepairRequestDTO request =
                 RepairRequestBuilder.standard(
@@ -554,7 +558,7 @@ public class RequestIntegrationTest extends BaseIntegrationTest {
     @Test
     void shouldPersistRepairRequest() throws Exception {
 
-        Asset asset = testDataFactory.createAssignedAsset();
+        Asset asset = testDataFactory.createAssignedAsset(employee);
 
         RepairRequestDTO request =
                 RepairRequestBuilder.standard(
@@ -609,7 +613,7 @@ public class RequestIntegrationTest extends BaseIntegrationTest {
     @Test
     void shouldRejectMissingPriorityForRepairRequest() throws Exception {
 
-        Asset asset = testDataFactory.createAssignedAsset();
+        Asset asset = testDataFactory.createAssignedAsset(employee);
 
         RepairRequestDTO request =
                 RepairRequestBuilder.standard(
@@ -662,7 +666,7 @@ public class RequestIntegrationTest extends BaseIntegrationTest {
     @Test
     void shouldRaiseReplacementRequest() throws Exception {
 
-        Asset asset = testDataFactory.createAssignedAsset();
+        Asset asset = testDataFactory.createAssignedAsset(employee);
 
         ReplacementRequestDTO request =
                 ReplacementRequestBuilder.standard(
@@ -705,7 +709,7 @@ public class RequestIntegrationTest extends BaseIntegrationTest {
     @Test
     void shouldPersistReplacementRequest() throws Exception {
 
-        Asset asset = testDataFactory.createAssignedAsset();
+        Asset asset = testDataFactory.createAssignedAsset(employee);
 
         ReplacementRequestDTO request =
                 ReplacementRequestBuilder.standard(
@@ -777,7 +781,7 @@ public class RequestIntegrationTest extends BaseIntegrationTest {
     @Test
     void shouldRejectMissingPriorityForReplacementRequest() throws Exception {
 
-        Asset asset = testDataFactory.createAssignedAsset();
+        Asset asset = testDataFactory.createAssignedAsset(employee);
 
         ReplacementRequestDTO request =
                 ReplacementRequestBuilder.standard(
@@ -872,7 +876,7 @@ public class RequestIntegrationTest extends BaseIntegrationTest {
     @Test
     void shouldRejectReplacementRequestWithoutJwt() throws Exception {
 
-        Asset asset = testDataFactory.createAssignedAsset();
+        Asset asset = testDataFactory.createAssignedAsset(employee);
 
         ReplacementRequestDTO dto =
                 ReplacementRequestBuilder.standard(
@@ -954,7 +958,7 @@ public class RequestIntegrationTest extends BaseIntegrationTest {
     @Test
     void shouldRejectDuplicateRepairRequest() throws Exception {
 
-        Asset asset = testDataFactory.createAssignedAsset();
+        Asset asset = testDataFactory.createAssignedAsset(employee);
 
         RepairRequestDTO request =
                 RepairRequestBuilder.standard(
@@ -983,7 +987,7 @@ public class RequestIntegrationTest extends BaseIntegrationTest {
     @Test
     void shouldRejectDuplicateReturnRequest() throws Exception {
 
-        Asset asset = testDataFactory.createAssignedAsset();
+        Asset asset = testDataFactory.createAssignedAsset(employee);
 
         ReturnRequestDTO request =
                 ReturnRequestBuilder.standard(

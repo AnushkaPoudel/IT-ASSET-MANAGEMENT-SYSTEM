@@ -2,16 +2,22 @@ package org.app.itassetmanagementsystem.config;
 
 import lombok.RequiredArgsConstructor;
 import org.app.itassetmanagementsystem.builder.AssetBuilder;
-import org.app.itassetmanagementsystem.enums.AssetStatus;
-import org.app.itassetmanagementsystem.enums.EmployeeStatus;
-import org.app.itassetmanagementsystem.enums.Role;
+import org.app.itassetmanagementsystem.enums.*;
 import org.app.itassetmanagementsystem.model.Asset;
+import org.app.itassetmanagementsystem.model.AssetAssignment;
 import org.app.itassetmanagementsystem.model.Employee;
+import org.app.itassetmanagementsystem.model.Request;
+import org.app.itassetmanagementsystem.repository.AssetAssignmentRepository;
 import org.app.itassetmanagementsystem.repository.AssetRepository;
 import org.app.itassetmanagementsystem.repository.EmployeeRepository;
+import org.app.itassetmanagementsystem.repository.RequestRepository;
 import org.app.itassetmanagementsystem.util.constants.TestConstants;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Component
 @RequiredArgsConstructor
@@ -20,6 +26,11 @@ public class TestDataFactory {
     private final EmployeeRepository employeeRepository;
     private final PasswordEncoder passwordEncoder;
     private final AssetRepository assetRepository;
+    @Autowired
+    private AssetAssignmentRepository assignmentRepository;
+
+    @Autowired
+    private RequestRepository requestRepository;
 
     // ==========================================================
     // Asset Factory
@@ -50,6 +61,61 @@ public class TestDataFactory {
 
         return assetRepository.save(asset);
     }
+
+
+    public Asset createAssignedAsset(Employee employee) {
+
+        Asset asset = createAsset();
+
+        asset.setStatus(AssetStatus.ASSIGNED);
+
+        asset = assetRepository.save(asset);
+
+        Request request =
+                Request.builder()
+
+                        .employee(employee)
+
+                        .asset(asset)
+
+                        .requestType(RequestType.NEW_ASSET)
+
+                        .status(RequestStatus.COMPLETED)
+
+                        .reason("Test Assignment")
+
+                        .createdAt(LocalDateTime.now())
+
+                        .updatedAt(LocalDateTime.now())
+
+                        .build();
+
+        request = requestRepository.save(request);
+
+        AssetAssignment assignment =
+                AssetAssignment.builder()
+
+                        .employee(employee)
+
+                        .asset(asset)
+
+                        .request(request)
+
+                        .assignedDate(LocalDate.now())
+
+                        .status(AssignmentStatus.ACTIVE)
+
+                        .assignedBy("Admin")
+
+                        .comments("Test Assignment")
+
+                        .build();
+
+        assignmentRepository.save(assignment);
+
+        return asset;
+    }
+
 
     public Asset createDamagedAsset() {
 

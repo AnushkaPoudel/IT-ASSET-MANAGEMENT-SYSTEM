@@ -262,7 +262,7 @@ public class HistoryIntegrationTest extends BaseIntegrationTest {
     void shouldReturnRepairRequestHistory() throws Exception {
 
         Asset asset =
-                testDataFactory.createAssignedAsset();
+                testDataFactory.createAssignedAsset(employee);
 
         RepairRequestDTO repair =
                 RepairRequestBuilder.standard(
@@ -282,7 +282,7 @@ public class HistoryIntegrationTest extends BaseIntegrationTest {
                                 TestConstants.BEARER
                                         + testTokenProvider.getEmployeeToken()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].requestType")
+                .andExpect(jsonPath("$[1].requestType")
                         .value("REPAIR"));
     }
 

@@ -3,10 +3,7 @@ package org.app.itassetmanagementsystem.service;
 import org.app.itassetmanagementsystem.dto.request.RepairRequestDTO;
 import org.app.itassetmanagementsystem.dto.request.ReplacementRequestDTO;
 import org.app.itassetmanagementsystem.dto.request.ReturnRequestDTO;
-import org.app.itassetmanagementsystem.enums.AssetStatus;
-import org.app.itassetmanagementsystem.enums.Priority;
-import org.app.itassetmanagementsystem.enums.RequestStatus;
-import org.app.itassetmanagementsystem.enums.RequestType;
+import org.app.itassetmanagementsystem.enums.*;
 import org.app.itassetmanagementsystem.exception.AssetNotFoundException;
 import org.app.itassetmanagementsystem.exception.EmployeeNotFoundException;
 import org.app.itassetmanagementsystem.exception.InvalidRequestStateException;
@@ -14,6 +11,7 @@ import org.app.itassetmanagementsystem.exception.RequestNotFoundException;
 import org.app.itassetmanagementsystem.model.Asset;
 import org.app.itassetmanagementsystem.model.Employee;
 import org.app.itassetmanagementsystem.model.Request;
+import org.app.itassetmanagementsystem.repository.AssetAssignmentRepository;
 import org.app.itassetmanagementsystem.repository.AssetRepository;
 import org.app.itassetmanagementsystem.repository.EmployeeRepository;
 import org.app.itassetmanagementsystem.repository.RequestRepository;
@@ -29,15 +27,18 @@ public class RequestServiceImpl implements RequestService {
     private final RequestRepository requestRepository;
     private final EmployeeRepository employeeRepository;
     private final AssetRepository assetRepository;
+    private final AssetAssignmentRepository assignmentRepository;
 
     public RequestServiceImpl(
             RequestRepository requestRepository,
             EmployeeRepository employeeRepository,
-            AssetRepository assetRepository) {
+            AssetRepository assetRepository,
+            AssetAssignmentRepository assignmentRepository) {
 
         this.requestRepository = requestRepository;
         this.employeeRepository = employeeRepository;
         this.assetRepository = assetRepository;
+        this.assignmentRepository = assignmentRepository;
     }
 
 
@@ -82,8 +83,13 @@ public class RequestServiceImpl implements RequestService {
     public Request raiseReturnRequest(ReturnRequestDTO dto) {
 
         Employee employee = getEmployeeByIdOrThrow(dto.getEmployeeId());
+
         Asset asset = getAssetByIdOrThrow(dto.getAssetId());
+
         validateAssignedAsset(asset);
+
+        validateAssetOwnership(employee, asset);
+
         validateNoActiveRequest(asset);
 
         return createRequest(
@@ -118,8 +124,13 @@ public class RequestServiceImpl implements RequestService {
     public Request raiseRepairRequest(RepairRequestDTO dto) {
 
         Employee employee = getEmployeeByIdOrThrow(dto.getEmployeeId());
+
         Asset asset = getAssetByIdOrThrow(dto.getAssetId());
+
         validateAssignedAsset(asset);
+
+        validateAssetOwnership(employee, asset);
+
         validateNoActiveRequest(asset);
 
         return createRequest(
@@ -148,6 +159,8 @@ public class RequestServiceImpl implements RequestService {
                 getAssetByIdOrThrow(dto.getAssetId());
 
         validateAssignedAsset(asset);
+
+        validateAssetOwnership(employee, asset);
 
         validateNoActiveRequest(asset);
 
@@ -240,6 +253,20 @@ public class RequestServiceImpl implements RequestService {
                     "An active request already exists for this asset.");
         }
     }
+    private void validateAssetOwnership(
+            Employee employee,
+            Asset asset) {
+
+        assignmentRepository
+                .findByAsset_IdAndEmployeeEmployeeIdAndStatus(
+                        asset.getId(),
+                        employee.getEmployeeId(),
+                        AssignmentStatus.ACTIVE)
+                .orElseThrow(() ->
+                        new InvalidRequestStateException(
+                                "Asset does not belong to this employee."));
+    }
+
     private void updateTimestamp(Request request) {
         request.setUpdatedAt(LocalDateTime.now());
     }

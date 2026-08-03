@@ -613,7 +613,7 @@ public class AdminIntegrationTest extends BaseIntegrationTest {
     void shouldRejectReplacementWithUnknownAsset() throws Exception {
 
         Asset oldAsset =
-                testDataFactory.createAssignedAsset();
+                testDataFactory.createAssignedAsset(employee);
 
         Request replacementRequest =
                 integrationHelper.raiseReplacementRequest(
@@ -649,7 +649,7 @@ public class AdminIntegrationTest extends BaseIntegrationTest {
     void shouldRejectReplacementWithSameAsset() throws Exception {
 
         Asset assigned =
-                testDataFactory.createAssignedAsset();
+                testDataFactory.createAssignedAsset(employee);
 
         Request replacementRequest =
                 integrationHelper.raiseReplacementRequest(
@@ -714,7 +714,7 @@ public class AdminIntegrationTest extends BaseIntegrationTest {
     void shouldRejectReplacementWithoutManagerApproval() throws Exception {
 
         Asset assigned =
-                testDataFactory.createAssignedAsset();
+                testDataFactory.createAssignedAsset(employee);
 
         Asset replacement =
                 testDataFactory.createAsset();

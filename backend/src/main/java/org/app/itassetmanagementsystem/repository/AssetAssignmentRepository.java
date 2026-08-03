@@ -2,6 +2,7 @@ package org.app.itassetmanagementsystem.repository;
 
 import org.app.itassetmanagementsystem.enums.AssignmentStatus;
 import org.app.itassetmanagementsystem.model.AssetAssignment;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 import java.util.Optional;
@@ -32,6 +33,11 @@ public interface AssetAssignmentRepository extends JpaRepository<AssetAssignment
             Long requestId,
             AssignmentStatus status);
     Optional<AssetAssignment> findTopByOrderByAssignmentIdDesc();
+
+    Optional<AssetAssignment> findByAsset_IdAndEmployeeEmployeeIdAndStatus(
+            Long assetId,
+            Long employeeId,
+            AssignmentStatus status);
 
 
 }

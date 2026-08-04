@@ -1,0 +1,109 @@
+<div class="view-dialog">
+
+  <!-- ── Banner ────────────────────────────────────────────────────────────── -->
+  <div class="asset-banner">
+    <button mat-icon-button class="banner-close" (click)="dialogRef.close()" aria-label="Close">
+      <mat-icon>close</mat-icon>
+    </button>
+    <div class="asset-icon">
+      <mat-icon>{{ categoryIcon }}</mat-icon>
+    </div>
+    <div class="asset-info">
+      <h2 class="asset-name">{{ asset.assetName }}</h2>
+      <p class="asset-category">{{ categoryLabel }}</p>
+      <div class="asset-meta">
+        <span class="asset-code">{{ asset.assetCode }}</span>
+        <span class="status-badge" [class]="'status-badge--' + asset.status.toLowerCase()">
+          {{ statusLabel }}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <mat-dialog-content class="view-content">
+
+    <!-- Identity -->
+    <section class="info-section">
+      <p class="info-section__label">Identity</p>
+      <div class="info-grid">
+
+        <div class="info-item">
+          <mat-icon class="info-item__icon">branding_watermark</mat-icon>
+          <div class="info-item__body">
+            <span class="info-item__label">Brand</span>
+            <span class="info-item__value">{{ asset.brand || '—' }}</span>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <mat-icon class="info-item__icon">devices_other</mat-icon>
+          <div class="info-item__body">
+            <span class="info-item__label">Model</span>
+            <span class="info-item__value">{{ asset.model || '—' }}</span>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <mat-icon class="info-item__icon">qr_code</mat-icon>
+          <div class="info-item__body">
+            <span class="info-item__label">Serial Number</span>
+            <span class="info-item__value">{{ asset.serialNumber }}</span>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <mat-icon class="info-item__icon">place</mat-icon>
+          <div class="info-item__body">
+            <span class="info-item__label">Location</span>
+            <span class="info-item__value">{{ asset.location || '—' }}</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <mat-divider></mat-divider>
+
+    <!-- Purchase & Warranty -->
+    <section class="info-section">
+      <p class="info-section__label">Purchase &amp; Warranty</p>
+      <div class="info-grid">
+
+        <div class="info-item">
+          <mat-icon class="info-item__icon">shopping_cart</mat-icon>
+          <div class="info-item__body">
+            <span class="info-item__label">Purchase Date</span>
+            <span class="info-item__value">
+              {{ asset.purchaseDate ? (asset.purchaseDate | date : 'dd MMM yyyy') : '—' }}
+            </span>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <mat-icon class="info-item__icon">verified_user</mat-icon>
+          <div class="info-item__body">
+            <span class="info-item__label">Warranty Expiry</span>
+            <span class="info-item__value">
+              {{ asset.warrantyExpiry ? (asset.warrantyExpiry | date : 'dd MMM yyyy') : '—' }}
+            </span>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <mat-icon class="info-item__icon">fact_check</mat-icon>
+          <div class="info-item__body">
+            <span class="info-item__label">Condition</span>
+            <span class="info-item__value">{{ asset.assetCondition || '—' }}</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </mat-dialog-content>
+
+  <mat-dialog-actions class="view-actions">
+    <button mat-stroked-button (click)="dialogRef.close()">Close</button>
+  </mat-dialog-actions>
+
+</div>

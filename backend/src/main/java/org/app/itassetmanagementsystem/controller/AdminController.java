@@ -8,6 +8,8 @@ import org.app.itassetmanagementsystem.dto.response.AssetAssignmentResponseDTO;
 import org.app.itassetmanagementsystem.dto.response.DamagedAssetDTO;
 import org.app.itassetmanagementsystem.dto.response.RequestResponseDTO;
 import org.app.itassetmanagementsystem.dto.response.WarrantyReportDTO;
+import org.app.itassetmanagementsystem.enums.AssignmentStatus;
+import org.app.itassetmanagementsystem.enums.RequestStatus;
 import org.app.itassetmanagementsystem.mapper.AssetAssignmentMapper;
 import org.app.itassetmanagementsystem.mapper.AssetMapper;
 import org.app.itassetmanagementsystem.mapper.RequestMapper;
@@ -21,6 +23,7 @@ import org.app.itassetmanagementsystem.dto.response.AssetResponseDTO;
 import org.app.itassetmanagementsystem.service.RequestService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -61,11 +64,26 @@ public class AdminController {
     // ==========================================================
 
     @GetMapping("/pending-requests")
+    @Transactional(readOnly = true)
     public ResponseEntity<List<RequestResponseDTO>> getPendingRequests() {
 
         return ResponseEntity.ok(
                 requestMapper.toResponseDTOList(
                         requestService.getPendingRequests()));
+    }
+
+    // ==========================================================
+    // All Requests (optionally filtered by status)
+    // ==========================================================
+
+    @GetMapping("/requests")
+    @Transactional(readOnly = true)
+    public ResponseEntity<List<RequestResponseDTO>> getAllRequests(
+            @RequestParam(required = false) RequestStatus status) {
+
+        return ResponseEntity.ok(
+                requestMapper.toResponseDTOList(
+                        requestService.getAllRequests(status)));
     }
 
     // ==========================================================
@@ -88,6 +106,7 @@ public class AdminController {
     // ==========================================================
 
     @PutMapping("/replacement/{requestId}")
+    @Transactional
     public ResponseEntity<AssetAssignmentResponseDTO> replaceAsset(
             @PathVariable Long requestId,
             @Valid @RequestBody AssignReplacementRequestDTO dto) {
@@ -106,6 +125,7 @@ public class AdminController {
     // ==========================================================
 
     @PutMapping("/return/{requestId}")
+    @Transactional
     public ResponseEntity<RequestResponseDTO> approveReturnRequest(
             @PathVariable Long requestId) {
 
@@ -119,6 +139,7 @@ public class AdminController {
 
 
     @PutMapping("/return-asset/{assignmentId}")
+    @Transactional
     public ResponseEntity<AssetAssignmentResponseDTO> returnAsset(
             @PathVariable Long assignmentId) {
 
@@ -173,6 +194,20 @@ public class AdminController {
     }
 
     // ==========================================================
+    // All Assignments (optionally filtered by status)
+    // ==========================================================
+
+    @GetMapping("/assignments")
+    @Transactional(readOnly = true)
+    public ResponseEntity<List<AssetAssignmentResponseDTO>> getAssignments(
+            @RequestParam(required = false) AssignmentStatus status) {
+
+        return ResponseEntity.ok(
+                assignmentMapper.toResponseDTOList(
+                        assetAssignmentService.getAssignments(status)));
+    }
+
+    // ==========================================================
     // Warranty Report
     // ==========================================================
 
@@ -198,6 +233,7 @@ public class AdminController {
     // ==========================================================
 
     @PutMapping("/return/complete/{requestId}")
+    @Transactional
     public ResponseEntity<AssetAssignmentResponseDTO> completeReturn(
             @PathVariable Long requestId) {
 

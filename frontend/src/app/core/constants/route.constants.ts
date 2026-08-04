@@ -38,8 +38,6 @@ export const ROUTES = {
     EMPLOYEES:          '/admin/employees',
     REPAIR:             '/admin/repair',
     REPORTS:            '/admin/reports',
-    WARRANTY:           '/admin/reports/warranty',
-    DAMAGED:            '/admin/reports/damaged',
     SETTINGS:           '/admin/settings',
     PROFILE:            '/admin/profile',
   },

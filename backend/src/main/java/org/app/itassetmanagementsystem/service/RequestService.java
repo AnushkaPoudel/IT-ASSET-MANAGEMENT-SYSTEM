@@ -3,6 +3,7 @@ package org.app.itassetmanagementsystem.service;
 import org.app.itassetmanagementsystem.dto.request.RepairRequestDTO;
 import org.app.itassetmanagementsystem.dto.request.ReplacementRequestDTO;
 import org.app.itassetmanagementsystem.dto.request.ReturnRequestDTO;
+import org.app.itassetmanagementsystem.enums.RequestStatus;
 import org.app.itassetmanagementsystem.model.Request;
 import org.app.itassetmanagementsystem.dto.request.NewAssetRequestDTO;
 import java.util.List;
@@ -33,6 +34,9 @@ public interface RequestService {
     // ==========================================================
 
     List<Request> getPendingRequests();
+
+    /** Returns all requests, optionally filtered by status. Null status returns every request. */
+    List<Request> getAllRequests(RequestStatus status);
 
     Request getRequestById(Long requestId);
 }

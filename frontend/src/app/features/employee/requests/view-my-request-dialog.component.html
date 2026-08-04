@@ -1,0 +1,67 @@
+<div class="view-dialog">
+
+  <div class="request-banner">
+    <button mat-icon-button class="banner-close" (click)="dialogRef.close()" aria-label="Close">
+      <mat-icon>close</mat-icon>
+    </button>
+    <div class="request-icon">
+      <mat-icon>{{ typeIcon }}</mat-icon>
+    </div>
+    <div class="request-info">
+      <h2 class="request-title">{{ typeLabel }} Request #{{ request.requestId }}</h2>
+      <div class="request-meta">
+        <app-priority-chip [priority]="request.priority"></app-priority-chip>
+        <app-request-status-chip [status]="request.status"></app-request-status-chip>
+      </div>
+    </div>
+  </div>
+
+  <mat-dialog-content class="view-content">
+
+    <section class="info-section">
+      <div class="info-grid">
+
+        @if (request.assetCode) {
+          <div class="info-item">
+            <mat-icon class="info-item__icon">inventory_2</mat-icon>
+            <div class="info-item__body">
+              <span class="info-item__label">Asset</span>
+              <span class="info-item__value">{{ request.assetCode }}</span>
+            </div>
+          </div>
+        }
+
+        <div class="info-item col-span-2">
+          <mat-icon class="info-item__icon">notes</mat-icon>
+          <div class="info-item__body">
+            <span class="info-item__label">Reason</span>
+            <span class="info-item__value">{{ request.reason }}</span>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <mat-icon class="info-item__icon">event</mat-icon>
+          <div class="info-item__body">
+            <span class="info-item__label">Submitted</span>
+            <span class="info-item__value">{{ request.createdAt | date:'dd MMM yyyy, hh:mm a' }}</span>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <mat-icon class="info-item__icon">update</mat-icon>
+          <div class="info-item__body">
+            <span class="info-item__label">Last Updated</span>
+            <span class="info-item__value">{{ request.updatedAt | date:'dd MMM yyyy, hh:mm a' }}</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </mat-dialog-content>
+
+  <mat-dialog-actions class="view-actions">
+    <button mat-stroked-button (click)="dialogRef.close()">Close</button>
+  </mat-dialog-actions>
+
+</div>

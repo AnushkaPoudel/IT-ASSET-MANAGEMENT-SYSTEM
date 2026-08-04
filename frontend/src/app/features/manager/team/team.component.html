@@ -1,23 +1,67 @@
-<div class="placeholder-page">
+<div class="page">
 
-  <main class="placeholder-content">
-
-    <div class="placeholder-icon">
-      <mat-icon>groups</mat-icon>
+  <!-- ── Page Header ──────────────────────────────────────────────────────── -->
+  <div class="page-header">
+    <div class="page-header__text">
+      <h1 class="page-title">My Team</h1>
+      <p class="page-subtitle">Employees reporting directly to you</p>
     </div>
+  </div>
 
-    <h1 class="placeholder-title">
-      Team Management
-    </h1>
+  <!-- ── Search ───────────────────────────────────────────────────────────── -->
+  <div class="search-box">
+    <mat-icon class="search-icon">search</mat-icon>
+    <input
+      class="search-input"
+      type="search"
+      [formControl]="searchControl"
+      placeholder="Search by name, code, or department…"
+      aria-label="Search team members"
+    />
+    @if (searchControl.value) {
+      <button mat-icon-button class="search-clear" (click)="clearSearch()" matTooltip="Clear search">
+        <mat-icon>close</mat-icon>
+      </button>
+    }
+  </div>
 
-    <p class="placeholder-subtitle">
-      This page is currently under development.
-    </p>
-
-    <span class="placeholder-badge">
-      Coming Soon
-    </span>
-
-  </main>
+  <!-- ── Content ──────────────────────────────────────────────────────────── -->
+  @if (loading()) {
+    <app-loading-placeholder [rows]="3"></app-loading-placeholder>
+  } @else if (filteredTeam().length === 0) {
+    @if (team().length === 0) {
+      <app-empty-state
+        icon="groups"
+        title="No team members"
+        message="You don't have any employees reporting to you right now."
+      ></app-empty-state>
+    } @else {
+      <app-empty-state
+        icon="search_off"
+        title="No results found"
+        message="Try a different search term."
+        actionLabel="Clear Search"
+        actionIcon="filter_list_off"
+        (action)="clearSearch()"
+      ></app-empty-state>
+    }
+  } @else {
+    <div class="team-grid">
+      @for (member of filteredTeam(); track member.employeeId) {
+        <div class="member-card">
+          <div class="member-card__avatar">{{ initials(member) }}</div>
+          <div class="member-card__body">
+            <span class="member-card__name" [matTooltip]="member.firstName + ' ' + member.lastName">
+              {{ member.firstName }} {{ member.lastName }}
+            </span>
+            <span class="member-card__meta">{{ member.employeeCode }} · {{ member.designation }}</span>
+            <span class="member-card__meta">{{ member.department }}</span>
+            <span class="member-card__email">{{ member.email }}</span>
+          </div>
+          <app-status-chip [status]="member.status"></app-status-chip>
+        </div>
+      }
+    </div>
+  }
 
 </div>

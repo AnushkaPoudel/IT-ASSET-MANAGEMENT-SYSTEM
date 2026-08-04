@@ -116,6 +116,15 @@ public class AssetAssignmentServiceImpl implements AssetAssignmentService {
 
     @Override
     @Transactional(readOnly = true)
+    public List<AssetAssignment> getAssignments(AssignmentStatus status) {
+
+        return status != null
+                ? assignmentRepository.findByStatus(status)
+                : assignmentRepository.findAll();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<AssetAssignment> getAssetHistory(Long assetId) {
 
         return assignmentRepository.findByAsset_Id(assetId);

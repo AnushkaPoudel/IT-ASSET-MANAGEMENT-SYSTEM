@@ -3,92 +3,155 @@
 @use '../../../../styles/typography' as *;
 @use '../../../../styles/radius' as *;
 @use '../../../../styles/shadows' as *;
+@use '../../../../styles/breakpoints' as *;
 
 :host {
   display: block;
+  height: 100%;
 }
 
-.placeholder-page {
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: $space-5;
+  padding: $space-7;
+  background: $background;
+  min-height: 100%;
+
+  @media (max-width: #{$breakpoint-md}) { padding: $space-5 $space-4; }
+  @media (max-width: #{$breakpoint-sm}) { padding: $space-4; gap: $space-4; }
+}
+
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: $space-4;
+}
+
+.page-title {
+  font-size: $font-size-2xl;
+  font-weight: $font-weight-bold;
+  color: $text-primary;
+  margin: 0;
+}
+
+.page-subtitle {
+  font-size: $font-size-sm;
+  color: $text-secondary;
+  margin: $space-1 0 0;
+}
+
+// ── Search ────────────────────────────────────────────────────────────────────
+
+.search-box {
   display: flex;
   align-items: center;
-  justify-content: center;
+  gap: $space-2;
+  max-width: 400px;
+  height: 40px;
+  padding: 0 $space-1 0 $space-3;
+  background: $surface;
+  border: 1.5px solid $border;
+  border-radius: $radius-md;
+  transition: border-color 0.18s;
 
-  min-height: 60vh;
-
-  background-color: $background;
+  &:focus-within { border-color: $primary; }
 }
 
-.placeholder-content {
-  width: 100%;
-  max-width: 520px;
-
-  padding: $space-10;
-
-  text-align: center;
-
-  border-radius: $radius-xl;
-
-  background-color: $surface;
-
-  box-shadow: $shadow-md;
+.search-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  color: $text-secondary;
+  flex-shrink: 0;
 }
 
-.placeholder-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.search-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: $font-size-sm;
+  color: $text-primary;
+  font-family: inherit;
 
-  width: 72px;
-  height: 72px;
-
-  margin-bottom: $space-6;
-
-  border-radius: $radius-xl;
-
-  background-color: $primary-light;
+  &::placeholder { color: $text-secondary; }
+  &::-webkit-search-cancel-button { display: none; }
 }
 
-.placeholder-icon mat-icon {
+.search-clear {
   width: 32px;
   height: 32px;
-
-  font-size: 32px;
-
-  color: $primary;
+  flex-shrink: 0;
 }
 
-.placeholder-title {
-  margin: 0 0 $space-2;
+// ── Asset Grid ────────────────────────────────────────────────────────────────
 
-  font-size: $font-size-h2;
-  font-weight: $font-weight-semibold;
-
-  color: $text-primary;
+.asset-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: $space-4;
 }
 
-.placeholder-subtitle {
-  margin: 0 0 $space-6;
+.asset-card {
+  display: flex;
+  align-items: flex-start;
+  gap: $space-3;
+  padding: $space-5;
+  background: $surface;
+  border: 1px solid $border;
+  border-radius: $card-radius;
+  box-shadow: $card-shadow;
+  transition: box-shadow 0.15s;
 
-  font-size: $font-size-body;
+  &:hover {
+    box-shadow: $shadow-md;
+  }
 
-  color: $text-secondary;
+  &__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: $radius-md;
+    background: $primary-light;
+    color: $primary;
+    flex-shrink: 0;
+  }
 
-  line-height: 1.6;
-}
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1;
+  }
 
-.placeholder-badge {
-  display: inline-block;
+  &__name {
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semibold;
+    color: $text-primary;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 
-  padding: $space-2 $space-4;
+  &__meta {
+    font-size: $font-size-xs;
+    color: $text-secondary;
+  }
 
-  border-radius: $radius-lg;
+  &__date {
+    font-size: $font-size-xs;
+    color: $text-secondary;
+    margin-top: $space-1;
+  }
 
-  background-color: $primary-light;
-
-  color: $primary;
-
-  font-size: $font-size-caption;
-  font-weight: $font-weight-medium;
-
-  letter-spacing: 0.5px;
+  &__menu {
+    flex-shrink: 0;
+    color: $text-secondary;
+  }
 }

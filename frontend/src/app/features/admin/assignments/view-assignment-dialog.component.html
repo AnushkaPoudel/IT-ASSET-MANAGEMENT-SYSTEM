@@ -1,0 +1,114 @@
+<div class="view-dialog">
+
+  <!-- ── Banner ────────────────────────────────────────────────────────────── -->
+  <div class="assignment-banner">
+    <button mat-icon-button class="banner-close" (click)="dialogRef.close()" aria-label="Close">
+      <mat-icon>close</mat-icon>
+    </button>
+    <div class="assignment-icon">
+      <mat-icon>{{ assignment.status === AssignmentStatus.ACTIVE ? 'inventory_2' : 'assignment_return' }}</mat-icon>
+    </div>
+    <div class="assignment-info">
+      <h2 class="assignment-title">{{ assignment.assetName }}</h2>
+      <p class="assignment-subtitle">{{ assignment.assetCode }}</p>
+      <div class="assignment-meta">
+        <span class="status-badge" [class]="'status-badge--' + assignment.status.toLowerCase()">
+          {{ assignment.status === AssignmentStatus.ACTIVE ? 'Active' : 'Returned' }}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <mat-dialog-content class="view-content">
+
+    <!-- Employee -->
+    <section class="info-section">
+      <p class="info-section__label">Employee</p>
+      <div class="info-grid">
+
+        <div class="info-item">
+          <mat-icon class="info-item__icon">person</mat-icon>
+          <div class="info-item__body">
+            <span class="info-item__label">Name</span>
+            <span class="info-item__value">{{ assignment.employeeName }}</span>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <mat-icon class="info-item__icon">badge</mat-icon>
+          <div class="info-item__body">
+            <span class="info-item__label">Employee Code</span>
+            <span class="info-item__value">{{ assignment.employeeCode }}</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <mat-divider></mat-divider>
+
+    <!-- Assignment -->
+    <section class="info-section">
+      <p class="info-section__label">Assignment</p>
+      <div class="info-grid">
+
+        <div class="info-item">
+          <mat-icon class="info-item__icon">category</mat-icon>
+          <div class="info-item__body">
+            <span class="info-item__label">Originating Request</span>
+            <span class="info-item__value">{{ requestTypeLabel }} (#{{ assignment.requestId }})</span>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <mat-icon class="info-item__icon">person_outline</mat-icon>
+          <div class="info-item__body">
+            <span class="info-item__label">Assigned By</span>
+            <span class="info-item__value">{{ assignment.assignedBy }}</span>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <mat-icon class="info-item__icon">event</mat-icon>
+          <div class="info-item__body">
+            <span class="info-item__label">Assigned Date</span>
+            <span class="info-item__value">{{ assignment.assignedDate | date : 'dd MMM yyyy' }}</span>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <mat-icon class="info-item__icon">event_available</mat-icon>
+          <div class="info-item__body">
+            <span class="info-item__label">Expected Return</span>
+            <span class="info-item__value">{{ assignment.expectedReturnDate | date : 'dd MMM yyyy' }}</span>
+          </div>
+        </div>
+
+        @if (assignment.status === AssignmentStatus.RETURNED) {
+          <div class="info-item">
+            <mat-icon class="info-item__icon">task_alt</mat-icon>
+            <div class="info-item__body">
+              <span class="info-item__label">Returned Date</span>
+              <span class="info-item__value">{{ assignment.returnedDate | date : 'dd MMM yyyy' }}</span>
+            </div>
+          </div>
+        }
+
+        <div class="info-item col-span-2">
+          <mat-icon class="info-item__icon">comment</mat-icon>
+          <div class="info-item__body">
+            <span class="info-item__label">Comments</span>
+            <span class="info-item__value">{{ assignment.comments || '—' }}</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </mat-dialog-content>
+
+  <mat-dialog-actions class="view-actions">
+    <button mat-stroked-button (click)="dialogRef.close()">Close</button>
+  </mat-dialog-actions>
+
+</div>

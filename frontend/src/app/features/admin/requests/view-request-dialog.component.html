@@ -1,0 +1,103 @@
+<div class="view-dialog">
+
+  <!-- ── Banner ────────────────────────────────────────────────────────────── -->
+  <div class="request-banner">
+    <button mat-icon-button class="banner-close" (click)="dialogRef.close()" aria-label="Close">
+      <mat-icon>close</mat-icon>
+    </button>
+    <div class="request-icon">
+      <mat-icon>{{ typeIcon }}</mat-icon>
+    </div>
+    <div class="request-info">
+      <h2 class="request-title">{{ typeLabel }} Request #{{ request.requestId }}</h2>
+      <p class="request-subtitle">{{ request.employeeName }} ({{ request.employeeCode }})</p>
+      <div class="request-meta">
+        <app-priority-chip [priority]="request.priority"></app-priority-chip>
+        <app-request-status-chip [status]="request.status"></app-request-status-chip>
+      </div>
+    </div>
+  </div>
+
+  <mat-dialog-content class="view-content">
+
+    <!-- Asset -->
+    <section class="info-section">
+      <p class="info-section__label">Asset</p>
+      <div class="info-grid">
+
+        @if (request.assetName) {
+          <div class="info-item">
+            <mat-icon class="info-item__icon">inventory_2</mat-icon>
+            <div class="info-item__body">
+              <span class="info-item__label">Asset</span>
+              <span class="info-item__value">{{ request.assetName }} ({{ request.assetCode }})</span>
+            </div>
+          </div>
+        }
+
+        @if (request.requestedCategory) {
+          <div class="info-item">
+            <mat-icon class="info-item__icon">category</mat-icon>
+            <div class="info-item__body">
+              <span class="info-item__label">Requested Category</span>
+              <span class="info-item__value">{{ request.requestedCategory }}</span>
+            </div>
+          </div>
+        }
+
+        @if (!request.assetName && !request.requestedCategory) {
+          <span class="info-empty">No asset linked to this request.</span>
+        }
+
+      </div>
+    </section>
+
+    <mat-divider></mat-divider>
+
+    <!-- Details -->
+    <section class="info-section">
+      <p class="info-section__label">Details</p>
+      <div class="info-grid">
+
+        <div class="info-item col-span-2">
+          <mat-icon class="info-item__icon">notes</mat-icon>
+          <div class="info-item__body">
+            <span class="info-item__label">Reason</span>
+            <span class="info-item__value">{{ request.reason || '—' }}</span>
+          </div>
+        </div>
+
+        <div class="info-item col-span-2">
+          <mat-icon class="info-item__icon">comment</mat-icon>
+          <div class="info-item__body">
+            <span class="info-item__label">Manager Comments</span>
+            <span class="info-item__value">{{ request.managerComments || '—' }}</span>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <mat-icon class="info-item__icon">event</mat-icon>
+          <div class="info-item__body">
+            <span class="info-item__label">Created</span>
+            <span class="info-item__value">{{ request.createdAt | date : 'dd MMM yyyy, hh:mm a' }}</span>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <mat-icon class="info-item__icon">update</mat-icon>
+          <div class="info-item__body">
+            <span class="info-item__label">Last Updated</span>
+            <span class="info-item__value">{{ request.updatedAt | date : 'dd MMM yyyy, hh:mm a' }}</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </mat-dialog-content>
+
+  <mat-dialog-actions class="view-actions">
+    <button mat-stroked-button (click)="dialogRef.close()">Close</button>
+  </mat-dialog-actions>
+
+</div>

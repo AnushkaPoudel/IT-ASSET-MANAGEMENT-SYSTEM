@@ -12,6 +12,8 @@ import java.time.LocalDate;
 @AllArgsConstructor
 public class EmployeeAssetHistoryDTO {
 
+    private Long assetId;
+
     private String assetCode;
 
     private String assetName;

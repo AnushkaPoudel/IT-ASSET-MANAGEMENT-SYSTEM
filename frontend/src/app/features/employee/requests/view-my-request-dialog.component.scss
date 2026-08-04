@@ -1,0 +1,167 @@
+@use '../../../../styles/colors' as *;
+@use '../../../../styles/spacing' as *;
+@use '../../../../styles/typography' as *;
+@use '../../../../styles/radius' as *;
+@use '../../../../styles/shadows' as *;
+
+.view-dialog {
+  display: flex;
+  flex-direction: column;
+  width: 480px;
+  max-width: 95vw;
+}
+
+// ── Banner ────────────────────────────────────────────────────────────────────
+
+.request-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: $space-4;
+  padding: $space-6;
+  background: linear-gradient(135deg, $primary 0%, $primary-dark 100%);
+  border-radius: $radius-xl $radius-xl 0 0;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Ccircle cx='30' cy='30' r='28'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") center / 60px;
+    pointer-events: none;
+  }
+}
+
+.banner-close {
+  position: absolute;
+  top: $space-3;
+  right: $space-3;
+  color: rgba(255, 255, 255, 0.7);
+  z-index: 1;
+
+  &:hover { color: $surface; background: rgba(255, 255, 255, 0.15); }
+}
+
+.request-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: $radius-circle;
+  background: rgba(255, 255, 255, 0.2);
+  color: $surface;
+  flex-shrink: 0;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+
+  mat-icon { font-size: 28px; width: 28px; height: 28px; }
+}
+
+.request-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.request-title {
+  margin: 0 0 $space-1;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-bold;
+  color: $surface;
+}
+
+.request-subtitle {
+  margin: 0 0 $space-2;
+  font-size: $font-size-sm;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.request-meta {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  flex-wrap: wrap;
+}
+
+// ── Content ───────────────────────────────────────────────────────────────────
+
+.view-content {
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow-y: auto;
+}
+
+// ── Info Section ──────────────────────────────────────────────────────────────
+
+.info-section {
+  padding: $space-5 $space-6;
+
+  &__label {
+    margin: 0 0 $space-4;
+    font-size: $font-size-xs;
+    font-weight: $font-weight-semibold;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: $text-secondary;
+  }
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $space-4;
+}
+
+.info-empty {
+  grid-column: span 2;
+  font-size: $font-size-sm;
+  color: $text-secondary;
+  font-style: italic;
+}
+
+.col-span-2 {
+  grid-column: span 2;
+}
+
+.info-item {
+  display: flex;
+  align-items: flex-start;
+  gap: $space-3;
+
+  &__icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    color: $primary;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  &__label {
+    font-size: $font-size-xs;
+    color: $text-secondary;
+    font-weight: $font-weight-medium;
+  }
+
+  &__value {
+    font-size: $font-size-sm;
+    color: $text-primary;
+    font-weight: $font-weight-medium;
+    word-break: break-word;
+  }
+}
+
+// ── Actions ───────────────────────────────────────────────────────────────────
+
+.view-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: $space-3 $space-6 $space-5 !important;
+  margin: 0 !important;
+}

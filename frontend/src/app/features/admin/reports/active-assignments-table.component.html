@@ -1,0 +1,87 @@
+<div class="report-table-wrap">
+
+  <div class="toolbar">
+    <div class="search-box">
+      <mat-icon class="search-icon">search</mat-icon>
+      <input
+        class="search-input"
+        type="search"
+        [formControl]="searchControl"
+        placeholder="Search by employee or asset…"
+        aria-label="Search active assignments"
+      />
+      @if (searchControl.value) {
+        <button mat-icon-button class="search-clear" (click)="clearSearch()" matTooltip="Clear search">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
+    </div>
+    <span class="results-count">
+      {{ filteredItems().length }} {{ filteredItems().length === 1 ? 'assignment' : 'assignments' }}
+    </span>
+  </div>
+
+  <div class="table-card">
+
+    @if (loading()) {
+      <app-loading-placeholder [rows]="6"></app-loading-placeholder>
+    } @else {
+
+    <mat-table [dataSource]="dataSource" matSort class="report-table" aria-label="Active assignments">
+
+      <ng-container matColumnDef="employeeName">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Employee</mat-header-cell>
+        <mat-cell *matCellDef="let a">{{ a.employeeName }} <span class="cell-muted">({{ a.employeeCode }})</span></mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="assetName">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Asset</mat-header-cell>
+        <mat-cell *matCellDef="let a">{{ a.assetName }} <span class="cell-muted">({{ a.assetCode }})</span></mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="category">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Category</mat-header-cell>
+        <mat-cell *matCellDef="let a">{{ a.category }}</mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="assignedDate">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Assigned</mat-header-cell>
+        <mat-cell *matCellDef="let a">{{ a.assignedDate | date:'dd MMM yyyy' }}</mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="expectedReturnDate">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Expected Return</mat-header-cell>
+        <mat-cell *matCellDef="let a">{{ a.expectedReturnDate | date:'dd MMM yyyy' }}</mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="assignedBy">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Assigned By</mat-header-cell>
+        <mat-cell *matCellDef="let a">{{ a.assignedBy }}</mat-cell>
+      </ng-container>
+
+      <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+      <mat-row *matRowDef="let row; columns: displayedColumns;"></mat-row>
+
+    </mat-table>
+
+    @if (filteredItems().length === 0) {
+      <app-empty-state
+        icon="assignment_ind"
+        [title]="items().length === 0 ? 'No active assignments' : 'No results found'"
+        [message]="items().length === 0 ? 'No assets are currently assigned to employees.' : 'Try a different search term.'"
+      ></app-empty-state>
+    }
+
+    }
+
+    <mat-paginator
+      [length]="filteredItems().length"
+      [pageSize]="pageSize"
+      [pageSizeOptions]="pageSizeOptions"
+      showFirstLastButtons
+      aria-label="Active assignments pages"
+    />
+
+  </div>
+
+</div>

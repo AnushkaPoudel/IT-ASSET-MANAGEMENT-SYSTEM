@@ -49,6 +49,14 @@ public class RequestServiceImpl implements RequestService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public List<Request> getAllRequests(RequestStatus status) {
+        return status != null
+                ? requestRepository.findByStatus(status)
+                : requestRepository.findAll();
+    }
+
+    @Override
     @Transactional
     public Request raiseNewAssetRequest(NewAssetRequestDTO dto) {
 

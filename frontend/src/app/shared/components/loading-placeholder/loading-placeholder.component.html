@@ -1,0 +1,37 @@
+<div class="skeleton" role="status" aria-label="Loading…">
+  <div class="skeleton-header">
+    <div class="shimmer skeleton-header__cell"></div>
+    <div class="shimmer skeleton-header__cell skeleton-header__cell--wide"></div>
+    <div class="shimmer skeleton-header__cell"></div>
+    <div class="shimmer skeleton-header__cell"></div>
+    <div class="shimmer skeleton-header__cell"></div>
+    <div class="shimmer skeleton-header__cell skeleton-header__cell--narrow"></div>
+  </div>
+
+  @for (i of rowRange(); track i) {
+    <div class="skeleton-row">
+      <div class="skeleton-row__code">
+        <div class="shimmer skeleton-bar skeleton-bar--sm"></div>
+      </div>
+      <div class="skeleton-row__name">
+        <div class="shimmer skeleton-avatar"></div>
+        <div class="skeleton-name-lines">
+          <div class="shimmer skeleton-bar skeleton-bar--md"></div>
+          <div class="shimmer skeleton-bar skeleton-bar--xs"></div>
+        </div>
+      </div>
+      <div class="skeleton-row__cell">
+        <div class="shimmer skeleton-bar skeleton-bar--lg"></div>
+      </div>
+      <div class="skeleton-row__cell">
+        <div class="shimmer skeleton-bar skeleton-bar--sm"></div>
+      </div>
+      <div class="skeleton-row__cell">
+        <div class="shimmer skeleton-bar skeleton-bar--sm"></div>
+      </div>
+      <div class="skeleton-row__badge">
+        <div class="shimmer skeleton-chip"></div>
+      </div>
+    </div>
+  }
+</div>

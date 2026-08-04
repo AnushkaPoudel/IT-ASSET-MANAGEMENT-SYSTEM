@@ -5,10 +5,11 @@
    ========================================================================== */
 
 @use '@angular/material' as mat;
-
-@use 'colors' as *;
-@use 'typography' as *;
-
+@use './colors' as *;
+@use './spacing' as *;
+@use './radius' as *;
+@use './shadows' as *;
+@use './typography' as *;
 /* ==========================================================================
    Material Theme
    ========================================================================== */
@@ -42,18 +43,6 @@ html {
   color: $text-primary;
 }
 
-.mat-mdc-dialog-container {
-  background: $surface;
-}
-
-.mat-mdc-menu-panel {
-  background: $surface;
-}
-
-.mat-mdc-snack-bar-container {
-  color: white;
-}
-
 .mat-mdc-table {
   background: $surface;
 }
@@ -72,6 +61,223 @@ html {
 
 .mat-mdc-progress-spinner circle {
   stroke: $primary;
+}
+
+/* ==========================================================================
+   Overlay Base — shared option styles used by select, autocomplete, menu
+   ========================================================================== */
+
+.mat-mdc-option {
+  font-family: $font-family-base;
+  font-size: $font-size-sm;
+  min-height: 40px;
+  padding: 0 $space-4;
+
+  .mdc-list-item__primary-text {
+    font-size: $font-size-sm;
+    color: $text-primary;
+  }
+
+  &:hover:not(.mdc-list-item--selected):not(.mdc-list-item--disabled) {
+    background: $table-row-hover;
+  }
+
+  &.mdc-list-item--selected:not(.mdc-list-item--disabled) {
+    background: $primary-light;
+
+    .mdc-list-item__primary-text {
+      color: $primary;
+      font-weight: $font-weight-medium;
+    }
+  }
+
+  &.mat-mdc-option-active:not(.mdc-list-item--selected) {
+    background: $table-row-hover;
+  }
+}
+
+/* ==========================================================================
+   Select Panel
+   ========================================================================== */
+
+.mat-mdc-select-panel {
+  border-radius: $dropdown-radius !important;
+  box-shadow: $dropdown-shadow !important;
+  border: 1px solid $border;
+  background: $surface !important;
+  padding: $space-1 0 !important;
+}
+
+/* ==========================================================================
+   Autocomplete Panel
+   ========================================================================== */
+
+.mat-mdc-autocomplete-panel {
+  border-radius: $dropdown-radius !important;
+  box-shadow: $dropdown-shadow !important;
+  border: 1px solid $border;
+  background: $surface !important;
+  padding: $space-1 0 !important;
+}
+
+/* ==========================================================================
+   Menu Panel
+   ========================================================================== */
+
+.mat-mdc-menu-panel {
+  border-radius: $menu-radius !important;
+  box-shadow: $dropdown-shadow !important;
+  border: 1px solid $border;
+  background: $surface !important;
+  min-width: 160px;
+
+  .mat-mdc-menu-item {
+    font-family: $font-family-base;
+    font-size: $font-size-sm;
+    color: $text-primary;
+    min-height: 40px;
+
+    .mat-mdc-menu-item-text {
+      font-size: $font-size-sm;
+      font-family: $font-family-base;
+    }
+
+    &:hover:not([disabled]) {
+      background: $table-row-hover;
+    }
+
+    &[disabled] {
+      opacity: 0.5;
+    }
+  }
+
+  .mat-mdc-menu-item.mat-mdc-menu-item-highlighted {
+    background: $table-row-hover;
+  }
+
+  .mat-divider {
+    margin: $space-1 0;
+    border-color: $border;
+  }
+}
+
+/* ==========================================================================
+   Datepicker
+   ========================================================================== */
+
+.mat-datepicker-content {
+  border-radius: $card-radius !important;
+  box-shadow: $dropdown-shadow !important;
+  border: 1px solid $border;
+  background: $surface;
+
+  .mat-calendar-header {
+    background: $primary-light;
+    padding-top: $space-2;
+    border-radius: $card-radius $card-radius 0 0;
+  }
+
+  .mat-calendar-body-selected {
+    background: $primary;
+    color: $surface;
+  }
+
+  .mat-calendar-body-today:not(.mat-calendar-body-selected) {
+    border-color: $primary;
+  }
+
+  .mat-calendar-body-cell:not(.mat-calendar-body-disabled):hover
+    > .mat-calendar-body-cell-content:not(.mat-calendar-body-selected) {
+    background: $primary-light;
+    color: $primary;
+  }
+}
+
+/* ==========================================================================
+   Dialog
+   ========================================================================== */
+
+.mat-mdc-dialog-container .mdc-dialog__surface {
+  border-radius: $dialog-radius !important;
+  box-shadow: $dialog-shadow !important;
+  background: $surface;
+}
+
+/* ==========================================================================
+   Tooltip
+   ========================================================================== */
+
+.mat-mdc-tooltip .mdc-tooltip__surface {
+  background: $text-primary !important;
+  color: $surface !important;
+  font-family: $font-family-base;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-medium;
+  border-radius: $tooltip-radius !important;
+  box-shadow: $tooltip-shadow;
+  padding: $space-1 $space-3;
+  max-width: 280px;
+  line-height: 1.5;
+}
+
+/* ==========================================================================
+   Snackbar
+   ========================================================================== */
+
+.mat-mdc-snack-bar-container .mdc-snackbar__surface {
+  border-radius: $toast-radius !important;
+  box-shadow: $toast-shadow !important;
+
+  .mat-mdc-snack-bar-label {
+    font-family: $font-family-base;
+    font-size: $font-size-sm;
+  }
+
+  .mat-mdc-button {
+    font-family: $font-family-base;
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semibold;
+    color: $secondary-dark;
+  }
+}
+
+/* ==========================================================================
+   Paginator
+   ========================================================================== */
+
+.mat-mdc-paginator {
+  background: transparent;
+  border-top: 1px solid $border;
+
+  .mat-mdc-paginator-container {
+    min-height: 52px;
+    padding: $space-1 $space-4;
+  }
+
+  .mat-mdc-paginator-range-label,
+  .mat-mdc-paginator-page-size-label {
+    font-family: $font-family-base;
+    font-size: $font-size-sm;
+    color: $text-secondary;
+  }
+
+  .mat-mdc-icon-button {
+    color: $text-secondary;
+
+    &:not([disabled]):hover {
+      color: $primary;
+      background: $primary-light;
+    }
+
+    &[disabled] {
+      color: $border;
+    }
+  }
+
+  .mat-mdc-select-value-text {
+    font-size: $font-size-sm;
+    color: $text-primary;
+  }
 }
 
 /* ==========================================================================

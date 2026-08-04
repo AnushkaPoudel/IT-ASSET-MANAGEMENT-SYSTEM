@@ -3,92 +3,147 @@
 @use '../../../../styles/typography' as *;
 @use '../../../../styles/radius' as *;
 @use '../../../../styles/shadows' as *;
+@use '../../../../styles/breakpoints' as *;
 
 :host {
   display: block;
+  height: 100%;
 }
 
-.placeholder-page {
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: $space-5;
+  padding: $space-7;
+  background: $background;
+  min-height: 100%;
+
+  @media (max-width: #{$breakpoint-md}) { padding: $space-5 $space-4; }
+  @media (max-width: #{$breakpoint-sm}) { padding: $space-4; gap: $space-4; }
+}
+
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: $space-4;
+}
+
+.page-title {
+  font-size: $font-size-2xl;
+  font-weight: $font-weight-bold;
+  color: $text-primary;
+  margin: 0;
+}
+
+.page-subtitle {
+  font-size: $font-size-sm;
+  color: $text-secondary;
+  margin: $space-1 0 0;
+}
+
+// ── Tabs ──────────────────────────────────────────────────────────────────────
+
+.history-tabs {
+  background: $surface;
+  border-radius: $card-radius;
+  border: 1px solid $border;
+  box-shadow: $card-shadow;
+  overflow: hidden;
+
+  ::ng-deep .mat-mdc-tab-header {
+    border-bottom: 1px solid $border;
+    background: $table-header-background;
+  }
+
+  ::ng-deep .mdc-tab__text-label {
+    font-weight: $font-weight-medium;
+  }
+}
+
+.tab-panel {
+  padding: $space-3 0;
+}
+
+// ── History List ──────────────────────────────────────────────────────────────
+
+.history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.history-item {
   display: flex;
   align-items: center;
-  justify-content: center;
+  gap: $space-4;
+  padding: $space-4 $space-6;
+  border-bottom: 1px solid $border;
 
-  min-height: 60vh;
+  &:last-child { border-bottom: none; }
 
-  background-color: $background;
+  &__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: $radius-md;
+    background: $primary-light;
+    color: $primary;
+    flex-shrink: 0;
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  &__title {
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semibold;
+    color: $text-primary;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__meta {
+    font-size: $font-size-xs;
+    color: $text-secondary;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__dates {
+    font-size: $font-size-xs;
+    color: $text-secondary;
+  }
+
+  &__badges {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+    flex-shrink: 0;
+  }
 }
 
-.placeholder-content {
-  width: 100%;
-  max-width: 520px;
+// ── Status Badge ──────────────────────────────────────────────────────────────
 
-  padding: $space-10;
-
-  text-align: center;
-
-  border-radius: $radius-xl;
-
-  background-color: $surface;
-
-  box-shadow: $shadow-md;
-}
-
-.placeholder-icon {
+.status-badge {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-
-  width: 72px;
-  height: 72px;
-
-  margin-bottom: $space-6;
-
-  border-radius: $radius-xl;
-
-  background-color: $primary-light;
-}
-
-.placeholder-icon mat-icon {
-  width: 32px;
-  height: 32px;
-
-  font-size: 32px;
-
-  color: $primary;
-}
-
-.placeholder-title {
-  margin: 0 0 $space-2;
-
-  font-size: $font-size-h2;
+  padding: $space-1 $space-3;
+  border-radius: $radius-round;
+  font-size: $font-size-xs;
   font-weight: $font-weight-semibold;
+  white-space: nowrap;
+  flex-shrink: 0;
 
-  color: $text-primary;
-}
-
-.placeholder-subtitle {
-  margin: 0 0 $space-6;
-
-  font-size: $font-size-body;
-
-  color: $text-secondary;
-
-  line-height: 1.6;
-}
-
-.placeholder-badge {
-  display: inline-block;
-
-  padding: $space-2 $space-4;
-
-  border-radius: $radius-lg;
-
-  background-color: $primary-light;
-
-  color: $primary;
-
-  font-size: $font-size-caption;
-  font-weight: $font-weight-medium;
-
-  letter-spacing: 0.5px;
+  &--active   { background: $chip-assigned-bg;  color: $chip-assigned-text; }
+  &--returned { background: $chip-inactive-bg;  color: $chip-inactive-text; }
 }

@@ -1,0 +1,105 @@
+<div class="dialog-wrap">
+
+  <!-- ── Header ──────────────────────────────────────────────────────────── -->
+  <div class="dialog-header" mat-dialog-title>
+    <div class="dialog-header__icon">
+      <mat-icon>assignment_turned_in</mat-icon>
+    </div>
+    <div class="dialog-header__text">
+      <h2 class="dialog-title">Assign Asset</h2>
+      <p class="dialog-subtitle">Fulfil {{ request.employeeName }}'s new asset request</p>
+    </div>
+    <button mat-icon-button class="dialog-close" (click)="onCancel()" aria-label="Close">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <mat-divider></mat-divider>
+
+  <!-- ── Content ─────────────────────────────────────────────────────────── -->
+  <mat-dialog-content class="dialog-content">
+
+    <div class="request-summary">
+      <div class="request-summary__item">
+        <span class="request-summary__label">Employee</span>
+        <span class="request-summary__value">{{ request.employeeName }} ({{ request.employeeCode }})</span>
+      </div>
+      <div class="request-summary__item">
+        <span class="request-summary__label">Requested Category</span>
+        <span class="request-summary__value">{{ request.requestedCategory }}</span>
+      </div>
+    </div>
+
+    <mat-divider></mat-divider>
+
+    <form [formGroup]="form" class="dialog-form" novalidate>
+      <div class="form-grid">
+
+        <div class="col-span-2">
+          <app-asset-autocomplete
+            label="Asset"
+            [assets]="eligibleAssets()"
+            [disabled]="loadingAssets()"
+            [invalid]="hasError('assetId', 'required')"
+            errorMessage="Please select an asset"
+            [emptyHint]="'No available ' + request.requestedCategory + ' assets in stock right now'"
+            (assetSelected)="onAssetSelected($event)"
+          ></app-asset-autocomplete>
+        </div>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Expected Return Date</mat-label>
+          <input
+              matInput
+              [matDatepicker]="picker"
+              formControlName="expectedReturnDate"
+              placeholder="dd/MM/yyyy">
+          <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+          <mat-datepicker #picker></mat-datepicker>
+          @if (ctrl('expectedReturnDate').hasError('matDatepickerParse')) {
+            <mat-error>Please enter a valid date (dd/MM/yyyy)</mat-error>
+          } @else if (hasError('expectedReturnDate', 'required')) {
+            <mat-error>Expected return date is required</mat-error>
+          } @else if (hasError('expectedReturnDate', 'notFuture')) {
+            <mat-error>Date must be in the future</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Assigned By</mat-label>
+          <input matInput formControlName="assignedBy" autocomplete="off" />
+          @if (hasError('assignedBy', 'required')) {
+            <mat-error>Assigned by is required</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="col-span-2">
+          <mat-label>Comments</mat-label>
+          <textarea matInput formControlName="comments" rows="3" maxlength="500"></textarea>
+          @if (hasError('comments', 'required')) {
+            <mat-error>Comments are required</mat-error>
+          }
+        </mat-form-field>
+
+      </div>
+    </form>
+  </mat-dialog-content>
+
+  <mat-divider></mat-divider>
+
+  <!-- ── Actions ──────────────────────────────────────────────────────────── -->
+  <mat-dialog-actions class="dialog-actions">
+    <button mat-stroked-button (click)="onCancel()" [disabled]="saving()">
+      Cancel
+    </button>
+    <button mat-flat-button color="primary" (click)="onSave()" [disabled]="saving()">
+      @if (saving()) {
+        <mat-progress-spinner diameter="18" mode="indeterminate"></mat-progress-spinner>
+      } @else {
+        <mat-icon>assignment_turned_in</mat-icon>
+      }
+      Assign Asset
+    </button>
+  </mat-dialog-actions>
+
+</div>

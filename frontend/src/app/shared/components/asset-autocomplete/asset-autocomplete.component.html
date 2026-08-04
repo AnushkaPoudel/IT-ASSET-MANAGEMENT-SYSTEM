@@ -1,0 +1,25 @@
+<mat-form-field appearance="outline" class="asset-autocomplete">
+  <mat-label>{{ label() }}</mat-label>
+  <mat-icon matPrefix>search</mat-icon>
+  <input
+    matInput
+    [formControl]="searchControl"
+    [matAutocomplete]="auto"
+    [disabled]="disabled()"
+    placeholder="Search by code, name, or brand…"
+    (blur)="onBlur()"
+  />
+  <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayAsset" (optionSelected)="onOptionSelected($event)">
+    @for (a of filteredAssets(); track a.id) {
+      <mat-option [value]="a">{{ displayAsset(a) }}</mat-option>
+    }
+    @if (filteredAssets().length === 0) {
+      <mat-option disabled>No matching assets</mat-option>
+    }
+  </mat-autocomplete>
+  @if (invalid()) {
+    <mat-error>{{ errorMessage() }}</mat-error>
+  } @else if (emptyHint() && assets().length === 0) {
+    <mat-hint>{{ emptyHint() }}</mat-hint>
+  }
+</mat-form-field>

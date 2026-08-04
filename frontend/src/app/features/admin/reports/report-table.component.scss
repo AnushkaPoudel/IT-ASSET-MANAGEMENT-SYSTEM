@@ -1,0 +1,173 @@
+@use '../../../../styles/colors' as *;
+@use '../../../../styles/spacing' as *;
+@use '../../../../styles/typography' as *;
+@use '../../../../styles/radius' as *;
+@use '../../../../styles/shadows' as *;
+
+:host {
+  display: block;
+}
+
+.report-table-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+}
+
+// ── Toolbar ───────────────────────────────────────────────────────────────────
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-3;
+  flex-wrap: wrap;
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  flex: 1 1 260px;
+  min-width: 180px;
+  height: 40px;
+  padding: 0 $space-1 0 $space-3;
+  background: $background;
+  border: 1.5px solid $border;
+  border-radius: $radius-md;
+  transition: border-color 0.18s, background 0.18s;
+
+  &:focus-within {
+    border-color: $primary;
+    background: $surface;
+  }
+}
+
+.search-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  color: $text-secondary;
+  flex-shrink: 0;
+}
+
+.search-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: $font-size-sm;
+  color: $text-primary;
+  font-family: inherit;
+
+  &::placeholder { color: $text-secondary; }
+  &::-webkit-search-cancel-button { display: none; }
+}
+
+.search-clear {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+}
+
+.results-count {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: $text-secondary;
+  white-space: nowrap;
+}
+
+// ── Table Card ────────────────────────────────────────────────────────────────
+
+.table-card {
+  position: relative;
+  background: $surface;
+  border-radius: $card-radius;
+  border: 1px solid $border;
+  box-shadow: $card-shadow;
+  overflow: hidden;
+}
+
+.report-table {
+  width: 100%;
+
+  ::ng-deep .mat-mdc-header-row {
+    background: $table-header-background;
+    border-bottom: 1px solid $border;
+    min-height: 48px;
+  }
+
+  ::ng-deep .mat-mdc-header-cell {
+    font-size: $font-size-xs;
+    font-weight: $font-weight-semibold;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: $text-secondary;
+  }
+
+  ::ng-deep .mat-sort-header-arrow { color: $primary; }
+
+  ::ng-deep .mat-mdc-row {
+    min-height: 60px;
+    border-bottom: 1px solid $border;
+    transition: background 0.15s;
+
+    &:last-child { border-bottom: none; }
+    &:hover { background: $table-row-hover; }
+  }
+
+  ::ng-deep .mat-mdc-cell {
+    font-size: $font-size-sm;
+    color: $text-primary;
+    padding: $space-1 $space-4;
+  }
+}
+
+// ── Shared Badges ─────────────────────────────────────────────────────────────
+
+.cell-muted {
+  color: $text-secondary;
+  font-size: $font-size-xs;
+}
+
+.code-chip {
+  font-family: monospace;
+  font-size: $font-size-xs;
+  color: $text-secondary;
+  background: $background;
+  padding: 2px $space-2;
+  border-radius: $radius-xs;
+  border: 1px solid $border;
+  white-space: nowrap;
+}
+
+.warranty-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: $space-1 $space-3;
+  border-radius: $radius-round;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-semibold;
+  white-space: nowrap;
+
+  &--critical { background: $error-bg;   color: $error;          border: 1px solid $error-border; }
+  &--warning  { background: $warning-bg; color: $text-primary;   border: 1px solid $warning-border; }
+  &--safe     { background: $success-bg; color: $secondary-dark; border: 1px solid $success-border; }
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: $space-1 $space-3;
+  border-radius: $radius-round;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-semibold;
+  white-space: nowrap;
+
+  &--available    { background: $chip-available-bg;   color: $chip-available-text; }
+  &--assigned     { background: $chip-assigned-bg;    color: $chip-assigned-text; }
+  &--under_repair { background: $chip-maintenance-bg; color: $chip-maintenance-text; }
+  &--damaged      { background: $error-bg;            color: $error; }
+  &--retired      { background: $chip-inactive-bg;    color: $chip-inactive-text; }
+}

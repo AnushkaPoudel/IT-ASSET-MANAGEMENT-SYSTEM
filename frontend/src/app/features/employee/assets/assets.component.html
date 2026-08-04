@@ -1,23 +1,91 @@
-<div class="placeholder-page">
+<div class="page">
 
-  <main class="placeholder-content">
-
-    <div class="placeholder-icon">
-      <mat-icon>inventory_2</mat-icon>
+  <!-- ── Page Header ──────────────────────────────────────────────────────── -->
+  <div class="page-header">
+    <div class="page-header__text">
+      <h1 class="page-title">My Assets</h1>
+      <p class="page-subtitle">Assets currently assigned to you</p>
     </div>
+  </div>
 
-    <h1 class="placeholder-title">
-      My Assets
-    </h1>
+  <!-- ── Search ───────────────────────────────────────────────────────────── -->
+  <div class="search-box">
+    <mat-icon class="search-icon">search</mat-icon>
+    <input
+      class="search-input"
+      type="search"
+      [formControl]="searchControl"
+      placeholder="Search your assets…"
+      aria-label="Search my assets"
+    />
+    @if (searchControl.value) {
+      <button mat-icon-button class="search-clear" (click)="clearSearch()" matTooltip="Clear search">
+        <mat-icon>close</mat-icon>
+      </button>
+    }
+  </div>
 
-    <p class="placeholder-subtitle">
-      This page is currently under development.
-    </p>
-
-    <span class="placeholder-badge">
-      Coming Soon
-    </span>
-
-  </main>
+  <!-- ── Content ──────────────────────────────────────────────────────────── -->
+  @if (loading()) {
+    <app-loading-placeholder [rows]="3"></app-loading-placeholder>
+  } @else if (filteredAssets().length === 0) {
+    @if (activeAssets().length === 0) {
+      <app-empty-state
+        icon="inventory_2"
+        title="No assets assigned"
+        message="You don't have any assets assigned to you right now."
+      ></app-empty-state>
+    } @else {
+      <app-empty-state
+        icon="search_off"
+        title="No results found"
+        message="Try a different search term."
+        actionLabel="Clear Search"
+        actionIcon="filter_list_off"
+        (action)="clearSearch()"
+      ></app-empty-state>
+    }
+  } @else {
+    <div class="asset-grid">
+      @for (asset of filteredAssets(); track asset.assetId) {
+        <div class="asset-card">
+          <div class="asset-card__icon">
+            <mat-icon>inventory_2</mat-icon>
+          </div>
+          <div class="asset-card__body">
+            <span class="asset-card__name">{{ asset.assetName }}</span>
+            <span class="asset-card__meta">{{ asset.assetCode }} · {{ asset.category }}</span>
+            <span class="asset-card__date">Assigned {{ asset.assignedDate | date:'dd MMM yyyy' }}</span>
+          </div>
+          <button
+            mat-icon-button
+            class="asset-card__menu"
+            [matMenuTriggerFor]="actionMenu"
+            [matMenuTriggerData]="{ asset: asset }"
+            matTooltip="Actions"
+          >
+            <mat-icon>more_vert</mat-icon>
+          </button>
+        </div>
+      }
+    </div>
+  }
 
 </div>
+
+<mat-menu #actionMenu="matMenu" xPosition="before">
+  <ng-template matMenuContent let-asset="asset">
+    <button mat-menu-item (click)="raiseRequest(asset, 'REPAIR')">
+      <mat-icon>build</mat-icon>
+      <span>Report Issue</span>
+    </button>
+    <button mat-menu-item (click)="raiseRequest(asset, 'REPLACEMENT')">
+      <mat-icon>sync_alt</mat-icon>
+      <span>Request Replacement</span>
+    </button>
+    <button mat-menu-item (click)="raiseRequest(asset, 'RETURN')">
+      <mat-icon>assignment_return</mat-icon>
+      <span>Return Asset</span>
+    </button>
+  </ng-template>
+</mat-menu>

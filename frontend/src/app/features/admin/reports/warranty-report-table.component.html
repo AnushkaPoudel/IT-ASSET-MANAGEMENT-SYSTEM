@@ -1,0 +1,93 @@
+<div class="report-table-wrap">
+
+  <div class="toolbar">
+    <div class="search-box">
+      <mat-icon class="search-icon">search</mat-icon>
+      <input
+        class="search-input"
+        type="search"
+        [formControl]="searchControl"
+        placeholder="Search by code, name, brand, model…"
+        aria-label="Search warranty report"
+      />
+      @if (searchControl.value) {
+        <button mat-icon-button class="search-clear" (click)="clearSearch()" matTooltip="Clear search">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
+    </div>
+    <span class="results-count">
+      {{ filteredItems().length }} {{ filteredItems().length === 1 ? 'asset' : 'assets' }}
+    </span>
+  </div>
+
+  <div class="table-card">
+
+    @if (loading()) {
+      <app-loading-placeholder [rows]="6"></app-loading-placeholder>
+    } @else {
+
+    <mat-table [dataSource]="dataSource" matSort class="report-table" aria-label="Warranty report">
+
+      <ng-container matColumnDef="assetCode">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Code</mat-header-cell>
+        <mat-cell *matCellDef="let w"><span class="code-chip">{{ w.assetCode }}</span></mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="assetName">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Asset</mat-header-cell>
+        <mat-cell *matCellDef="let w">{{ w.assetName }}</mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="category">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Category</mat-header-cell>
+        <mat-cell *matCellDef="let w">{{ w.category }}</mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="brand">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Brand / Model</mat-header-cell>
+        <mat-cell *matCellDef="let w">{{ w.brand }} · {{ w.model }}</mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="purchaseDate">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Purchased</mat-header-cell>
+        <mat-cell *matCellDef="let w">{{ w.purchaseDate | date:'dd MMM yyyy' }}</mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="warrantyExpiry">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Warranty Expiry</mat-header-cell>
+        <mat-cell *matCellDef="let w">
+          @let days = daysUntilExpiry(w.warrantyExpiry);
+          <span class="warranty-badge" [class]="'warranty-badge--' + warrantyUrgency(days)">
+            {{ w.warrantyExpiry | date:'dd MMM yyyy' }}
+            @if (days <= 0) { (Expired) } @else { ({{ days }}d left) }
+          </span>
+        </mat-cell>
+      </ng-container>
+
+      <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+      <mat-row *matRowDef="let row; columns: displayedColumns;"></mat-row>
+
+    </mat-table>
+
+    @if (filteredItems().length === 0) {
+      <app-empty-state
+        icon="verified"
+        [title]="items().length === 0 ? 'No warranty data' : 'No results found'"
+        [message]="items().length === 0 ? 'No assets with warranty information are registered yet.' : 'Try a different search term.'"
+      ></app-empty-state>
+    }
+
+    }
+
+    <mat-paginator
+      [length]="filteredItems().length"
+      [pageSize]="pageSize"
+      [pageSizeOptions]="pageSizeOptions"
+      showFirstLastButtons
+      aria-label="Warranty report pages"
+    />
+
+  </div>
+
+</div>

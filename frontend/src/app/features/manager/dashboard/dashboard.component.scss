@@ -3,92 +3,233 @@
 @use '../../../../styles/typography' as *;
 @use '../../../../styles/radius' as *;
 @use '../../../../styles/shadows' as *;
+@use '../../../../styles/breakpoints' as *;
 
 :host {
   display: block;
+  height: 100%;
 }
 
-.placeholder-page {
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: $space-6;
+  padding: $space-7;
+  background: $background;
+  min-height: 100%;
+
+  @media (max-width: #{$breakpoint-md}) { padding: $space-5 $space-4; gap: $space-5; }
+  @media (max-width: #{$breakpoint-sm}) { padding: $space-4; gap: $space-4; }
+}
+
+// ── Welcome ───────────────────────────────────────────────────────────────────
+
+.dashboard__welcome {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: $space-4;
+  padding: $space-7 $space-8;
+  background: linear-gradient(135deg, $primary 0%, $primary-dark 100%);
+  border-radius: $card-radius;
+  box-shadow: $shadow-md;
+
+  @media (max-width: #{$breakpoint-sm}) {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: $space-6;
+  }
+}
+
+.welcome__text {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+}
+
+.welcome__name {
+  font-size: $font-size-2xl;
+  font-weight: $font-weight-bold;
+  color: $surface;
+  margin: 0;
+  line-height: $line-height-tight;
+
+  @media (max-width: #{$breakpoint-sm}) { font-size: $font-size-xl; }
+}
+
+.welcome__subtitle {
+  font-size: $font-size-sm;
+  color: rgba(255, 255, 255, 0.78);
+  margin: 0;
+}
+
+.welcome__date {
   display: flex;
   align-items: center;
-  justify-content: center;
+  gap: $space-2;
+  padding: $space-2 $space-4;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: $radius-round;
+  white-space: nowrap;
+  flex-shrink: 0;
 
-  min-height: 60vh;
-
-  background-color: $background;
+  mat-icon { font-size: 16px; width: 16px; height: 16px; color: rgba(255, 255, 255, 0.82); }
+  span { font-size: $font-size-sm; font-weight: $font-weight-medium; color: rgba(255, 255, 255, 0.9); }
 }
 
-.placeholder-content {
-  width: 100%;
-  max-width: 520px;
+// ── Statistics Grid ───────────────────────────────────────────────────────────
 
-  padding: $space-10;
+.dashboard__stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: $space-5;
 
-  text-align: center;
-
-  border-radius: $radius-xl;
-
-  background-color: $surface;
-
-  box-shadow: $shadow-md;
+  @media (max-width: #{$breakpoint-lg}) { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: #{$breakpoint-sm}) { grid-template-columns: 1fr; }
 }
 
-.placeholder-icon {
-  display: inline-flex;
+// ── Quick Action Banner ───────────────────────────────────────────────────────
+
+.quick-action-banner {
+  display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+  gap: $space-4;
+  padding: $space-5 $space-6;
+  background: $primary-light;
+  border: 1px solid rgba(111, 75, 242, 0.2);
+  border-radius: $card-radius;
+  flex-wrap: wrap;
 
-  width: 72px;
-  height: 72px;
+  &__text {
+    display: flex;
+    align-items: center;
+    gap: $space-3;
 
-  margin-bottom: $space-6;
+    mat-icon { color: $primary; font-size: 28px; width: 28px; height: 28px; }
+  }
 
-  border-radius: $radius-xl;
+  &__title {
+    margin: 0;
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semibold;
+    color: $text-primary;
+  }
 
-  background-color: $primary-light;
+  &__subtitle {
+    margin: 0;
+    font-size: $font-size-xs;
+    color: $text-secondary;
+  }
 }
 
-.placeholder-icon mat-icon {
-  width: 32px;
-  height: 32px;
+// ── Middle Row ────────────────────────────────────────────────────────────────
 
-  font-size: 32px;
+.dashboard__middle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $space-5;
+  align-items: start;
 
-  color: $primary;
+  @media (max-width: #{$breakpoint-lg}) { grid-template-columns: 1fr; }
 }
 
-.placeholder-title {
-  margin: 0 0 $space-2;
+// ── Section Card ──────────────────────────────────────────────────────────────
 
-  font-size: $font-size-h2;
-  font-weight: $font-weight-semibold;
+.section-card {
+  background: $surface;
+  border-radius: $card-radius;
+  border: 1px solid $border;
+  box-shadow: $card-shadow;
+  overflow: hidden;
 
-  color: $text-primary;
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: $space-4 $space-6;
+    border-bottom: 1px solid $border;
+  }
+
+  &__title-group {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+  }
+
+  &__title {
+    font-size: $font-size-md;
+    font-weight: $font-weight-semibold;
+    color: $text-primary;
+    margin: 0;
+  }
 }
 
-.placeholder-subtitle {
-  margin: 0 0 $space-6;
-
-  font-size: $font-size-body;
-
+.section-icon {
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
   color: $text-secondary;
 
-  line-height: 1.6;
+  &--primary { color: $primary; }
+  &--info    { color: $info; }
 }
 
-.placeholder-badge {
-  display: inline-block;
-
-  padding: $space-2 $space-4;
-
-  border-radius: $radius-lg;
-
-  background-color: $primary-light;
-
-  color: $primary;
-
-  font-size: $font-size-caption;
+.link-btn {
+  font-size: $font-size-sm;
   font-weight: $font-weight-medium;
+  color: $primary;
+  min-width: unset;
+  padding: 0 $space-2;
+}
 
-  letter-spacing: 0.5px;
+.inline-empty {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  padding: $space-6;
+  color: $text-secondary;
+
+  mat-icon { font-size: 20px; width: 20px; height: 20px; color: $secondary; }
+  span { font-size: $font-size-sm; }
+}
+
+// ── Request List ──────────────────────────────────────────────────────────────
+
+.request-list {
+  list-style: none;
+  margin: 0;
+  padding: $space-2 0;
+}
+
+.request-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-4;
+  padding: $space-3 $space-6;
+  border-bottom: 1px solid $border;
+
+  &:last-child { border-bottom: none; }
+}
+
+.request-item__info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.request-item__name {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: $text-primary;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.request-item__meta {
+  font-size: $font-size-xs;
+  color: $text-secondary;
 }

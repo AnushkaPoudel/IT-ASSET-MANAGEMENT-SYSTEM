@@ -1,23 +1,127 @@
-<div class="placeholder-page">
+<div class="dashboard">
 
-  <main class="placeholder-content">
-
-    <div class="placeholder-icon">
-      <mat-icon>dashboard</mat-icon>
+  <!-- ── Welcome ─────────────────────────────────────────────────────────── -->
+  <section class="dashboard__welcome">
+    <div class="welcome__text">
+      <h1 class="welcome__name">Welcome back, {{ managerName() }}</h1>
+      <p class="welcome__subtitle">Here's an overview of your team and pending approvals.</p>
     </div>
+    <div class="welcome__date">
+      <mat-icon>calendar_today</mat-icon>
+      <span>{{ today | date:'EEEE, MMMM d, yyyy' }}</span>
+    </div>
+  </section>
 
-    <h1 class="placeholder-title">
-      Manager Dashboard
-    </h1>
+  <!-- ── Statistics ──────────────────────────────────────────────────────── -->
+  <section class="dashboard__stats" aria-label="Key statistics">
+    <app-stat-card
+      icon="groups"
+      title="Team Members"
+      [value]="dashboard()?.totalTeamMembers ?? 0"
+      subtitle="Reporting to you"
+      color="primary"
+      [loading]="loading()"
+    />
+    <app-stat-card
+      icon="pending_actions"
+      title="Pending Approvals"
+      [value]="dashboard()?.pendingApprovalCount ?? 0"
+      subtitle="Awaiting your decision"
+      color="warning"
+      [loading]="loading()"
+    />
+    <app-stat-card
+      icon="check_circle"
+      title="Approved Today"
+      [value]="dashboard()?.approvedToday ?? 0"
+      subtitle="Requests approved"
+      color="success"
+      [loading]="loading()"
+    />
+    <app-stat-card
+      icon="cancel"
+      title="Rejected Today"
+      [value]="dashboard()?.rejectedToday ?? 0"
+      subtitle="Requests rejected"
+      color="error"
+      [loading]="loading()"
+    />
+  </section>
 
-    <p class="placeholder-subtitle">
-      This page is currently under development.
-    </p>
+  <!-- ── Quick Action ────────────────────────────────────────────────────── -->
+  <section class="quick-action-banner">
+    <div class="quick-action-banner__text">
+      <mat-icon>fact_check</mat-icon>
+      <div>
+        <p class="quick-action-banner__title">Requests awaiting your review</p>
+        <p class="quick-action-banner__subtitle">Approve or reject pending requests raised by your team.</p>
+      </div>
+    </div>
+    <button mat-flat-button color="primary" (click)="navigate(routes.MANAGER.APPROVALS)">
+      <mat-icon>fact_check</mat-icon>
+      Review Approvals
+    </button>
+  </section>
 
-    <span class="placeholder-badge">
-      Coming Soon
-    </span>
+  <!-- ── Middle Row ──────────────────────────────────────────────────────── -->
+  <div class="dashboard__middle">
 
-  </main>
+    <!-- Pending Approvals -->
+    <section class="section-card">
+      <div class="section-card__header">
+        <div class="section-card__title-group">
+          <mat-icon class="section-icon section-icon--primary">pending_actions</mat-icon>
+          <h2 class="section-card__title">Pending Approvals</h2>
+        </div>
+        <button mat-button class="link-btn" (click)="navigate(routes.MANAGER.APPROVALS)">
+          View all
+        </button>
+      </div>
+
+      @if (loading()) {
+        <app-loading-placeholder [rows]="3"></app-loading-placeholder>
+      } @else if (pendingRequests().length === 0) {
+        <div class="inline-empty">
+          <mat-icon>task_alt</mat-icon>
+          <span>No pending approvals right now.</span>
+        </div>
+      } @else {
+        <ul class="request-list" role="list">
+          @for (item of pendingRequests(); track item.requestId) {
+            <li class="request-item">
+              <div class="request-item__info">
+                <span class="request-item__name">{{ item.employeeName }} · {{ requestTypeLabel(item.requestType) }}</span>
+                <span class="request-item__meta">{{ item.assetName ?? item.assetCode ?? 'New asset' }} · {{ item.requestedAt | date:'dd MMM yyyy' }}</span>
+              </div>
+              <app-priority-chip [priority]="item.priority"></app-priority-chip>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    <!-- Team -->
+    <section class="section-card">
+      <div class="section-card__header">
+        <div class="section-card__title-group">
+          <mat-icon class="section-icon section-icon--info">groups</mat-icon>
+          <h2 class="section-card__title">My Team</h2>
+        </div>
+        <button mat-button class="link-btn" (click)="navigate(routes.MANAGER.TEAM)">
+          View all
+        </button>
+      </div>
+
+      @if (loading()) {
+        <app-loading-placeholder [rows]="3"></app-loading-placeholder>
+      } @else {
+        <div class="inline-empty">
+          <mat-icon>groups</mat-icon>
+          <span>{{ dashboard()?.totalTeamMembers ?? 0 }} team member(s) reporting to you.</span>
+        </div>
+      }
+    </section>
+
+  </div>
 
 </div>

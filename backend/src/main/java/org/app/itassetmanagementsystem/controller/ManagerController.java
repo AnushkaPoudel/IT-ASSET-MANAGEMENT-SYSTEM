@@ -3,13 +3,16 @@ package org.app.itassetmanagementsystem.controller;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.app.itassetmanagementsystem.dto.request.ManagerDecisionRequestDTO;
+import org.app.itassetmanagementsystem.dto.response.EmployeeResponseDTO;
 import org.app.itassetmanagementsystem.dto.response.ManagerDashboardDTO;
 import org.app.itassetmanagementsystem.dto.response.PendingApprovalDTO;
 import org.app.itassetmanagementsystem.dto.response.RequestResponseDTO;
+import org.app.itassetmanagementsystem.enums.RequestStatus;
 import org.app.itassetmanagementsystem.mapper.RequestMapper;
 import org.app.itassetmanagementsystem.model.Request;
 import org.app.itassetmanagementsystem.service.ManagerService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -35,6 +38,29 @@ public class ManagerController {
     }
 
     // ==========================================================
+    // Team
+    // ==========================================================
+
+    @GetMapping("/team")
+    public ResponseEntity<List<EmployeeResponseDTO>> getTeam() {
+
+        return ResponseEntity.ok(
+                managerService.getTeam());
+    }
+
+    // ==========================================================
+    // Team Requests (history — every status)
+    // ==========================================================
+
+    @GetMapping("/requests")
+    public ResponseEntity<List<RequestResponseDTO>> getTeamRequests(
+            @RequestParam(required = false) RequestStatus status) {
+
+        return ResponseEntity.ok(
+                managerService.getTeamRequests(status));
+    }
+
+    // ==========================================================
     // Pending Requests
     // ==========================================================
 
@@ -50,6 +76,7 @@ public class ManagerController {
     // ==========================================================
 
     @PutMapping("/requests/{requestId}/approve")
+    @Transactional
     public ResponseEntity<RequestResponseDTO> approveRequest(
             @PathVariable Long requestId,
             @Valid
@@ -69,6 +96,7 @@ public class ManagerController {
     // ==========================================================
 
     @PutMapping("/requests/{requestId}/reject")
+    @Transactional
     public ResponseEntity<RequestResponseDTO> rejectRequest(
             @PathVariable Long requestId,
             @Valid

@@ -1,13 +1,17 @@
 package org.app.itassetmanagementsystem.service;
 
 import lombok.RequiredArgsConstructor;
+import org.app.itassetmanagementsystem.dto.response.EmployeeResponseDTO;
 import org.app.itassetmanagementsystem.dto.response.ManagerDashboardDTO;
 import org.app.itassetmanagementsystem.dto.response.PendingApprovalDTO;
+import org.app.itassetmanagementsystem.dto.response.RequestResponseDTO;
 import org.app.itassetmanagementsystem.enums.RequestStatus;
 import org.app.itassetmanagementsystem.enums.Role;
 import org.app.itassetmanagementsystem.exception.InvalidRequestStateException;
 import org.app.itassetmanagementsystem.exception.RequestOwnershipException;
 import org.app.itassetmanagementsystem.exception.UnauthorizedManagerException;
+import org.app.itassetmanagementsystem.mapper.EmployeeMapper;
+import org.app.itassetmanagementsystem.mapper.RequestMapper;
 import org.app.itassetmanagementsystem.model.Employee;
 import org.app.itassetmanagementsystem.model.Request;
 import org.app.itassetmanagementsystem.repository.EmployeeRepository;
@@ -30,6 +34,10 @@ public class ManagerServiceImpl implements ManagerService {
     private final RequestRepository requestRepository;
 
     private final SecurityUtils securityUtils;
+
+    private final EmployeeMapper employeeMapper;
+
+    private final RequestMapper requestMapper;
 
     // ==========================================================
     // Dashboard
@@ -89,6 +97,42 @@ public class ManagerServiceImpl implements ManagerService {
                 .rejectedToday(rejectedToday)
                 .pendingRequests(pendingRequests)
                 .build();
+    }
+
+    // ==========================================================
+    // Team
+    // ==========================================================
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<EmployeeResponseDTO> getTeam() {
+
+        Employee manager = getCurrentManager();
+
+        List<Employee> team =
+                employeeRepository
+                        .findByManagerEmployeeId(manager.getEmployeeId());
+
+        return employeeMapper.toResponseDTOList(team);
+    }
+
+    // ==========================================================
+    // Team Requests (history — every status, not just pending)
+    // ==========================================================
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<RequestResponseDTO> getTeamRequests(RequestStatus status) {
+
+        Employee manager = getCurrentManager();
+
+        List<Request> requests = status != null
+                ? requestRepository.findByEmployeeManagerEmployeeIdAndStatus(
+                        manager.getEmployeeId(), status)
+                : requestRepository.findByEmployeeManagerEmployeeId(
+                        manager.getEmployeeId());
+
+        return requestMapper.toResponseDTOList(requests);
     }
 
     // ==========================================================

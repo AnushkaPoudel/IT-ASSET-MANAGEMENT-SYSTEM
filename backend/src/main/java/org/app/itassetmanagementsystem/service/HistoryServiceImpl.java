@@ -43,6 +43,7 @@ public class HistoryServiceImpl implements HistoryService {
                 .findByEmployeeEmployeeId(employee.getEmployeeId())
                 .stream()
                 .map(assignment -> new EmployeeAssetHistoryDTO(
+                        assignment.getAsset().getId(),
                         assignment.getAsset().getAssetCode(),
                         assignment.getAsset().getAssetName(),
                         assignment.getAsset().getCategory(),

@@ -3,92 +3,148 @@
 @use '../../../../styles/typography' as *;
 @use '../../../../styles/radius' as *;
 @use '../../../../styles/shadows' as *;
+@use '../../../../styles/breakpoints' as *;
 
 :host {
   display: block;
+  height: 100%;
 }
 
-.placeholder-page {
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: $space-5;
+  padding: $space-7;
+  background: $background;
+  min-height: 100%;
+
+  @media (max-width: #{$breakpoint-md}) { padding: $space-5 $space-4; }
+  @media (max-width: #{$breakpoint-sm}) { padding: $space-4; gap: $space-4; }
+}
+
+.page-header {
+  display: flex;
+  flex-direction: column;
+}
+
+.page-title {
+  font-size: $font-size-2xl;
+  font-weight: $font-weight-bold;
+  color: $text-primary;
+  margin: 0;
+}
+
+.page-subtitle {
+  font-size: $font-size-sm;
+  color: $text-secondary;
+  margin: $space-1 0 0;
+}
+
+// ── Profile Card ──────────────────────────────────────────────────────────────
+
+.profile-card {
+  max-width: 640px;
+  background: $surface;
+  border-radius: $card-radius;
+  border: 1px solid $border;
+  box-shadow: $card-shadow;
+  overflow: hidden;
+}
+
+.profile-banner {
+  display: flex;
+  align-items: center;
+  gap: $space-4;
+  padding: $space-7 $space-6;
+  background: linear-gradient(135deg, $primary 0%, $primary-dark 100%);
+}
+
+.profile-avatar {
   display: flex;
   align-items: center;
   justify-content: center;
-
-  min-height: 60vh;
-
-  background-color: $background;
-}
-
-.placeholder-content {
-  width: 100%;
-  max-width: 520px;
-
-  padding: $space-10;
-
-  text-align: center;
-
-  border-radius: $radius-xl;
-
-  background-color: $surface;
-
-  box-shadow: $shadow-md;
-}
-
-.placeholder-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
   width: 72px;
   height: 72px;
-
-  margin-bottom: $space-6;
-
-  border-radius: $radius-xl;
-
-  background-color: $primary-light;
+  border-radius: $radius-circle;
+  background: rgba(255, 255, 255, 0.2);
+  color: $surface;
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  flex-shrink: 0;
+  border: 2px solid rgba(255, 255, 255, 0.3);
 }
 
-.placeholder-icon mat-icon {
-  width: 32px;
-  height: 32px;
-
-  font-size: 32px;
-
-  color: $primary;
+.profile-info {
+  flex: 1;
+  min-width: 0;
 }
 
-.placeholder-title {
+.profile-name {
+  margin: 0 0 $space-1;
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  color: $surface;
+}
+
+.profile-designation {
   margin: 0 0 $space-2;
+  font-size: $font-size-sm;
+  color: rgba(255, 255, 255, 0.75);
+}
 
-  font-size: $font-size-h2;
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px $space-3;
+  border-radius: $radius-round;
+  font-size: $font-size-xs;
   font-weight: $font-weight-semibold;
-
-  color: $text-primary;
+  background: rgba(255, 255, 255, 0.2);
+  color: $surface;
 }
 
-.placeholder-subtitle {
-  margin: 0 0 $space-6;
+// ── Info Grid ─────────────────────────────────────────────────────────────────
 
-  font-size: $font-size-body;
+.info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $space-5;
+  padding: $space-6;
 
-  color: $text-secondary;
-
-  line-height: 1.6;
+  @media (max-width: #{$breakpoint-sm}) { grid-template-columns: 1fr; }
 }
 
-.placeholder-badge {
-  display: inline-block;
+.info-item {
+  display: flex;
+  align-items: flex-start;
+  gap: $space-3;
 
-  padding: $space-2 $space-4;
+  &__icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    color: $primary;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
 
-  border-radius: $radius-lg;
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
 
-  background-color: $primary-light;
+  &__label {
+    font-size: $font-size-xs;
+    color: $text-secondary;
+    font-weight: $font-weight-medium;
+  }
 
-  color: $primary;
-
-  font-size: $font-size-caption;
-  font-weight: $font-weight-medium;
-
-  letter-spacing: 0.5px;
+  &__value {
+    font-size: $font-size-sm;
+    color: $text-primary;
+    font-weight: $font-weight-medium;
+    word-break: break-word;
+  }
 }

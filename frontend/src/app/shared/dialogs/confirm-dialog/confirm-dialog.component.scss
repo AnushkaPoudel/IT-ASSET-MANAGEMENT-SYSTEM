@@ -1,0 +1,83 @@
+@use '../../../../styles/colors' as *;
+@use '../../../../styles/spacing' as *;
+@use '../../../../styles/typography' as *;
+@use '../../../../styles/radius' as *;
+
+.confirm-wrap {
+  display: flex;
+  flex-direction: column;
+  min-width: 360px;
+  max-width: 440px;
+}
+
+// ── Header ────────────────────────────────────────────────────────────────────
+
+.confirm-header {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  padding: $space-5 $space-6 $space-4;
+
+  &__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: $radius-md;
+    background: $primary-light;
+    color: $primary;
+    flex-shrink: 0;
+
+    mat-icon { font-size: 20px; width: 20px; height: 20px; }
+  }
+
+  &--danger &__icon {
+    background: $error-bg;
+    color: $error;
+  }
+}
+
+.confirm-title {
+  margin: 0 !important;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: $text-primary;
+}
+
+// ── Content ───────────────────────────────────────────────────────────────────
+
+.confirm-content {
+  padding: 0 $space-6 $space-4 !important;
+  margin: 0 !important;
+}
+
+.confirm-message {
+  margin: 0;
+  font-size: $font-size-sm;
+  color: $text-secondary;
+  line-height: 1.6;
+}
+
+.confirm-password-field {
+  width: 100%;
+  margin-top: $space-4;
+}
+
+// ── Actions ───────────────────────────────────────────────────────────────────
+
+.confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: $space-3;
+  padding: $space-3 $space-6 $space-5 !important;
+  margin: 0 !important;
+
+  button[mat-stroked-button] {
+    font-weight: $font-weight-medium;
+    color: $text-secondary;
+    border-color: $border;
+
+    &:hover { border-color: $text-secondary; background: $background; }
+  }
+}

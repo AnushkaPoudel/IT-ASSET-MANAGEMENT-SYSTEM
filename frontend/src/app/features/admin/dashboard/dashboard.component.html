@@ -87,7 +87,7 @@
           <mat-icon class="section-icon section-icon--warning">warning_amber</mat-icon>
           <h2 class="section-card__title">Warranty Alerts</h2>
         </div>
-        <button mat-button class="link-btn" (click)="navigate(routes.ADMIN.WARRANTY)">
+        <button mat-button class="link-btn" (click)="navigate(routes.ADMIN.REPORTS)">
           View all
         </button>
       </div>
@@ -127,7 +127,6 @@
   </div>
 
   <!-- ── Recent Requests ─────────────────────────────────────────────────── -->
-  <!-- TODO: Fetch from a dedicated admin recent-requests endpoint when available -->
   <section class="section-card">
     <div class="section-card__header">
       <div class="section-card__title-group">
@@ -148,29 +147,28 @@
         <span>Status</span>
         <span>Date</span>
       </div>
-      <div class="requests-table__empty">
-        <mat-icon>inbox</mat-icon>
-        <p>Recent requests will appear here once the endpoint is connected</p>
-        <button mat-stroked-button (click)="navigate(routes.ADMIN.PENDING_REQUESTS)">
-          Go to Requests
-        </button>
-      </div>
-    </div>
-  </section>
 
-  <!-- ── Recent Activity ─────────────────────────────────────────────────── -->
-  <!-- TODO: Connect to an activity log endpoint when available -->
-  <section class="section-card">
-    <div class="section-card__header">
-      <div class="section-card__title-group">
-        <mat-icon class="section-icon">history</mat-icon>
-        <h2 class="section-card__title">Recent Activity</h2>
-      </div>
-    </div>
-
-    <div class="activity-empty">
-      <mat-icon>timeline</mat-icon>
-      <p>Activity feed will populate once the activity log endpoint is available</p>
+      @if (requestsLoading()) {
+        <app-loading-placeholder [rows]="4"></app-loading-placeholder>
+      } @else if (recentRequestsList().length === 0) {
+        <div class="requests-table__empty">
+          <mat-icon>inbox</mat-icon>
+          <p>No pending requests right now — you're all caught up.</p>
+        </div>
+      } @else {
+        <div class="requests-table__body">
+          @for (r of recentRequestsList(); track r.requestId) {
+            <div class="requests-table__row">
+              <span class="requests-table__employee" [matTooltip]="r.employeeName">{{ r.employeeName }}</span>
+              <span>{{ requestTypeLabel(r.requestType) }}</span>
+              <span class="requests-table__asset" [matTooltip]="r.assetName ?? ''">{{ r.assetName ?? '—' }}</span>
+              <app-priority-chip [priority]="r.priority"></app-priority-chip>
+              <app-request-status-chip [status]="r.status"></app-request-status-chip>
+              <span>{{ r.createdAt | date:'dd MMM yyyy' }}</span>
+            </div>
+          }
+        </div>
+      }
     </div>
   </section>
 

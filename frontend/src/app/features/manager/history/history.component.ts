@@ -1,11 +1,187 @@
-import { Component } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  OnInit,
+  signal,
+  ViewChild,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { DatePipe } from '@angular/common';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { debounceTime } from 'rxjs/operators';
+import { MatSort, MatSortModule } from '@angular/material/sort';
+import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
+import { MatTableDataSource, MatTableModule } from '@angular/material/table';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
+import { MatSelectModule } from '@angular/material/select';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatDialog } from '@angular/material/dialog';
+
+import { ManagerDashboardService } from '../dashboard/manager-dashboard.service';
+import { ViewRequestDialogComponent } from '../../admin/requests/view-request-dialog.component';
+import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state.component';
+import { LoadingPlaceholderComponent } from '../../../shared/components/loading-placeholder/loading-placeholder.component';
+import { PriorityChipComponent } from '../../../shared/components/priority-chip/priority-chip.component';
+import { RequestStatusChipComponent } from '../../../shared/components/request-status-chip/request-status-chip.component';
+import { RequestResponse } from '../../../core/models/response/request-response.model';
+import { RequestType } from '../../../core/enums/request-type.enum';
+import { RequestStatus } from '../../../core/enums/request-status.enum';
+import {
+  DEFAULT_PAGE_SIZE,
+  PAGE_SIZE_OPTIONS,
+  SEARCH_DEBOUNCE_MS,
+} from '../../../core/constants/app.constants';
 
 @Component({
   selector: 'app-manager-history',
   standalone: true,
-  imports: [MatIconModule],
+  imports: [
+    DatePipe,
+    ReactiveFormsModule,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatPaginatorModule,
+    MatSelectModule,
+    MatSortModule,
+    MatTableModule,
+    MatTooltipModule,
+    EmptyStateComponent,
+    LoadingPlaceholderComponent,
+    PriorityChipComponent,
+    RequestStatusChipComponent,
+  ],
   templateUrl: './history.component.html',
   styleUrl: './history.component.scss',
 })
-export class ManagerHistoryComponent {}
+export class ManagerHistoryComponent implements OnInit, AfterViewInit {
+
+  private readonly service = inject(ManagerDashboardService);
+  private readonly dialog = inject(MatDialog);
+  private readonly destroyRef = inject(DestroyRef);
+
+  @ViewChild(MatSort) private sort!: MatSort;
+  @ViewChild(MatPaginator) private paginator!: MatPaginator;
+
+  readonly dataSource = new MatTableDataSource<RequestResponse>([]);
+  readonly displayedColumns = [
+    'requestId', 'employee', 'requestType', 'asset', 'priority', 'status', 'createdAt', 'actions',
+  ];
+
+  readonly loading = signal<boolean>(false);
+  readonly requests = signal<RequestResponse[]>([]);
+  readonly searchQuery = signal<string>('');
+  readonly selectedType = signal<RequestType | ''>('');
+  readonly selectedStatus = signal<RequestStatus | ''>('');
+
+  readonly searchControl = new FormControl<string>('');
+
+  readonly filteredRequests = computed(() => {
+    let result = this.requests();
+
+    const q = this.searchQuery().toLowerCase().trim();
+    if (q) {
+      result = result.filter(r =>
+        String(r.requestId).includes(q) ||
+        r.employeeName.toLowerCase().includes(q) ||
+        r.employeeCode.toLowerCase().includes(q) ||
+        (r.assetName ?? '').toLowerCase().includes(q) ||
+        (r.assetCode ?? '').toLowerCase().includes(q)
+      );
+    }
+
+    const type = this.selectedType();
+    if (type) result = result.filter(r => r.requestType === type);
+
+    const status = this.selectedStatus();
+    if (status !== '') result = result.filter(r => r.status === status);
+
+    return result;
+  });
+
+  readonly hasActiveFilters = computed(() =>
+    !!this.searchQuery() ||
+    !!this.selectedType() ||
+    this.selectedStatus() !== ''
+  );
+
+  readonly pageSize = DEFAULT_PAGE_SIZE;
+  readonly pageSizeOptions = [...PAGE_SIZE_OPTIONS];
+  readonly requestTypes = Object.values(RequestType);
+  readonly requestStatuses = Object.values(RequestStatus);
+
+  constructor() {
+    this.searchControl.valueChanges.pipe(
+      debounceTime(SEARCH_DEBOUNCE_MS),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(v => this.searchQuery.set(v ?? ''));
+
+    // 'employee'/'asset' have no matching property on RequestResponse (computed in the template)
+    this.dataSource.sortingDataAccessor = (item, property) => {
+      switch (property) {
+        case 'employee': return item.employeeName.toLowerCase();
+        case 'asset':    return (item.assetName ?? item.requestedCategory ?? '').toLowerCase();
+        default:          return item[property as keyof RequestResponse] as string;
+      }
+    };
+
+    effect(() => {
+      this.dataSource.data = this.filteredRequests();
+      if (this.dataSource.paginator) this.dataSource.paginator.firstPage();
+    });
+  }
+
+  ngOnInit(): void {
+    this.loadRequests();
+  }
+
+  ngAfterViewInit(): void {
+    this.dataSource.sort = this.sort;
+    this.dataSource.paginator = this.paginator;
+  }
+
+  requestTypeLabel(type: RequestType): string {
+    const map: Record<RequestType, string> = {
+      [RequestType.NEW_ASSET]:   'New Asset',
+      [RequestType.REPAIR]:      'Repair',
+      [RequestType.REPLACEMENT]: 'Replacement',
+      [RequestType.RETURN]:      'Return',
+    };
+    return map[type] ?? type;
+  }
+
+  clearFilters(): void {
+    this.searchControl.setValue('');
+    this.selectedType.set('');
+    this.selectedStatus.set('');
+  }
+
+  onView(r: RequestResponse): void {
+    this.dialog.open(ViewRequestDialogComponent, {
+      data: r,
+      width: '560px',
+      maxWidth: '95vw',
+      panelClass: 'no-padding-dialog',
+    });
+  }
+
+  private loadRequests(): void {
+    this.loading.set(true);
+    this.service.getTeamRequests().subscribe({
+      next: (data) => {
+        this.requests.set(data);
+        this.loading.set(false);
+      },
+      error: () => {
+        // errorInterceptor handles the user-facing notification
+        this.loading.set(false);
+      },
+    });
+  }
+}

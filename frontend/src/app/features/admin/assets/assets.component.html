@@ -1,23 +1,240 @@
-<div class="placeholder-page">
+<div class="page">
 
-  <main class="placeholder-content">
+  <!-- ── Page Header ──────────────────────────────────────────────────────── -->
+  <div class="page-header">
+    <div class="page-header__text">
+      <h1 class="page-title">Assets</h1>
+      <p class="page-subtitle">Manage your organisation's IT assets and inventory</p>
+    </div>
+    <button mat-flat-button color="primary" (click)="onAddAsset()">
+      <mat-icon>add_box</mat-icon>
+      Add Asset
+    </button>
+  </div>
 
-    <div class="placeholder-icon">
-      <mat-icon>inventory_2</mat-icon>
+  <!-- ── Toolbar / Filters ────────────────────────────────────────────────── -->
+  <div class="toolbar">
+
+    <div class="search-box">
+      <mat-icon class="search-icon">search</mat-icon>
+      <input
+        class="search-input"
+        type="search"
+        [formControl]="searchControl"
+        placeholder="Search by code, name, serial, brand…"
+        aria-label="Search assets"
+      />
+      @if (searchControl.value) {
+        <button mat-icon-button class="search-clear" (click)="searchControl.setValue('')" matTooltip="Clear search">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
     </div>
 
-    <h1 class="placeholder-title">
-      Asset Management
-    </h1>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filter-field">
+      <mat-label>Category</mat-label>
+      <mat-select [value]="selectedCategory()" (selectionChange)="selectedCategory.set($event.value)">
+        <mat-option value="">All Categories</mat-option>
+        @for (category of categories; track category) {
+          <mat-option [value]="category">{{ categoryLabel(category) }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
 
-    <p class="placeholder-subtitle">
-      This page is currently under development.
-    </p>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filter-field">
+      <mat-label>Status</mat-label>
+      <mat-select [value]="selectedStatus()" (selectionChange)="selectedStatus.set($event.value)">
+        <mat-option value="">All Statuses</mat-option>
+        @for (status of statuses; track status) {
+          <mat-option [value]="status">{{ statusLabel(status) }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
 
-    <span class="placeholder-badge">
-      Coming Soon
+    @if (hasActiveFilters()) {
+      <button mat-stroked-button (click)="clearFilters()">
+        <mat-icon>filter_list_off</mat-icon>
+        Clear
+      </button>
+    }
+
+  </div>
+
+  <!-- ── Results Bar ──────────────────────────────────────────────────────── -->
+  <div class="results-bar">
+    <span class="results-count">
+      {{ filteredAssets().length }}
+      {{ filteredAssets().length === 1 ? 'asset' : 'assets' }}
     </span>
+    @if (hasActiveFilters()) {
+      <span class="results-filtered">· filtered</span>
+    }
+  </div>
 
-  </main>
+  <!-- ── Table Card ───────────────────────────────────────────────────────── -->
+  <div class="table-card">
+
+    @if (loading()) {
+      <app-loading-placeholder [rows]="6"></app-loading-placeholder>
+    } @else {
+
+    <mat-table
+      [dataSource]="dataSource"
+      matSort
+      class="assets-table"
+      aria-label="Asset list"
+    >
+
+      <!-- Asset Code -->
+      <ng-container matColumnDef="assetCode">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Asset Code</mat-header-cell>
+        <mat-cell *matCellDef="let a">
+          <span class="asset-code-chip">{{ a.assetCode }}</span>
+        </mat-cell>
+      </ng-container>
+
+      <!-- Name -->
+      <ng-container matColumnDef="name">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Name</mat-header-cell>
+        <mat-cell *matCellDef="let a">
+          <div class="asset-name-cell">
+            <div class="asset-avatar">
+              <mat-icon>inventory_2</mat-icon>
+            </div>
+            <div class="asset-name-info">
+              <span class="asset-name" [matTooltip]="a.assetName">{{ a.assetName }}</span>
+              <span class="asset-subtitle">
+                {{ categoryLabel(a.category) }}{{ a.brand ? ' · ' + a.brand : '' }}
+              </span>
+            </div>
+          </div>
+        </mat-cell>
+      </ng-container>
+
+      <!-- Serial Number -->
+      <ng-container matColumnDef="serialNumber">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Serial Number</mat-header-cell>
+        <mat-cell *matCellDef="let a">
+          <span class="serial-cell" [matTooltip]="a.serialNumber">{{ a.serialNumber }}</span>
+        </mat-cell>
+      </ng-container>
+
+      <!-- Status -->
+      <ng-container matColumnDef="status">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Status</mat-header-cell>
+        <mat-cell *matCellDef="let a">
+          <span class="status-badge" [class]="'status-badge--' + a.status.toLowerCase()">
+            {{ statusLabel(a.status) }}
+          </span>
+        </mat-cell>
+      </ng-container>
+
+      <!-- Warranty Expiry -->
+      <ng-container matColumnDef="warrantyExpiry">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Warranty</mat-header-cell>
+        <mat-cell *matCellDef="let a">
+          @if (a.warrantyExpiry) {
+            @let days = daysUntilExpiry(a.warrantyExpiry);
+            <span class="warranty-badge" [class]="'warranty-badge--' + warrantyUrgency(days)">
+              @if (days <= 0) { Expired } @else { {{ days }}d left }
+            </span>
+          } @else {
+            <span class="cell-muted">—</span>
+          }
+        </mat-cell>
+      </ng-container>
+
+      <!-- Location -->
+      <ng-container matColumnDef="location">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Location</mat-header-cell>
+        <mat-cell *matCellDef="let a">
+          <span class="location-cell" [matTooltip]="a.location ?? ''">{{ a.location || '—' }}</span>
+        </mat-cell>
+      </ng-container>
+
+      <!-- Actions -->
+      <ng-container matColumnDef="actions">
+        <mat-header-cell *matHeaderCellDef></mat-header-cell>
+        <mat-cell *matCellDef="let a">
+          <button
+            mat-icon-button
+            class="action-trigger"
+            [matMenuTriggerFor]="actionMenu"
+            [matMenuTriggerData]="{ asset: a }"
+            [disabled]="mutatingId() === a.id"
+            matTooltip="Actions"
+          >
+            <mat-icon>more_vert</mat-icon>
+          </button>
+        </mat-cell>
+      </ng-container>
+
+      <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+      <mat-row
+        *matRowDef="let row; columns: displayedColumns;"
+        class="table-row"
+      ></mat-row>
+
+    </mat-table>
+
+    <!-- Empty State -->
+    @if (filteredAssets().length === 0) {
+      @if (assets().length === 0) {
+        <app-empty-state
+          icon="inventory_2"
+          title="No assets yet"
+          message="Add your first asset to get started."
+          actionLabel="Add Asset"
+          actionIcon="add_box"
+          (action)="onAddAsset()"
+        ></app-empty-state>
+      } @else {
+        <app-empty-state
+          icon="search_off"
+          title="No results found"
+          message="Try adjusting your search or clearing the filters."
+          actionLabel="Clear Filters"
+          actionIcon="filter_list_off"
+          (action)="clearFilters()"
+        ></app-empty-state>
+      }
+    }
+
+    } <!-- end @else (not loading) -->
+
+    <mat-paginator
+      [length]="filteredAssets().length"
+      [pageSize]="pageSize"
+      [pageSizeOptions]="pageSizeOptions"
+      showFirstLastButtons
+      aria-label="Asset list pages"
+    />
+
+  </div>
 
 </div>
+
+<!-- Action menu — outside .table-card to avoid overflow:hidden clipping the overlay -->
+<mat-menu #actionMenu="matMenu" xPosition="before">
+  <ng-template matMenuContent let-a="asset">
+    <button mat-menu-item (click)="onView(a)">
+      <mat-icon>visibility</mat-icon>
+      <span>View</span>
+    </button>
+    <button mat-menu-item (click)="onEdit(a)">
+      <mat-icon>edit</mat-icon>
+      <span>Edit</span>
+    </button>
+    <mat-divider />
+    <button
+      mat-menu-item
+      class="menu-danger"
+      [disabled]="!canDelete(a)"
+      [matTooltip]="canDelete(a) ? '' : 'Only available assets can be deleted'"
+      (click)="onDelete(a)"
+    >
+      <mat-icon>delete_outline</mat-icon>
+      <span>Delete</span>
+    </button>
+  </ng-template>
+</mat-menu>

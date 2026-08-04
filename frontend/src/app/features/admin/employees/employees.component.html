@@ -1,23 +1,242 @@
-<div class="placeholder-page">
+<div class="page">
 
-  <main class="placeholder-content">
+  <!-- ── Page Header ──────────────────────────────────────────────────────── -->
+  <div class="page-header">
+    <div class="page-header__text">
+      <h1 class="page-title">Employees</h1>
+      <p class="page-subtitle">Manage your organisation's workforce and access</p>
+    </div>
+    <button mat-flat-button color="primary" (click)="onAddEmployee()">
+      <mat-icon>person_add</mat-icon>
+      Add Employee
+    </button>
+  </div>
 
-    <div class="placeholder-icon">
-      <mat-icon>groups</mat-icon>
+  <!-- ── Toolbar / Filters ────────────────────────────────────────────────── -->
+  <div class="toolbar">
+
+    <div class="search-box">
+      <mat-icon class="search-icon">search</mat-icon>
+      <input
+        class="search-input"
+        type="search"
+        [formControl]="searchControl"
+        placeholder="Search by name, email, or ID…"
+        aria-label="Search employees"
+      />
+      @if (searchControl.value) {
+        <button mat-icon-button class="search-clear" (click)="searchControl.setValue('')" matTooltip="Clear search">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
     </div>
 
-    <h1 class="placeholder-title">
-      Employee Management
-    </h1>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filter-field">
+      <mat-label>Department</mat-label>
+      <mat-select [value]="selectedDepartment()" (selectionChange)="selectedDepartment.set($event.value)">
+        <mat-option value="">All Departments</mat-option>
+        @for (dept of departments(); track dept) {
+          <mat-option [value]="dept">{{ dept }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
 
-    <p class="placeholder-subtitle">
-      This page is currently under development.
-    </p>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filter-field">
+      <mat-label>Role</mat-label>
+      <mat-select [value]="selectedRole()" (selectionChange)="selectedRole.set($event.value)">
+        <mat-option value="">All Roles</mat-option>
+        @for (role of roles; track role) {
+          <mat-option [value]="role">{{ roleLabel(role) }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
 
-    <span class="placeholder-badge">
-      Coming Soon
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filter-field">
+      <mat-label>Status</mat-label>
+      <mat-select [value]="selectedStatus()" (selectionChange)="selectedStatus.set($event.value)">
+        <mat-option value="">All Statuses</mat-option>
+        @for (status of statuses; track status) {
+          <mat-option [value]="status">{{ statusLabel(status) }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    @if (hasActiveFilters()) {
+      <button mat-stroked-button (click)="clearFilters()">
+        <mat-icon>filter_list_off</mat-icon>
+        Clear
+      </button>
+    }
+
+  </div>
+
+  <!-- ── Results Bar ──────────────────────────────────────────────────────── -->
+  <div class="results-bar">
+    <span class="results-count">
+      {{ filteredEmployees().length }}
+      {{ filteredEmployees().length === 1 ? 'employee' : 'employees' }}
     </span>
+    @if (hasActiveFilters()) {
+      <span class="results-filtered">· filtered</span>
+    }
+  </div>
 
-  </main>
+  <!-- ── Table Card ───────────────────────────────────────────────────────── -->
+  <div class="table-card">
+
+    @if (loading()) {
+      <app-loading-placeholder [rows]="6"></app-loading-placeholder>
+    } @else {
+
+    <mat-table
+      [dataSource]="dataSource"
+      matSort
+      class="employees-table"
+      aria-label="Employee list"
+    >
+
+      <!-- Employee Code -->
+      <ng-container matColumnDef="employeeCode">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Employee ID</mat-header-cell>
+        <mat-cell *matCellDef="let e">
+          <span class="emp-code">{{ e.employeeCode }}</span>
+        </mat-cell>
+      </ng-container>
+
+      <!-- Name -->
+      <ng-container matColumnDef="name">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Name</mat-header-cell>
+        <mat-cell *matCellDef="let e">
+          <div class="emp-name-cell">
+            <div class="emp-avatar">{{ getInitials(e) }}</div>
+            <div class="emp-name-info">
+              <span class="emp-name" [matTooltip]="getFullName(e)">{{ getFullName(e) }}</span>
+              <span class="emp-designation">{{ e.designation }}</span>
+            </div>
+          </div>
+        </mat-cell>
+      </ng-container>
+
+      <!-- Email -->
+      <ng-container matColumnDef="email">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Email</mat-header-cell>
+        <mat-cell *matCellDef="let e">
+          <span class="emp-email" [matTooltip]="e.email">{{ e.email }}</span>
+        </mat-cell>
+      </ng-container>
+
+      <!-- Department -->
+      <ng-container matColumnDef="department">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Department</mat-header-cell>
+        <mat-cell *matCellDef="let e">{{ e.department }}</mat-cell>
+      </ng-container>
+
+      <!-- Manager -->
+      <ng-container matColumnDef="managerName">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Manager</mat-header-cell>
+        <mat-cell *matCellDef="let e">
+          <span class="manager-cell" [matTooltip]="e.managerName ?? ''">{{ e.managerName ?? '—' }}</span>
+        </mat-cell>
+      </ng-container>
+
+      <!-- Role -->
+      <ng-container matColumnDef="role">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Role</mat-header-cell>
+        <mat-cell *matCellDef="let e">
+          <span class="role-badge" [class]="'role-badge--' + e.role.toLowerCase()">
+            {{ roleLabel(e.role) }}
+          </span>
+        </mat-cell>
+      </ng-container>
+
+      <!-- Status -->
+      <ng-container matColumnDef="status">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Status</mat-header-cell>
+        <mat-cell *matCellDef="let e">
+          <app-status-chip [status]="e.status"></app-status-chip>
+        </mat-cell>
+      </ng-container>
+
+      <!-- Actions -->
+      <ng-container matColumnDef="actions">
+        <mat-header-cell *matHeaderCellDef></mat-header-cell>
+        <mat-cell *matCellDef="let e">
+          <button
+            mat-icon-button
+            class="action-trigger"
+            [matMenuTriggerFor]="actionMenu"
+            [matMenuTriggerData]="{ employee: e }"
+            [disabled]="mutatingId() === e.employeeId"
+            matTooltip="Actions"
+          >
+            <mat-icon>more_vert</mat-icon>
+          </button>
+        </mat-cell>
+      </ng-container>
+
+      <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+      <mat-row
+        *matRowDef="let row; columns: displayedColumns;"
+        class="table-row"
+      ></mat-row>
+
+    </mat-table>
+
+    <!-- Empty State -->
+    @if (filteredEmployees().length === 0) {
+      @if (employees().length === 0) {
+        <app-empty-state
+          icon="group"
+          title="No employees yet"
+          message="Add your first employee to get started."
+          actionLabel="Add Employee"
+          actionIcon="person_add"
+          (action)="onAddEmployee()"
+        ></app-empty-state>
+      } @else {
+        <app-empty-state
+          icon="person_search"
+          title="No results found"
+          message="Try adjusting your search or clearing the filters."
+          actionLabel="Clear Filters"
+          actionIcon="filter_list_off"
+          (action)="clearFilters()"
+        ></app-empty-state>
+      }
+    }
+
+    } <!-- end @else (not loading) -->
+
+    <mat-paginator
+      [pageSize]="pageSize"
+      [pageSizeOptions]="pageSizeOptions"
+      showFirstLastButtons
+      aria-label="Employee list pages"
+    />
+
+  </div>
 
 </div>
+
+<!-- Action menu — outside .table-card to avoid overflow:hidden clipping the overlay -->
+<mat-menu #actionMenu="matMenu" xPosition="before">
+  <ng-template matMenuContent let-e="employee">
+    <button mat-menu-item (click)="onView(e)">
+      <mat-icon>visibility</mat-icon>
+      <span>View</span>
+    </button>
+    <button mat-menu-item (click)="onEdit(e)">
+      <mat-icon>edit</mat-icon>
+      <span>Edit</span>
+    </button>
+    <button mat-menu-item (click)="onAssignManager(e)">
+      <mat-icon>manage_accounts</mat-icon>
+      <span>Assign Manager</span>
+    </button>
+    <mat-divider />
+    <button mat-menu-item class="menu-danger" (click)="onDisable(e)">
+      <mat-icon>block</mat-icon>
+      <span>Disable</span>
+    </button>
+  </ng-template>
+</mat-menu>

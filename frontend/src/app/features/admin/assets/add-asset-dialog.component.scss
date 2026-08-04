@@ -1,0 +1,168 @@
+@use '../../../../styles/colors' as *;
+@use '../../../../styles/spacing' as *;
+@use '../../../../styles/typography' as *;
+@use '../../../../styles/radius' as *;
+@use '../../../../styles/shadows' as *;
+@use '../../../../styles/breakpoints' as *;
+
+// ── Dialog Wrapper ────────────────────────────────────────────────────────────
+
+.dialog-wrap {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: 90vh;
+}
+
+// ── Header ────────────────────────────────────────────────────────────────────
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  padding: $space-5 $space-6;
+
+  // override mat-dialog-title default margin
+  margin: 0 !important;
+}
+
+.dialog-header__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: $radius-md;
+  background: $primary-light;
+  color: $primary;
+  flex-shrink: 0;
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.dialog-header__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.dialog-title {
+  margin: 0;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: $text-primary;
+  line-height: 1.3;
+}
+
+.dialog-subtitle {
+  margin: 2px 0 0;
+  font-size: $font-size-sm;
+  color: $text-secondary;
+}
+
+.dialog-close {
+  flex-shrink: 0;
+  color: $text-secondary;
+
+  &:hover {
+    color: $text-primary;
+    background: $background;
+  }
+}
+
+// ── Content ───────────────────────────────────────────────────────────────────
+
+.dialog-content {
+  // override mat-dialog-content default padding
+  padding: 0 !important;
+  margin: 0 !important;
+  max-height: none !important;
+  overflow-y: auto;
+  flex: 1 1 auto;
+}
+
+// ── Form ──────────────────────────────────────────────────────────────────────
+
+.dialog-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-section {
+  padding: $space-5 $space-6;
+
+  & + & {
+    padding-top: $space-4;
+  }
+}
+
+.section-label {
+  margin: 0 0 $space-4;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-semibold;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: $text-secondary;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $space-4;
+
+  @media (max-width: #{$breakpoint-sm}) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.col-span-2 {
+  grid-column: span 2;
+
+  @media (max-width: #{$breakpoint-sm}) {
+    grid-column: span 1;
+  }
+}
+
+// ── Actions ───────────────────────────────────────────────────────────────────
+
+.dialog-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: $space-3;
+  padding: $space-4 $space-6 !important;
+  margin: 0 !important;
+
+  // Cancel button
+  button[mat-stroked-button] {
+    min-width: 90px;
+    font-weight: $font-weight-medium;
+    color: $text-secondary;
+    border-color: $border;
+
+    &:hover:not([disabled]) {
+      border-color: $text-secondary;
+      background: $background;
+      color: $text-primary;
+    }
+  }
+
+  // Save button — icon + text must align inside the MDC label wrapper
+  button[mat-flat-button] {
+    min-width: 140px;
+    font-weight: $font-weight-semibold;
+
+    ::ng-deep .mdc-button__label {
+      display: flex;
+      align-items: center;
+      gap: $space-2;
+    }
+
+    ::ng-deep .mat-mdc-progress-spinner circle {
+      stroke: currentColor;
+    }
+  }
+}

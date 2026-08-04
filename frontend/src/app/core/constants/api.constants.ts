@@ -62,6 +62,12 @@ export const API_ENDPOINTS = {
   MANAGER: {
     DASHBOARD: `${API_BASE_URL}/manager/dashboard`,
 
+    /** GET — MANAGER — employees reporting directly to the manager */
+    TEAM: `${API_BASE_URL}/manager/team`,
+
+    /** GET — MANAGER — every request raised by the team, optionally ?status= */
+    REQUESTS: `${API_BASE_URL}/manager/requests`,
+
     PENDING_REQUESTS: `${API_BASE_URL}/manager/pending-requests`,
 
     APPROVE: (requestId: number): string =>
@@ -75,6 +81,9 @@ export const API_ENDPOINTS = {
   ADMIN: {
     /** GET — ADMIN — all requests awaiting admin action */
     PENDING_REQUESTS: `${API_BASE_URL}/admin/pending-requests`,
+
+    /** GET — ADMIN — every request regardless of status (optionally add ?status=) */
+    ALL_REQUESTS: `${API_BASE_URL}/admin/requests`,
 
     /** POST — ADMIN — assign an available asset to complete a new-asset request */
     ASSIGN_ASSET: `${API_BASE_URL}/admin/assign-asset`,
@@ -104,6 +113,10 @@ export const API_ENDPOINTS = {
 
     ACTIVE_ASSIGNMENTS:
       `${API_BASE_URL}/admin/active-assignments`,
+
+    /** GET — ADMIN — every assignment, optionally ?status=ACTIVE|RETURNED */
+    ASSIGNMENTS:
+      `${API_BASE_URL}/admin/assignments`,
 
     REPORTS: {
 

@@ -1,23 +1,66 @@
-<div class="placeholder-page">
+<div class="page">
 
-  <main class="placeholder-content">
-
-    <div class="placeholder-icon">
-      <mat-icon>analytics</mat-icon>
+  <!-- ── Page Header ──────────────────────────────────────────────────────── -->
+  <div class="page-header">
+    <div class="page-header__text">
+      <h1 class="page-title">Reports</h1>
+      <p class="page-subtitle">Warranty, damaged assets, and active assignments at a glance</p>
     </div>
+  </div>
 
-    <h1 class="placeholder-title">
-      Reports & Analytics
-    </h1>
+  <!-- ── Statistics ──────────────────────────────────────────────────────── -->
+  <section class="stats-grid" aria-label="Key statistics">
+    <app-stat-card
+      icon="devices"
+      title="Total Assets"
+      [value]="dashboard()?.totalAssets ?? 0"
+      subtitle="Registered in the system"
+      color="primary"
+      [loading]="loading()"
+    />
+    <app-stat-card
+      icon="check_circle"
+      title="Available"
+      [value]="dashboard()?.availableAssets ?? 0"
+      subtitle="Ready to assign"
+      color="success"
+      [loading]="loading()"
+    />
+    <app-stat-card
+      icon="build_circle"
+      title="Under Repair"
+      [value]="dashboard()?.underRepairAssets ?? 0"
+      subtitle="Assets in service"
+      color="warning"
+      [loading]="loading()"
+    />
+    <app-stat-card
+      icon="report"
+      title="Damaged"
+      [value]="dashboard()?.damagedAssets ?? 0"
+      subtitle="Needs attention"
+      color="error"
+      [loading]="loading()"
+    />
+  </section>
 
-    <p class="placeholder-subtitle">
-      This page is currently under development.
-    </p>
-
-    <span class="placeholder-badge">
-      Coming Soon
-    </span>
-
-  </main>
+  <!-- ── Report Tabs ─────────────────────────────────────────────────────── -->
+  <mat-tab-group class="report-tabs" animationDuration="150ms">
+    <mat-tab label="Warranty Expiry">
+      <div class="tab-panel">
+        <app-warranty-report-table></app-warranty-report-table>
+      </div>
+    </mat-tab>
+    <mat-tab label="Damaged Assets">
+      <div class="tab-panel">
+        <app-damaged-assets-table></app-damaged-assets-table>
+      </div>
+    </mat-tab>
+    <mat-tab label="Active Assignments">
+      <div class="tab-panel">
+        <app-active-assignments-table></app-active-assignments-table>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
 
 </div>

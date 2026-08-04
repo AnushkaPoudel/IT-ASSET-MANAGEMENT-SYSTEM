@@ -1,23 +1,92 @@
-<div class="placeholder-page">
+<div class="page">
 
-  <main class="placeholder-content">
-
-    <div class="placeholder-icon">
-      <mat-icon>history</mat-icon>
+  <!-- ── Page Header ──────────────────────────────────────────────────────── -->
+  <div class="page-header">
+    <div class="page-header__text">
+      <h1 class="page-title">History</h1>
+      <p class="page-subtitle">Your complete asset and request history</p>
     </div>
+  </div>
 
-    <h1 class="placeholder-title">
-      Request History
-    </h1>
+  <!-- ── Tabs ─────────────────────────────────────────────────────────────── -->
+  <mat-tab-group class="history-tabs" animationDuration="150ms">
 
-    <p class="placeholder-subtitle">
-      This page is currently under development.
-    </p>
+    <!-- Asset History -->
+    <mat-tab label="Asset History">
+      <div class="tab-panel">
+        @if (loadingAssets()) {
+          <app-loading-placeholder [rows]="4"></app-loading-placeholder>
+        } @else if (assetHistory().length === 0) {
+          <app-empty-state
+            icon="inventory_2"
+            title="No asset history"
+            message="Assets you've been assigned will appear here."
+          ></app-empty-state>
+        } @else {
+          <ul class="history-list" role="list">
+            @for (item of assetHistory(); track item.assetId + item.assignedDate) {
+              <li class="history-item">
+                <div class="history-item__icon">
+                  <mat-icon>inventory_2</mat-icon>
+                </div>
+                <div class="history-item__body">
+                  <span class="history-item__title">{{ item.assetName }}</span>
+                  <span class="history-item__meta">{{ item.assetCode }} · {{ item.category }}</span>
+                  <span class="history-item__dates">
+                    Assigned {{ item.assignedDate | date:'dd MMM yyyy' }}
+                    @if (item.returnedDate) {
+                      · Returned {{ item.returnedDate | date:'dd MMM yyyy' }}
+                    }
+                  </span>
+                </div>
+                <span
+                  class="status-badge"
+                  [class.status-badge--active]="item.assignmentStatus === AssignmentStatus.ACTIVE"
+                  [class.status-badge--returned]="item.assignmentStatus === AssignmentStatus.RETURNED"
+                >
+                  {{ item.assignmentStatus === AssignmentStatus.ACTIVE ? 'Active' : 'Returned' }}
+                </span>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    </mat-tab>
 
-    <span class="placeholder-badge">
-      Coming Soon
-    </span>
+    <!-- Request History -->
+    <mat-tab label="Request History">
+      <div class="tab-panel">
+        @if (loadingRequests()) {
+          <app-loading-placeholder [rows]="4"></app-loading-placeholder>
+        } @else if (requestHistory().length === 0) {
+          <app-empty-state
+            icon="assignment"
+            title="No request history"
+            message="Requests you've raised will appear here."
+          ></app-empty-state>
+        } @else {
+          <ul class="history-list" role="list">
+            @for (item of requestHistory(); track item.requestId) {
+              <li class="history-item">
+                <div class="history-item__icon">
+                  <mat-icon>assignment</mat-icon>
+                </div>
+                <div class="history-item__body">
+                  <span class="history-item__title">{{ requestTypeLabel(item.requestType) }} — #{{ item.requestId }}</span>
+                  <span class="history-item__meta">{{ item.assetCode ?? 'No asset linked' }} · {{ item.reason }}</span>
+                  <span class="history-item__dates">Submitted {{ item.createdAt | date:'dd MMM yyyy' }}</span>
+                </div>
+                <div class="history-item__badges">
+                  <app-priority-chip [priority]="item.priority"></app-priority-chip>
+                  <app-request-status-chip [status]="item.status"></app-request-status-chip>
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    </mat-tab>
 
-  </main>
+  </mat-tab-group>
 
 </div>

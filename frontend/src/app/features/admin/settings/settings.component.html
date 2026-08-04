@@ -1,23 +1,94 @@
-<div class="placeholder-page">
+<div class="page">
 
-  <main class="placeholder-content">
+  <div class="page-header">
+    <h1 class="page-title">Settings</h1>
+    <p class="page-subtitle">Manage your account and notification preferences</p>
+  </div>
 
-    <div class="placeholder-icon">
-      <mat-icon>settings</mat-icon>
+  <!-- ── Account ──────────────────────────────────────────────────────────── -->
+  <div class="settings-card">
+    <div class="settings-card__header">
+      <mat-icon class="section-icon">account_circle</mat-icon>
+      <h2 class="settings-card__title">Account</h2>
     </div>
 
-    <h1 class="placeholder-title">
-      System Settings
-    </h1>
+    <mat-divider></mat-divider>
 
-    <p class="placeholder-subtitle">
-      This page is currently under development.
+    <div class="settings-card__body">
+      <div class="settings-row settings-row--static">
+        <div class="settings-row__text">
+          <span class="settings-row__label">Name</span>
+          <span class="settings-row__value">{{ employeeName() }}</span>
+        </div>
+      </div>
+      <div class="settings-row settings-row--static">
+        <div class="settings-row__text">
+          <span class="settings-row__label">Employee Code</span>
+          <span class="settings-row__value">{{ employeeCode() }}</span>
+        </div>
+      </div>
+      <div class="settings-row settings-row--static">
+        <div class="settings-row__text">
+          <span class="settings-row__label">Email</span>
+          <span class="settings-row__value">{{ email() }}</span>
+        </div>
+      </div>
+      <div class="settings-row settings-row--static">
+        <div class="settings-row__text">
+          <span class="settings-row__label">Role</span>
+          <span class="settings-row__value">{{ role() }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Notification Preferences ────────────────────────────────────────── -->
+  <div class="settings-card">
+    <div class="settings-card__header">
+      <mat-icon class="section-icon">notifications</mat-icon>
+      <h2 class="settings-card__title">Notification Preferences</h2>
+    </div>
+
+    <mat-divider></mat-divider>
+
+    <div class="settings-card__body">
+      <div class="settings-row">
+        <div class="settings-row__text">
+          <span class="settings-row__label">New Request Alerts</span>
+          <span class="settings-row__hint">Be notified in-app when a new request is raised</span>
+        </div>
+        <mat-slide-toggle
+          [checked]="preferences().newRequestAlerts"
+          (change)="onToggle('newRequestAlerts', $event)"
+        ></mat-slide-toggle>
+      </div>
+
+      <div class="settings-row">
+        <div class="settings-row__text">
+          <span class="settings-row__label">Warranty Expiry Alerts</span>
+          <span class="settings-row__hint">Be notified in-app when an asset nears warranty expiry</span>
+        </div>
+        <mat-slide-toggle
+          [checked]="preferences().warrantyExpiryAlerts"
+          (change)="onToggle('warrantyExpiryAlerts', $event)"
+        ></mat-slide-toggle>
+      </div>
+
+      <div class="settings-row">
+        <div class="settings-row__text">
+          <span class="settings-row__label">Damaged Asset Alerts</span>
+          <span class="settings-row__hint">Be notified in-app when an asset is reported damaged</span>
+        </div>
+        <mat-slide-toggle
+          [checked]="preferences().damagedAssetAlerts"
+          (change)="onToggle('damagedAssetAlerts', $event)"
+        ></mat-slide-toggle>
+      </div>
+    </div>
+
+    <p class="settings-note">
+      Preferences are saved to this browser.
     </p>
-
-    <span class="placeholder-badge">
-      Coming Soon
-    </span>
-
-  </main>
+  </div>
 
 </div>

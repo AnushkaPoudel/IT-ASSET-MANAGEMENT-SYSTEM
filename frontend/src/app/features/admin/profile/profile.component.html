@@ -1,23 +1,89 @@
-<div class="placeholder-page">
+<div class="page">
 
-  <main class="placeholder-content">
+  <div class="page-header">
+    <h1 class="page-title">My Profile</h1>
+    <p class="page-subtitle">Your account details</p>
+  </div>
 
-    <div class="placeholder-icon">
-      <mat-icon>person</mat-icon>
+  @if (loading()) {
+    <app-loading-placeholder [rows]="3"></app-loading-placeholder>
+  } @else {
+    <div class="profile-card">
+
+      <div class="profile-banner">
+        <div class="profile-avatar">{{ initials() }}</div>
+        <div class="profile-info">
+          <h2 class="profile-name">{{ employeeName() }}</h2>
+          <p class="profile-designation">{{ employee()?.designation ?? '—' }}</p>
+          <span class="role-badge">{{ role() }}</span>
+        </div>
+      </div>
+
+      <mat-divider></mat-divider>
+
+      <div class="info-grid">
+
+        <div class="info-item">
+          <mat-icon class="info-item__icon">badge</mat-icon>
+          <div class="info-item__body">
+            <span class="info-item__label">Employee Code</span>
+            <span class="info-item__value">{{ employee()?.employeeCode ?? '—' }}</span>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <mat-icon class="info-item__icon">mail_outline</mat-icon>
+          <div class="info-item__body">
+            <span class="info-item__label">Email</span>
+            <span class="info-item__value">{{ employee()?.email ?? '—' }}</span>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <mat-icon class="info-item__icon">phone</mat-icon>
+          <div class="info-item__body">
+            <span class="info-item__label">Phone</span>
+            <span class="info-item__value">{{ employee()?.phone ?? '—' }}</span>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <mat-icon class="info-item__icon">domain</mat-icon>
+          <div class="info-item__body">
+            <span class="info-item__label">Department</span>
+            <span class="info-item__value">{{ employee()?.department ?? '—' }}</span>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <mat-icon class="info-item__icon">work_outline</mat-icon>
+          <div class="info-item__body">
+            <span class="info-item__label">Designation</span>
+            <span class="info-item__value">{{ employee()?.designation ?? '—' }}</span>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <mat-icon class="info-item__icon">event</mat-icon>
+          <div class="info-item__body">
+            <span class="info-item__label">Joining Date</span>
+            <span class="info-item__value">{{ (employee()?.joiningDate | date:'dd MMM yyyy') ?? '—' }}</span>
+          </div>
+        </div>
+
+        @if (employee()) {
+          <div class="info-item">
+            <mat-icon class="info-item__icon">verified_user</mat-icon>
+            <div class="info-item__body">
+              <span class="info-item__label">Status</span>
+              <app-status-chip [status]="employee()!.status"></app-status-chip>
+            </div>
+          </div>
+        }
+
+      </div>
+
     </div>
-
-    <h1 class="placeholder-title">
-      My Profile
-    </h1>
-
-    <p class="placeholder-subtitle">
-      This page is currently under development.
-    </p>
-
-    <span class="placeholder-badge">
-      Coming Soon
-    </span>
-
-  </main>
+  }
 
 </div>

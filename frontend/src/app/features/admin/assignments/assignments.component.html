@@ -1,23 +1,177 @@
-<div class="placeholder-page">
+<div class="page">
 
-  <main class="placeholder-content">
+  <!-- ── Page Header ──────────────────────────────────────────────────────── -->
+  <div class="page-header">
+    <div class="page-header__text">
+      <h1 class="page-title">Assignments</h1>
+      <p class="page-subtitle">Track which assets are currently assigned and their return history</p>
+    </div>
+  </div>
 
-    <div class="placeholder-icon">
-      <mat-icon>assignment_ind</mat-icon>
+  <!-- ── Toolbar / Filters ────────────────────────────────────────────────── -->
+  <div class="toolbar">
+
+    <div class="search-box">
+      <mat-icon class="search-icon">search</mat-icon>
+      <input
+        class="search-input"
+        type="search"
+        [formControl]="searchControl"
+        placeholder="Search by employee or asset…"
+        aria-label="Search assignments"
+      />
+      @if (searchControl.value) {
+        <button mat-icon-button class="search-clear" (click)="searchControl.setValue('')" matTooltip="Clear search">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
     </div>
 
-    <h1 class="placeholder-title">
-      Asset Assignments
-    </h1>
+    <mat-button-toggle-group
+      class="status-toggle"
+      [value]="statusFilter()"
+      (change)="statusFilter.set($event.value)"
+      aria-label="Assignment status"
+    >
+      <mat-button-toggle [value]="AssignmentStatus.ACTIVE">Active</mat-button-toggle>
+      <mat-button-toggle [value]="AssignmentStatus.RETURNED">Returned</mat-button-toggle>
+      <mat-button-toggle value="ALL">All</mat-button-toggle>
+    </mat-button-toggle-group>
 
-    <p class="placeholder-subtitle">
-      This page is currently under development.
-    </p>
+    @if (hasActiveFilters()) {
+      <button mat-stroked-button (click)="clearFilters()">
+        <mat-icon>filter_list_off</mat-icon>
+        Clear
+      </button>
+    }
 
-    <span class="placeholder-badge">
-      Coming Soon
+  </div>
+
+  <!-- ── Results Bar ──────────────────────────────────────────────────────── -->
+  <div class="results-bar">
+    <span class="results-count">
+      {{ filteredAssignments().length }}
+      {{ filteredAssignments().length === 1 ? 'assignment' : 'assignments' }}
     </span>
+    @if (hasActiveFilters()) {
+      <span class="results-filtered">· filtered</span>
+    }
+  </div>
 
-  </main>
+  <!-- ── Table Card ───────────────────────────────────────────────────────── -->
+  <div class="table-card">
+
+    @if (loading()) {
+      <app-loading-placeholder [rows]="6"></app-loading-placeholder>
+    } @else {
+
+    <mat-table
+      [dataSource]="dataSource"
+      matSort
+      class="assignments-table"
+      aria-label="Assignment list"
+    >
+
+      <!-- Employee -->
+      <ng-container matColumnDef="employee">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Employee</mat-header-cell>
+        <mat-cell *matCellDef="let a">
+          <div class="employee-cell">
+            <span class="employee-name" [matTooltip]="a.employeeName">{{ a.employeeName }}</span>
+            <span class="employee-code">{{ a.employeeCode }}</span>
+          </div>
+        </mat-cell>
+      </ng-container>
+
+      <!-- Asset -->
+      <ng-container matColumnDef="asset">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Asset</mat-header-cell>
+        <mat-cell *matCellDef="let a">
+          <div class="asset-cell">
+            <span class="asset-name" [matTooltip]="a.assetName">{{ a.assetName }}</span>
+            <span class="asset-code">{{ a.assetCode }}</span>
+          </div>
+        </mat-cell>
+      </ng-container>
+
+      <!-- Assigned Date -->
+      <ng-container matColumnDef="assignedDate">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Assigned</mat-header-cell>
+        <mat-cell *matCellDef="let a">{{ a.assignedDate | date:'dd MMM yyyy' }}</mat-cell>
+      </ng-container>
+
+      <!-- Return Info -->
+      <ng-container matColumnDef="returnInfo">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>
+          {{ statusFilter() === AssignmentStatus.RETURNED ? 'Returned' : 'Expected Return' }}
+        </mat-header-cell>
+        <mat-cell *matCellDef="let a">
+          @if (a.status === AssignmentStatus.RETURNED) {
+            {{ a.returnedDate | date:'dd MMM yyyy' }}
+          } @else {
+            {{ a.expectedReturnDate | date:'dd MMM yyyy' }}
+          }
+        </mat-cell>
+      </ng-container>
+
+      <!-- Status -->
+      <ng-container matColumnDef="status">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Status</mat-header-cell>
+        <mat-cell *matCellDef="let a">
+          <span class="status-badge" [class]="'status-badge--' + a.status.toLowerCase()">
+            {{ a.status === AssignmentStatus.ACTIVE ? 'Active' : 'Returned' }}
+          </span>
+        </mat-cell>
+      </ng-container>
+
+      <!-- Actions -->
+      <ng-container matColumnDef="actions">
+        <mat-header-cell *matHeaderCellDef></mat-header-cell>
+        <mat-cell *matCellDef="let a">
+          <button mat-icon-button (click)="onView(a)" matTooltip="View details">
+            <mat-icon>visibility</mat-icon>
+          </button>
+        </mat-cell>
+      </ng-container>
+
+      <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+      <mat-row
+        *matRowDef="let row; columns: displayedColumns;"
+        class="table-row"
+      ></mat-row>
+
+    </mat-table>
+
+    <!-- Empty State -->
+    @if (filteredAssignments().length === 0) {
+      @if (assignments().length === 0) {
+        <app-empty-state
+          icon="assignment_ind"
+          title="No assignments found"
+          message="No assets are currently in this state."
+        ></app-empty-state>
+      } @else {
+        <app-empty-state
+          icon="search_off"
+          title="No results found"
+          message="Try adjusting your search or clearing the filters."
+          actionLabel="Clear Filters"
+          actionIcon="filter_list_off"
+          (action)="clearFilters()"
+        ></app-empty-state>
+      }
+    }
+
+    } <!-- end @else (not loading) -->
+
+    <mat-paginator
+      [length]="filteredAssignments().length"
+      [pageSize]="pageSize"
+      [pageSizeOptions]="pageSizeOptions"
+      showFirstLastButtons
+      aria-label="Assignment list pages"
+    />
+
+  </div>
 
 </div>

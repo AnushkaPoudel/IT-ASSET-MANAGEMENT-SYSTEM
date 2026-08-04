@@ -1,23 +1,59 @@
-<div class="placeholder-page">
+<div class="page">
 
-  <main class="placeholder-content">
+  <div class="page-header">
+    <h1 class="page-title">My Profile</h1>
+    <p class="page-subtitle">Your account details</p>
+  </div>
 
-    <div class="placeholder-icon">
-      <mat-icon>person</mat-icon>
+  <div class="profile-card">
+
+    <div class="profile-banner">
+      <div class="profile-avatar">{{ initials() }}</div>
+      <div class="profile-info">
+        <h2 class="profile-name">{{ employeeName() }}</h2>
+        <p class="profile-designation">{{ dashboard()?.designation ?? '—' }}</p>
+        <span class="role-badge">{{ role() }}</span>
+      </div>
     </div>
 
-    <h1 class="placeholder-title">
-      My Profile
-    </h1>
+    <mat-divider></mat-divider>
 
-    <p class="placeholder-subtitle">
-      This page is currently under development.
-    </p>
+    <div class="info-grid">
 
-    <span class="placeholder-badge">
-      Coming Soon
-    </span>
+      <div class="info-item">
+        <mat-icon class="info-item__icon">badge</mat-icon>
+        <div class="info-item__body">
+          <span class="info-item__label">Employee Code</span>
+          <span class="info-item__value">{{ employeeCode() }}</span>
+        </div>
+      </div>
 
-  </main>
+      <div class="info-item">
+        <mat-icon class="info-item__icon">mail_outline</mat-icon>
+        <div class="info-item__body">
+          <span class="info-item__label">Email</span>
+          <span class="info-item__value">{{ email() }}</span>
+        </div>
+      </div>
+
+      <div class="info-item">
+        <mat-icon class="info-item__icon">domain</mat-icon>
+        <div class="info-item__body">
+          <span class="info-item__label">Department</span>
+          <span class="info-item__value">{{ dashboard()?.department ?? '—' }}</span>
+        </div>
+      </div>
+
+      <div class="info-item">
+        <mat-icon class="info-item__icon">work_outline</mat-icon>
+        <div class="info-item__body">
+          <span class="info-item__label">Designation</span>
+          <span class="info-item__value">{{ dashboard()?.designation ?? '—' }}</span>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
 
 </div>

@@ -419,30 +419,43 @@
       max-width: 360px;
     }
   }
-}
 
-// ── Activity ──────────────────────────────────────────────────────────────────
-
-.activity-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: $space-3;
-  padding: $space-10 $space-6;
-  text-align: center;
-
-  mat-icon {
-    font-size: 36px;
-    width: 36px;
-    height: 36px;
-    color: $border;
+  &__body {
+    display: flex;
+    flex-direction: column;
   }
 
-  p {
+  &__row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1.5fr 1fr 1fr 1.2fr;
+    align-items: center;
+    gap: $space-4;
+    padding: $space-3 $space-6;
+    border-bottom: 1px solid $border;
     font-size: $font-size-sm;
+    color: $text-primary;
+
+    &:last-child { border-bottom: none; }
+    &:hover { background: $table-row-hover; }
+
+    @media (max-width: #{$breakpoint-md}) {
+      grid-template-columns: 1fr 1fr;
+      row-gap: $space-1;
+    }
+  }
+
+  &__employee {
+    font-weight: $font-weight-medium;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__asset {
     color: $text-secondary;
-    margin: 0;
-    max-width: 400px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }
 
@@ -451,94 +464,4 @@
 @keyframes dash-pulse {
   0%, 100% { opacity: 1;    }
   50%       { opacity: 0.45; }
-}
-
-
-:host {
-  display: block;
-}
-
-.placeholder-page {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  min-height: 60vh;
-
-  background-color: $background;
-}
-
-.placeholder-content {
-  width: 100%;
-  max-width: 520px;
-
-  padding: $space-10;
-
-  text-align: center;
-
-  border-radius: $radius-xl;
-
-  background-color: $surface;
-
-  box-shadow: $shadow-md;
-}
-
-.placeholder-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  width: 72px;
-  height: 72px;
-
-  margin-bottom: $space-6;
-
-  border-radius: $radius-xl;
-
-  background-color: $primary-light;
-}
-
-.placeholder-icon mat-icon {
-  width: 32px;
-  height: 32px;
-
-  font-size: 32px;
-
-  color: $primary;
-}
-
-.placeholder-title {
-  margin: 0 0 $space-2;
-
-  font-size: $font-size-h2;
-  font-weight: $font-weight-semibold;
-
-  color: $text-primary;
-}
-
-.placeholder-subtitle {
-  margin: 0 0 $space-6;
-
-  font-size: $font-size-body;
-
-  color: $text-secondary;
-
-  line-height: 1.6;
-}
-
-.placeholder-badge {
-  display: inline-block;
-
-  padding: $space-2 $space-4;
-
-  border-radius: $radius-lg;
-
-  background-color: $primary-light;
-
-  color: $primary;
-
-  font-size: $font-size-caption;
-  font-weight: $font-weight-medium;
-
-  letter-spacing: 0.5px;
 }

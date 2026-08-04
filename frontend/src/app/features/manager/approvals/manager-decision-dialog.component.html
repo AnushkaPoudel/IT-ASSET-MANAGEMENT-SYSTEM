@@ -1,0 +1,43 @@
+<div class="decision-wrap">
+  <div class="decision-header" [class.decision-header--danger]="!isApprove">
+    <div class="decision-header__icon">
+      <mat-icon>{{ isApprove ? 'check_circle' : 'cancel' }}</mat-icon>
+    </div>
+    <div class="decision-header__text">
+      <h2 class="decision-title" mat-dialog-title>
+        {{ isApprove ? 'Approve Request' : 'Reject Request' }}
+      </h2>
+    </div>
+  </div>
+
+  <mat-dialog-content class="decision-content">
+    <p class="decision-message">
+      {{ requestTypeLabel }} request from <strong>{{ data.request.employeeName }}</strong>
+      @if (data.request.assetName) { for <strong>{{ data.request.assetName }}</strong> }
+    </p>
+
+    <mat-form-field appearance="outline" class="comments-field">
+      <mat-label>{{ isApprove ? 'Comments (optional)' : 'Reason for rejection (optional)' }}</mat-label>
+      <textarea
+        matInput
+        rows="3"
+        [formControl]="commentsControl"
+        maxlength="500"
+      ></textarea>
+      @if (commentsControl.hasError('maxlength')) {
+        <mat-error>Comments cannot exceed 500 characters</mat-error>
+      }
+    </mat-form-field>
+  </mat-dialog-content>
+
+  <mat-dialog-actions class="decision-actions">
+    <button mat-stroked-button (click)="onCancel()">Cancel</button>
+    <button
+      mat-flat-button
+      [color]="isApprove ? 'primary' : 'warn'"
+      (click)="onConfirm()"
+    >
+      {{ isApprove ? 'Approve' : 'Reject' }}
+    </button>
+  </mat-dialog-actions>
+</div>

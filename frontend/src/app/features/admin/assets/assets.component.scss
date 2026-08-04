@@ -3,92 +3,360 @@
 @use '../../../../styles/typography' as *;
 @use '../../../../styles/radius' as *;
 @use '../../../../styles/shadows' as *;
+@use '../../../../styles/breakpoints' as *;
 
 :host {
   display: block;
+  height: 100%;
 }
 
-.placeholder-page {
+// ── Page Layout ───────────────────────────────────────────────────────────────
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: $space-5;
+  padding: $space-7;
+  background: $background;
+  min-height: 100%;
+
+  @media (max-width: #{$breakpoint-md}) { padding: $space-5 $space-4; }
+  @media (max-width: #{$breakpoint-sm}) { padding: $space-4; gap: $space-4; }
+}
+
+// ── Page Header ───────────────────────────────────────────────────────────────
+
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: $space-4;
+
+  @media (max-width: #{$breakpoint-sm}) { flex-direction: column; }
+}
+
+.page-title {
+  font-size: $font-size-2xl;
+  font-weight: $font-weight-bold;
+  color: $text-primary;
+  margin: 0;
+}
+
+.page-subtitle {
+  font-size: $font-size-sm;
+  color: $text-secondary;
+  margin: $space-1 0 0;
+}
+
+// ── Toolbar ───────────────────────────────────────────────────────────────────
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  padding: $space-4 $space-5;
+  background: $surface;
+  border-radius: $card-radius;
+  border: 1px solid $border;
+  box-shadow: $card-shadow;
+  flex-wrap: wrap;
+
+  @media (max-width: #{$breakpoint-sm}) { padding: $space-3; gap: $space-2; }
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  flex: 1 1 240px;
+  min-width: 180px;
+  height: 40px;
+  padding: 0 $space-1 0 $space-3;
+  background: $background;
+  border: 1.5px solid $border;
+  border-radius: $radius-md;
+  transition: border-color 0.18s, background 0.18s;
+
+  &:focus-within {
+    border-color: $primary;
+    background: $surface;
+  }
+}
+
+.search-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  color: $text-secondary;
+  flex-shrink: 0;
+}
+
+.search-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: $font-size-sm;
+  color: $text-primary;
+  font-family: inherit;
+
+  &::placeholder { color: $text-secondary; }
+  &::-webkit-search-cancel-button { display: none; }
+}
+
+.search-clear {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+}
+
+.filter-field {
+  flex: 0 1 170px;
+  min-width: 140px;
+
+  // Remove reserved subscript (error/hint) space
+  ::ng-deep .mat-mdc-form-field-subscript-wrapper { display: none; }
+}
+
+// ── Results Bar ───────────────────────────────────────────────────────────────
+
+.results-bar {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  padding: 0 $space-1;
+}
+
+.results-count {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: $text-secondary;
+}
+
+.results-filtered {
+  font-size: $font-size-sm;
+  color: $primary;
+  font-weight: $font-weight-medium;
+}
+
+// ── Table Card ────────────────────────────────────────────────────────────────
+
+.table-card {
+  position: relative;
+  background: $surface;
+  border-radius: $card-radius;
+  border: 1px solid $border;
+  box-shadow: $card-shadow;
+  overflow: hidden;
+}
+
+// ── Material Table Overrides ──────────────────────────────────────────────────
+
+.assets-table {
+  width: 100%;
+
+  ::ng-deep .mat-mdc-header-row {
+    background: $table-header-background;
+    border-bottom: 1px solid $border;
+    min-height: 48px;
+  }
+
+  ::ng-deep .mat-mdc-header-cell {
+    font-size: $font-size-xs;
+    font-weight: $font-weight-semibold;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: $text-secondary;
+  }
+
+  ::ng-deep .mat-sort-header-arrow { color: $primary; }
+
+  ::ng-deep .mat-mdc-row {
+    min-height: 64px;
+    border-bottom: 1px solid $border;
+    transition: background 0.15s;
+
+    &:last-child { border-bottom: none; }
+    &:hover { background: $table-row-hover; }
+  }
+
+  ::ng-deep .mat-mdc-cell {
+    font-size: $font-size-sm;
+    color: $text-primary;
+    padding: $space-1 $space-4;
+  }
+
+  // Actions column — fixed narrow width
+  ::ng-deep [matColumnDef='actions'] .mat-mdc-header-cell,
+  ::ng-deep [matColumnDef='actions'] .mat-mdc-cell {
+    flex: 0 0 56px;
+    padding-right: $space-2;
+    text-align: right;
+  }
+
+  // Columns sized by how much room their content actually needs.
+  ::ng-deep [matColumnDef='assetCode'] .mat-mdc-header-cell,
+  ::ng-deep [matColumnDef='assetCode'] .mat-mdc-cell {
+    flex: 0.8 1 100px;
+  }
+
+  ::ng-deep [matColumnDef='name'] .mat-mdc-header-cell,
+  ::ng-deep [matColumnDef='name'] .mat-mdc-cell {
+    flex: 2 1 200px;
+  }
+
+  ::ng-deep [matColumnDef='serialNumber'] .mat-mdc-header-cell,
+  ::ng-deep [matColumnDef='serialNumber'] .mat-mdc-cell {
+    flex: 1.2 1 130px;
+  }
+
+  ::ng-deep [matColumnDef='status'] .mat-mdc-header-cell,
+  ::ng-deep [matColumnDef='status'] .mat-mdc-cell {
+    flex: 0.9 1 110px;
+  }
+
+  ::ng-deep [matColumnDef='warrantyExpiry'] .mat-mdc-header-cell,
+  ::ng-deep [matColumnDef='warrantyExpiry'] .mat-mdc-cell {
+    flex: 0.8 1 100px;
+  }
+
+  ::ng-deep [matColumnDef='location'] .mat-mdc-header-cell,
+  ::ng-deep [matColumnDef='location'] .mat-mdc-cell {
+    flex: 1.1 1 120px;
+  }
+}
+
+// ── Asset Code ────────────────────────────────────────────────────────────────
+
+.asset-code-chip {
+  font-family: monospace;
+  font-size: $font-size-xs;
+  color: $text-secondary;
+  background: $background;
+  padding: 2px $space-2;
+  border-radius: $radius-xs;
+  border: 1px solid $border;
+  white-space: nowrap;
+}
+
+// ── Name Cell ─────────────────────────────────────────────────────────────────
+
+.asset-name-cell {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  padding: $space-2 0;
+}
+
+.asset-avatar {
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: $radius-md;
+  background: $primary-light;
+  color: $primary;
+  flex-shrink: 0;
 
-  min-height: 60vh;
-
-  background-color: $background;
+  mat-icon { font-size: 18px; width: 18px; height: 18px; }
 }
 
-.placeholder-content {
+.asset-name-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.asset-name {
+  font-weight: $font-weight-medium;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.asset-subtitle {
+  font-size: $font-size-xs;
+  color: $text-secondary;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// ── Other Cell Types ──────────────────────────────────────────────────────────
+
+.serial-cell,
+.location-cell {
+  font-size: $font-size-sm;
+  color: $text-secondary;
   width: 100%;
-  max-width: 520px;
-
-  padding: $space-10;
-
-  text-align: center;
-
-  border-radius: $radius-xl;
-
-  background-color: $surface;
-
-  box-shadow: $shadow-md;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
 }
 
-.placeholder-icon {
+.cell-muted {
+  color: $text-secondary;
+}
+
+// ── Status Badge ──────────────────────────────────────────────────────────────
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: $space-1 $space-3;
+  border-radius: $radius-round;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-semibold;
+  white-space: nowrap;
+
+  &--available    { background: $chip-available-bg;   color: $chip-available-text; }
+  &--assigned     { background: $chip-assigned-bg;    color: $chip-assigned-text; }
+  &--under_repair { background: $chip-maintenance-bg; color: $chip-maintenance-text; }
+  &--damaged      { background: $error-bg;            color: $error; border: 1px solid $error-border; }
+  &--retired      { background: $chip-inactive-bg;    color: $chip-inactive-text; }
+}
+
+// ── Warranty Badge ────────────────────────────────────────────────────────────
+
+.warranty-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-
-  width: 72px;
-  height: 72px;
-
-  margin-bottom: $space-6;
-
-  border-radius: $radius-xl;
-
-  background-color: $primary-light;
-}
-
-.placeholder-icon mat-icon {
-  width: 32px;
-  height: 32px;
-
-  font-size: 32px;
-
-  color: $primary;
-}
-
-.placeholder-title {
-  margin: 0 0 $space-2;
-
-  font-size: $font-size-h2;
+  padding: $space-1 $space-3;
+  border-radius: $radius-round;
+  font-size: $font-size-xs;
   font-weight: $font-weight-semibold;
+  white-space: nowrap;
 
-  color: $text-primary;
+  &--critical { background: $error-bg;   color: $error;          border: 1px solid $error-border; }
+  &--warning  { background: $warning-bg; color: $text-primary;   border: 1px solid $warning-border; }
+  &--safe     { background: $success-bg; color: $secondary-dark; border: 1px solid $success-border; }
 }
 
-.placeholder-subtitle {
-  margin: 0 0 $space-6;
+// ── Action Trigger ────────────────────────────────────────────────────────────
 
-  font-size: $font-size-body;
-
-  color: $text-secondary;
-
-  line-height: 1.6;
+.action-trigger {
+  opacity: 0.35;
+  transition: opacity 0.15s;
 }
 
-.placeholder-badge {
-  display: inline-block;
+.table-row:hover .action-trigger {
+  opacity: 1;
+}
 
-  padding: $space-2 $space-4;
+// ── Danger Menu Item ──────────────────────────────────────────────────────────
 
-  border-radius: $radius-lg;
+.menu-danger {
+  color: $error;
 
-  background-color: $primary-light;
+  mat-icon { color: $error; }
 
-  color: $primary;
-
-  font-size: $font-size-caption;
-  font-weight: $font-weight-medium;
-
-  letter-spacing: 0.5px;
+  &[disabled] {
+    color: $inactive;
+    mat-icon { color: $inactive; }
+  }
 }

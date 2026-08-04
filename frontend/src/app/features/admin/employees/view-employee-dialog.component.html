@@ -1,0 +1,105 @@
+<div class="view-dialog">
+
+  <!-- ── Profile Banner ────────────────────────────────────────────────────── -->
+  <div class="profile-banner">
+    <button mat-icon-button class="banner-close" (click)="dialogRef.close()" aria-label="Close">
+      <mat-icon>close</mat-icon>
+    </button>
+    <div class="profile-avatar">{{ initials }}</div>
+    <div class="profile-info">
+      <h2 class="profile-name">{{ fullName }}</h2>
+      <p class="profile-designation">{{ employee.designation }}</p>
+      <div class="profile-meta">
+        <span class="profile-code">{{ employee.employeeCode }}</span>
+        <app-status-chip [status]="employee.status"></app-status-chip>
+      </div>
+    </div>
+  </div>
+
+  <mat-dialog-content class="view-content">
+
+    <!-- Personal Information -->
+    <section class="info-section">
+      <p class="info-section__label">Personal Information</p>
+      <div class="info-grid">
+
+        <div class="info-item">
+          <mat-icon class="info-item__icon">mail_outline</mat-icon>
+          <div class="info-item__body">
+            <span class="info-item__label">Email</span>
+            <span class="info-item__value">{{ employee.email }}</span>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <mat-icon class="info-item__icon">phone</mat-icon>
+          <div class="info-item__body">
+            <span class="info-item__label">Phone</span>
+            <span class="info-item__value">{{ employee.phone || '—' }}</span>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <mat-icon class="info-item__icon">calendar_today</mat-icon>
+          <div class="info-item__body">
+            <span class="info-item__label">Joining Date</span>
+            <span class="info-item__value">
+              {{ employee.joiningDate ? (employee.joiningDate | date : 'dd MMM yyyy') : '—' }}
+            </span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <mat-divider></mat-divider>
+
+    <!-- Organisation -->
+    <section class="info-section">
+      <p class="info-section__label">Organisation</p>
+      <div class="info-grid">
+
+        <div class="info-item">
+          <mat-icon class="info-item__icon">domain</mat-icon>
+          <div class="info-item__body">
+            <span class="info-item__label">Department</span>
+            <span class="info-item__value">{{ employee.department }}</span>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <mat-icon class="info-item__icon">work_outline</mat-icon>
+          <div class="info-item__body">
+            <span class="info-item__label">Designation</span>
+            <span class="info-item__value">{{ employee.designation }}</span>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <mat-icon class="info-item__icon">manage_accounts</mat-icon>
+          <div class="info-item__body">
+            <span class="info-item__label">Role</span>
+            <span class="info-item__value role-badge" [class]="'role-badge--' + employee.role.toLowerCase()">
+              {{ roleLabel }}
+            </span>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <mat-icon class="info-item__icon">person</mat-icon>
+          <div class="info-item__body">
+            <span class="info-item__label">Manager</span>
+            <span class="info-item__value">{{ employee.managerName || '—' }}</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </mat-dialog-content>
+
+  <mat-dialog-actions class="view-actions">
+    <button mat-stroked-button (click)="dialogRef.close()">Close</button>
+  </mat-dialog-actions>
+
+</div>

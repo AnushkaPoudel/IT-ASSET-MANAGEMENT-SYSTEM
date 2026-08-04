@@ -1,0 +1,48 @@
+@use '../../../../styles/colors' as *;
+@use '../../../../styles/spacing' as *;
+@use '../../../../styles/typography' as *;
+@use '../../../../styles/radius' as *;
+
+.request-status-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: $space-1 $space-3;
+  border-radius: $radius-round;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-semibold;
+  white-space: nowrap;
+  width: fit-content;
+
+  &--pending_manager,
+  &--pending_admin {
+    background: $warning-bg;
+    color: $text-primary;
+    border: 1px solid $warning-border;
+  }
+
+  &--approved,
+  &--completed {
+    background: $success-bg;
+    color: $secondary-dark;
+    border: 1px solid $success-border;
+  }
+
+  &--rejected {
+    background: $error-bg;
+    color: $error;
+    border: 1px solid $error-border;
+  }
+
+  &--in_progress {
+    background: $info-bg;
+    color: $info;
+    border: 1px solid $info-border;
+  }
+
+  &--on_hold {
+    background: $inactive-bg;
+    color: $inactive;
+    border: 1px solid $outline;
+  }
+}

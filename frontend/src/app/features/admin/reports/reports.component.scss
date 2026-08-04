@@ -3,92 +3,75 @@
 @use '../../../../styles/typography' as *;
 @use '../../../../styles/radius' as *;
 @use '../../../../styles/shadows' as *;
+@use '../../../../styles/breakpoints' as *;
 
 :host {
   display: block;
+  height: 100%;
 }
 
-.placeholder-page {
+.page {
   display: flex;
-  align-items: center;
-  justify-content: center;
+  flex-direction: column;
+  gap: $space-5;
+  padding: $space-7;
+  background: $background;
+  min-height: 100%;
 
-  min-height: 60vh;
-
-  background-color: $background;
+  @media (max-width: #{$breakpoint-md}) { padding: $space-5 $space-4; }
+  @media (max-width: #{$breakpoint-sm}) { padding: $space-4; gap: $space-4; }
 }
 
-.placeholder-content {
-  width: 100%;
-  max-width: 520px;
-
-  padding: $space-10;
-
-  text-align: center;
-
-  border-radius: $radius-xl;
-
-  background-color: $surface;
-
-  box-shadow: $shadow-md;
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: $space-4;
 }
 
-.placeholder-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  width: 72px;
-  height: 72px;
-
-  margin-bottom: $space-6;
-
-  border-radius: $radius-xl;
-
-  background-color: $primary-light;
-}
-
-.placeholder-icon mat-icon {
-  width: 32px;
-  height: 32px;
-
-  font-size: 32px;
-
-  color: $primary;
-}
-
-.placeholder-title {
-  margin: 0 0 $space-2;
-
-  font-size: $font-size-h2;
-  font-weight: $font-weight-semibold;
-
+.page-title {
+  font-size: $font-size-2xl;
+  font-weight: $font-weight-bold;
   color: $text-primary;
+  margin: 0;
 }
 
-.placeholder-subtitle {
-  margin: 0 0 $space-6;
-
-  font-size: $font-size-body;
-
+.page-subtitle {
+  font-size: $font-size-sm;
   color: $text-secondary;
-
-  line-height: 1.6;
+  margin: $space-1 0 0;
 }
 
-.placeholder-badge {
-  display: inline-block;
+// ── Statistics Grid ───────────────────────────────────────────────────────────
 
-  padding: $space-2 $space-4;
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: $space-5;
 
-  border-radius: $radius-lg;
+  @media (max-width: #{$breakpoint-lg}) { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: #{$breakpoint-sm}) { grid-template-columns: 1fr; }
+}
 
-  background-color: $primary-light;
+// ── Report Tabs ───────────────────────────────────────────────────────────────
 
-  color: $primary;
+.report-tabs {
+  background: $surface;
+  border-radius: $card-radius;
+  border: 1px solid $border;
+  box-shadow: $card-shadow;
+  overflow: hidden;
 
-  font-size: $font-size-caption;
-  font-weight: $font-weight-medium;
+  ::ng-deep .mat-mdc-tab-header {
+    border-bottom: 1px solid $border;
+    background: $table-header-background;
+  }
 
-  letter-spacing: 0.5px;
+  ::ng-deep .mdc-tab__text-label {
+    font-weight: $font-weight-medium;
+  }
+}
+
+.tab-panel {
+  padding: $space-5;
 }

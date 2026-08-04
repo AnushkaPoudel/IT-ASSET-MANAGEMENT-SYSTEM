@@ -1,0 +1,89 @@
+<div class="report-table-wrap">
+
+  <div class="toolbar">
+    <div class="search-box">
+      <mat-icon class="search-icon">search</mat-icon>
+      <input
+        class="search-input"
+        type="search"
+        [formControl]="searchControl"
+        placeholder="Search by code, name, brand, location…"
+        aria-label="Search damaged assets"
+      />
+      @if (searchControl.value) {
+        <button mat-icon-button class="search-clear" (click)="clearSearch()" matTooltip="Clear search">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
+    </div>
+    <span class="results-count">
+      {{ filteredItems().length }} {{ filteredItems().length === 1 ? 'asset' : 'assets' }}
+    </span>
+  </div>
+
+  <div class="table-card">
+
+    @if (loading()) {
+      <app-loading-placeholder [rows]="6"></app-loading-placeholder>
+    } @else {
+
+    <mat-table [dataSource]="dataSource" matSort class="report-table" aria-label="Damaged assets">
+
+      <ng-container matColumnDef="assetCode">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Code</mat-header-cell>
+        <mat-cell *matCellDef="let d"><span class="code-chip">{{ d.assetCode }}</span></mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="assetName">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Asset</mat-header-cell>
+        <mat-cell *matCellDef="let d">{{ d.assetName }}</mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="category">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Category</mat-header-cell>
+        <mat-cell *matCellDef="let d">{{ d.category }}</mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="brand">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Brand / Model</mat-header-cell>
+        <mat-cell *matCellDef="let d">{{ d.brand }} · {{ d.model }}</mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="location">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Location</mat-header-cell>
+        <mat-cell *matCellDef="let d">{{ d.location }}</mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="assetCondition">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Condition</mat-header-cell>
+        <mat-cell *matCellDef="let d">
+          <span class="status-badge status-badge--damaged">{{ d.assetCondition }}</span>
+        </mat-cell>
+      </ng-container>
+
+      <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+      <mat-row *matRowDef="let row; columns: displayedColumns;"></mat-row>
+
+    </mat-table>
+
+    @if (filteredItems().length === 0) {
+      <app-empty-state
+        icon="build_circle"
+        [title]="items().length === 0 ? 'No damaged assets' : 'No results found'"
+        [message]="items().length === 0 ? 'Great news — nothing is currently marked as damaged.' : 'Try a different search term.'"
+      ></app-empty-state>
+    }
+
+    }
+
+    <mat-paginator
+      [length]="filteredItems().length"
+      [pageSize]="pageSize"
+      [pageSizeOptions]="pageSizeOptions"
+      showFirstLastButtons
+      aria-label="Damaged assets pages"
+    />
+
+  </div>
+
+</div>

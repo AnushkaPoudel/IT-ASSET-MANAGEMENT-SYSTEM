@@ -8,6 +8,7 @@ import org.app.itassetmanagementsystem.model.Employee;
 import org.app.itassetmanagementsystem.service.EmployeeService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
@@ -43,6 +44,7 @@ public class EmployeeController {
     }
 
     @GetMapping
+    @Transactional(readOnly = true)
     public ResponseEntity<List<EmployeeResponseDTO>> getAllEmployees() {
 
         return ResponseEntity.ok(
@@ -51,6 +53,7 @@ public class EmployeeController {
     }
 
     @GetMapping("/{id}")
+    @Transactional(readOnly = true)
     public ResponseEntity<EmployeeResponseDTO> getEmployeeById(
             @PathVariable Long id) {
 
@@ -61,6 +64,7 @@ public class EmployeeController {
     }
 
     @GetMapping("/managers")
+    @Transactional(readOnly = true)
     public ResponseEntity<List<EmployeeResponseDTO>> getManagers() {
 
         return ResponseEntity.ok(

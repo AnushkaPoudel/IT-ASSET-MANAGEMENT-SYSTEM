@@ -1,23 +1,179 @@
-<div class="placeholder-page">
+<div class="page">
 
-  <main class="placeholder-content">
+  <!-- ── Page Header ──────────────────────────────────────────────────────── -->
+  <div class="page-header">
+    <div class="page-header__text">
+      <h1 class="page-title">My Requests</h1>
+      <p class="page-subtitle">Raise and track your asset requests</p>
+    </div>
+    <button mat-flat-button color="primary" [matMenuTriggerFor]="newRequestMenu">
+      <mat-icon>add</mat-icon>
+      New Request
+    </button>
+  </div>
 
-    <div class="placeholder-icon">
-      <mat-icon>assignment</mat-icon>
+  <mat-menu #newRequestMenu="matMenu">
+    <button mat-menu-item (click)="onRaiseNewAsset()">
+      <mat-icon>add_box</mat-icon>
+      <span>New Asset</span>
+    </button>
+    <button mat-menu-item (click)="onRaiseAssetRequest('REPAIR')">
+      <mat-icon>build</mat-icon>
+      <span>Repair</span>
+    </button>
+    <button mat-menu-item (click)="onRaiseAssetRequest('REPLACEMENT')">
+      <mat-icon>sync_alt</mat-icon>
+      <span>Replacement</span>
+    </button>
+    <button mat-menu-item (click)="onRaiseAssetRequest('RETURN')">
+      <mat-icon>assignment_return</mat-icon>
+      <span>Return</span>
+    </button>
+  </mat-menu>
+
+  <!-- ── Toolbar / Filters ────────────────────────────────────────────────── -->
+  <div class="toolbar">
+
+    <div class="search-box">
+      <mat-icon class="search-icon">search</mat-icon>
+      <input
+        class="search-input"
+        type="search"
+        [formControl]="searchControl"
+        placeholder="Search by ID, asset, or reason…"
+        aria-label="Search requests"
+      />
+      @if (searchControl.value) {
+        <button mat-icon-button class="search-clear" (click)="searchControl.setValue('')" matTooltip="Clear search">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
     </div>
 
-    <h1 class="placeholder-title">
-      Asset Requests
-    </h1>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filter-field">
+      <mat-label>Type</mat-label>
+      <mat-select [value]="selectedType()" (selectionChange)="selectedType.set($event.value)">
+        <mat-option value="">All Types</mat-option>
+        @for (type of requestTypes; track type) {
+          <mat-option [value]="type">{{ requestTypeLabel(type) }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
 
-    <p class="placeholder-subtitle">
-      This page is currently under development.
-    </p>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filter-field">
+      <mat-label>Status</mat-label>
+      <mat-select [value]="selectedStatus()" (selectionChange)="selectedStatus.set($event.value)">
+        <mat-option value="">All Statuses</mat-option>
+        @for (status of requestStatuses; track status) {
+          <mat-option [value]="status">{{ status }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
 
-    <span class="placeholder-badge">
-      Coming Soon
+    @if (hasActiveFilters()) {
+      <button mat-stroked-button (click)="clearFilters()">
+        <mat-icon>filter_list_off</mat-icon>
+        Clear
+      </button>
+    }
+
+  </div>
+
+  <!-- ── Results Bar ──────────────────────────────────────────────────────── -->
+  <div class="results-bar">
+    <span class="results-count">
+      {{ filteredRequests().length }} {{ filteredRequests().length === 1 ? 'request' : 'requests' }}
     </span>
+    @if (hasActiveFilters()) {
+      <span class="results-filtered">· filtered</span>
+    }
+  </div>
 
-  </main>
+  <!-- ── Table Card ───────────────────────────────────────────────────────── -->
+  <div class="table-card">
+
+    @if (loading()) {
+      <app-loading-placeholder [rows]="6"></app-loading-placeholder>
+    } @else {
+
+    <mat-table [dataSource]="dataSource" matSort class="requests-table" aria-label="My requests">
+
+      <ng-container matColumnDef="requestId">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>ID</mat-header-cell>
+        <mat-cell *matCellDef="let r"><span class="request-id-chip">#{{ r.requestId }}</span></mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="requestType">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Type</mat-header-cell>
+        <mat-cell *matCellDef="let r">{{ requestTypeLabel(r.requestType) }}</mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="assetCode">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Asset</mat-header-cell>
+        <mat-cell *matCellDef="let r">{{ r.assetCode ?? '—' }}</mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="priority">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Priority</mat-header-cell>
+        <mat-cell *matCellDef="let r"><app-priority-chip [priority]="r.priority"></app-priority-chip></mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="status">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Status</mat-header-cell>
+        <mat-cell *matCellDef="let r"><app-request-status-chip [status]="r.status"></app-request-status-chip></mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="createdAt">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Submitted</mat-header-cell>
+        <mat-cell *matCellDef="let r">{{ r.createdAt | date:'dd MMM yyyy' }}</mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <mat-header-cell *matHeaderCellDef></mat-header-cell>
+        <mat-cell *matCellDef="let r">
+          <button mat-icon-button (click)="onView(r)" matTooltip="View details">
+            <mat-icon>visibility</mat-icon>
+          </button>
+        </mat-cell>
+      </ng-container>
+
+      <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+      <mat-row *matRowDef="let row; columns: displayedColumns;"></mat-row>
+
+    </mat-table>
+
+    @if (filteredRequests().length === 0) {
+      @if (requests().length === 0) {
+        <app-empty-state
+          icon="assignment"
+          title="No requests yet"
+          message="Raise your first request using the button above."
+          actionLabel="New Request"
+          actionIcon="add"
+          (action)="onRaiseNewAsset()"
+        ></app-empty-state>
+      } @else {
+        <app-empty-state
+          icon="search_off"
+          title="No results found"
+          message="Try adjusting your search or clearing the filters."
+          actionLabel="Clear Filters"
+          actionIcon="filter_list_off"
+          (action)="clearFilters()"
+        ></app-empty-state>
+      }
+    }
+
+    }
+
+    <mat-paginator
+      [length]="filteredRequests().length"
+      [pageSize]="pageSize"
+      [pageSizeOptions]="pageSizeOptions"
+      showFirstLastButtons
+      aria-label="My requests pages"
+    />
+
+  </div>
 
 </div>

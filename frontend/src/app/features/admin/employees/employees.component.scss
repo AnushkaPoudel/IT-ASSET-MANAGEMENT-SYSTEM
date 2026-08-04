@@ -148,7 +148,8 @@
   border-radius: $card-radius;
   border: 1px solid $border;
   box-shadow: $card-shadow;
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 
 // ── Loading Overlay ───────────────────────────────────────────────────────────
@@ -175,6 +176,7 @@
 
 .employees-table {
   width: 100%;
+  min-width: 950px;
 
   ::ng-deep .mat-mdc-header-row {
     background: $table-header-background;

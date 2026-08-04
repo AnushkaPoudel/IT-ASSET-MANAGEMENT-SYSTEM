@@ -148,13 +148,15 @@
   border-radius: $card-radius;
   border: 1px solid $border;
   box-shadow: $card-shadow;
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 
 // ── Material Table Overrides ──────────────────────────────────────────────────
 
 .approvals-table {
   width: 100%;
+  min-width: 850px;
 
   ::ng-deep .mat-mdc-header-row {
     background: $table-header-background;

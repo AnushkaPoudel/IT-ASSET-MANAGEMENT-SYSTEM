@@ -3,19 +3,38 @@
 @use '../../../../styles/typography' as *;
 @use '../../../../styles/radius' as *;
 @use '../../../../styles/shadows' as *;
+@use '../../../../styles/breakpoints' as *;
 
 :host {
 
   display: block;
 
-  width: 280px;
-
-  min-width: 280px;
-
   height: 100%;
+
+  transition: width 0.2s ease, min-width 0.2s ease;
+
+  // Desktop: the host is a normal flex child, so its width drives layout reflow.
+  @media (min-width: #{$breakpoint-md + 1}) {
+    width: $sidebar-width-expanded;
+    min-width: $sidebar-width-expanded;
+
+    &.collapsed {
+      width: $sidebar-width-collapsed;
+      min-width: $sidebar-width-collapsed;
+    }
+  }
+
+  // Mobile: the visible panel is fixed-position (see .sidebar below), so the
+  // host itself takes up no flex space regardless of collapsed/open state.
+  @media (max-width: #{$breakpoint-md}) {
+    width: 0;
+    min-width: 0;
+  }
 }
 
 .sidebar {
+
+  position: relative;
 
   display: flex;
 
@@ -28,6 +47,29 @@
   border-right: 1px solid $border;
 
   box-shadow: $sidebar-shadow;
+
+  transition: width 0.2s ease;
+
+  @media (min-width: #{$breakpoint-md + 1}) {
+    width: 100%;
+  }
+
+  // Below the drawer breakpoint, the sidebar leaves normal flow entirely and
+  // becomes a fixed off-canvas panel toggled by LayoutService.mobileSidebarOpen.
+  @media (max-width: #{$breakpoint-md}) {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: $sidebar-width-expanded;
+    z-index: $z-index-sidebar;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+
+    &.mobile-open {
+      transform: translateX(0);
+    }
+  }
 }
 
 /* =======================================================
@@ -35,6 +77,8 @@
 ======================================================= */
 
 .logo {
+
+  position: relative;
 
   display: flex;
 
@@ -45,6 +89,22 @@
   padding: $space-5;
 
   border-bottom: 1px solid $border;
+
+  transition: padding 0.2s ease;
+}
+
+.mobile-close {
+
+  display: none;
+
+  margin-left: auto;
+
+  color: $text-secondary;
+  flex-shrink: 0;
+
+  @media (max-width: #{$breakpoint-md}) {
+    display: flex;
+  }
 }
 
 .logo-icon {
@@ -232,4 +292,109 @@
   font-size: $font-size-xs;
 
   color: $text-secondary;
+
+  white-space: nowrap;
+
+  overflow: hidden;
+}
+
+/* =======================================================
+   Collapse Toggle (desktop only)
+======================================================= */
+
+.collapse-toggle {
+
+  position: absolute;
+
+  top: 68px;
+
+  right: -14px;
+
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+
+  padding: 0;
+
+  border-radius: $radius-circle;
+
+  background: $surface;
+
+  border: 1.5px solid $border;
+
+  box-shadow: $shadow-xs;
+
+  color: $text-secondary;
+
+  z-index: 1;
+
+  transition: background 0.18s, border-color 0.18s, color 0.18s;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+
+  &:hover {
+    background: $primary-light;
+    border-color: $primary;
+    color: $primary;
+  }
+
+  @media (max-width: #{$breakpoint-md}) {
+    display: none;
+  }
+}
+
+/* =======================================================
+   Collapsed State (desktop)
+======================================================= */
+
+.sidebar.collapsed {
+
+  .logo {
+    justify-content: center;
+    padding: $space-4 $space-2;
+  }
+
+  .logo-text {
+    display: none;
+  }
+
+  .navigation {
+    padding: $space-4 $space-3;
+  }
+
+  .nav-item {
+    justify-content: center;
+    gap: 0;
+    padding: 14px 8px;
+  }
+
+  .label {
+    display: none;
+  }
+
+  .active-indicator {
+    left: -12px;
+  }
+
+  .sidebar-footer {
+    padding: $space-4 $space-3;
+  }
+
+  .logout-button {
+    justify-content: center;
+
+    ::ng-deep .mdc-button__label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+
+  .version {
+    display: none;
+  }
 }

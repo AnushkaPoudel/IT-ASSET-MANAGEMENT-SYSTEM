@@ -1,5 +1,14 @@
 <header class="header">
 
+  <!-- Mobile menu toggle -->
+  <button
+    mat-icon-button
+    class="menu-toggle"
+    (click)="layout.openMobileSidebar()"
+    aria-label="Open menu">
+    <mat-icon>menu</mat-icon>
+  </button>
+
   <!-- Search -->
   <div class="search" role="search">
     <mat-icon class="search-icon" aria-hidden="true">search</mat-icon>

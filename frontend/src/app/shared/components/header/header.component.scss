@@ -17,11 +17,24 @@
   padding: 0 $space-6;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: $space-4;
   background: $surface;
   border-bottom: 1px solid $border;
   box-shadow: $shadow-sm;
+
+  @media (max-width: #{$breakpoint-sm}) { padding: 0 $space-4; }
+}
+
+// ── Mobile menu toggle ────────────────────────────────────────────────────
+
+.menu-toggle {
+  display: none;
+  flex-shrink: 0;
+  color: $text-secondary;
+
+  &:hover { color: $primary; }
+
+  @media (max-width: #{$breakpoint-md}) { display: flex; }
 }
 
 // ── Search ─────────────────────────────────────────────────────────────────
@@ -83,6 +96,7 @@
   align-items: center;
   gap: $space-2;
   flex-shrink: 0;
+  margin-left: auto;
 }
 
 // ── Profile pill ───────────────────────────────────────────────────────────

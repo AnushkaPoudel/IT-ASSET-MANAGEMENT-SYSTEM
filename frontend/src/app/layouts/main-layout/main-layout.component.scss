@@ -1,5 +1,6 @@
 @use '../../../styles/colors' as *;
 @use '../../../styles/spacing' as *;
+@use '../../../styles/breakpoints' as *;
 
 :host {
 
@@ -36,4 +37,32 @@
   padding: $space-6;
 
   background: $background;
+
+  min-width: 0;
+}
+
+.backdrop {
+
+  display: none;
+
+  @media (max-width: #{$breakpoint-md}) {
+    display: block;
+
+    position: fixed;
+    inset: 0;
+
+    background: $overlay-background;
+
+    z-index: $z-index-fixed;
+
+    opacity: 0;
+    pointer-events: none;
+
+    transition: opacity 0.25s ease;
+
+    &.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
 }

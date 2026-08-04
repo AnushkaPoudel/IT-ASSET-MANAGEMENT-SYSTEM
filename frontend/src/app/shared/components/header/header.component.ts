@@ -6,6 +6,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../../core/services/auth.service';
+import { LayoutService } from '../../../core/services/layout.service';
 import { Role } from '../../../core/enums/role.enum';
 import { ROUTES } from '../../../core/constants/route.constants';
 
@@ -26,6 +27,8 @@ export class HeaderComponent {
 
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+
+  readonly layout = inject(LayoutService);
 
   searchQuery = '';
 

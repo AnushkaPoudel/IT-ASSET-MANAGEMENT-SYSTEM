@@ -6,6 +6,13 @@
 
         <app-sidebar />
 
+        <!-- Mobile drawer backdrop -->
+        <div
+            class="backdrop"
+            [class.visible]="layout.mobileSidebarOpen()"
+            (click)="layout.closeMobileSidebar()">
+        </div>
+
         <main class="layout-content">
 
             <router-outlet />

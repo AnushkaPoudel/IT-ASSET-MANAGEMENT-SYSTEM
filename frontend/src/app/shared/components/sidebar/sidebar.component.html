@@ -1,4 +1,4 @@
-<div class="sidebar">
+<div class="sidebar" [class.collapsed]="layout.sidebarCollapsed()" [class.mobile-open]="layout.mobileSidebarOpen()">
 
   <!-- ================= Logo ================= -->
 
@@ -20,6 +20,14 @@
 
     </div>
 
+    <button
+      mat-icon-button
+      class="mobile-close"
+      (click)="layout.closeMobileSidebar()"
+      aria-label="Close menu">
+      <mat-icon>close</mat-icon>
+    </button>
+
   </div>
 
   <!-- ================= Navigation ================= -->
@@ -31,7 +39,11 @@
       <a
         [routerLink]="item.route"
         routerLinkActive="active"
-        class="nav-item">
+        class="nav-item"
+        [matTooltip]="item.label"
+        [matTooltipDisabled]="!layout.sidebarCollapsed()"
+        matTooltipPosition="right"
+        (click)="onNavClick()">
 
         <span class="active-indicator"></span>
 
@@ -49,6 +61,18 @@
 
   </nav>
 
+  <!-- ================= Collapse Toggle ================= -->
+
+  <button
+    mat-icon-button
+    class="collapse-toggle"
+    (click)="layout.toggleSidebar()"
+    [matTooltip]="layout.sidebarCollapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
+    matTooltipPosition="right"
+    [attr.aria-label]="layout.sidebarCollapsed() ? 'Expand sidebar' : 'Collapse sidebar'">
+    <mat-icon>{{ layout.sidebarCollapsed() ? 'chevron_right' : 'chevron_left' }}</mat-icon>
+  </button>
+
   <!-- ================= Footer ================= -->
 
   <div class="sidebar-footer">
@@ -56,11 +80,14 @@
     <button
       mat-button
       class="logout-button"
+      [matTooltip]="'Logout'"
+      [matTooltipDisabled]="!layout.sidebarCollapsed()"
+      matTooltipPosition="right"
       (click)="logout()">
 
       <mat-icon>logout</mat-icon>
 
-      Logout
+      <span class="label">Logout</span>
 
     </button>
 

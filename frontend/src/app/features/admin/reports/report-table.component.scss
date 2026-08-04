@@ -86,11 +86,13 @@
   border-radius: $card-radius;
   border: 1px solid $border;
   box-shadow: $card-shadow;
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 
 .report-table {
   width: 100%;
+  min-width: 700px;
 
   ::ng-deep .mat-mdc-header-row {
     background: $table-header-background;

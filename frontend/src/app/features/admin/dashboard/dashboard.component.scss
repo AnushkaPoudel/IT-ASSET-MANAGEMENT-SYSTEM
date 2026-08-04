@@ -375,6 +375,9 @@
 .requests-table {
   display: flex;
   flex-direction: column;
+  // Column grid has a real minimum width — scroll horizontally on narrow
+  // screens instead of squeezing every column (and its chips) unreadably.
+  overflow-x: auto;
 
   &__head {
     display: grid;
@@ -383,6 +386,7 @@
     padding: $space-3 $space-6;
     background: $table-header-background;
     border-bottom: 1px solid $border;
+    min-width: 640px;
 
     span {
       font-size: $font-size-xs;
@@ -390,10 +394,6 @@
       color: $text-secondary;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-    }
-
-    @media (max-width: #{$breakpoint-md}) {
-      display: none;
     }
   }
 
@@ -434,6 +434,7 @@
     border-bottom: 1px solid $border;
     font-size: $font-size-sm;
     color: $text-primary;
+    min-width: 640px;
 
     &:last-child { border-bottom: none; }
     &:hover { background: $table-row-hover; }

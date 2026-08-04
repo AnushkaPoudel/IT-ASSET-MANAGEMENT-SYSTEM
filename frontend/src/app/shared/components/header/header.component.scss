@@ -85,32 +85,6 @@
   flex-shrink: 0;
 }
 
-// ── Notification ───────────────────────────────────────────────────────────
-
-.notif-btn {
-  position: relative;
-  color: $text-secondary;
-
-  &:hover { color: $primary; }
-}
-
-.notif-badge {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 17px;
-  height: 17px;
-  border-radius: $radius-circle;
-  background: $error;
-  color: $surface;
-  font-size: 10px;
-  font-weight: $font-weight-bold;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
-}
-
 // ── Profile pill ───────────────────────────────────────────────────────────
 
 .profile-pill {

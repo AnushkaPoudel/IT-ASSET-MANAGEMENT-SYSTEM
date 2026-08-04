@@ -161,7 +161,9 @@
             <div class="requests-table__row">
               <span class="requests-table__employee" [matTooltip]="r.employeeName">{{ r.employeeName }}</span>
               <span>{{ requestTypeLabel(r.requestType) }}</span>
-              <span class="requests-table__asset" [matTooltip]="r.assetName ?? ''">{{ r.assetName ?? '—' }}</span>
+              <span class="requests-table__asset" [matTooltip]="r.assetName ?? r.requestedCategory ?? ''">
+                {{ r.assetName ?? r.requestedCategory ?? '—' }}
+              </span>
               <app-priority-chip [priority]="r.priority"></app-priority-chip>
               <app-request-status-chip [status]="r.status"></app-request-status-chip>
               <span>{{ r.createdAt | date:'dd MMM yyyy' }}</span>

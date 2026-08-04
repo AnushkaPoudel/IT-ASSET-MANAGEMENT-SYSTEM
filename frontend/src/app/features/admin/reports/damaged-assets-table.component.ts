@@ -1,5 +1,5 @@
 import {
-  AfterViewInit, Component, DestroyRef, OnInit, ViewChild, computed, effect, inject, signal,
+  Component, DestroyRef, OnInit, computed, effect, inject, signal, viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -28,13 +28,13 @@ import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS, SEARCH_DEBOUNCE_MS } from '../../
   templateUrl: './damaged-assets-table.component.html',
   styleUrl: './report-table.component.scss',
 })
-export class DamagedAssetsTableComponent implements OnInit, AfterViewInit {
+export class DamagedAssetsTableComponent implements OnInit {
 
   private readonly service = inject(AdminReportsService);
   private readonly destroyRef = inject(DestroyRef);
 
-  @ViewChild(MatSort) private sort!: MatSort;
-  @ViewChild(MatPaginator) private paginator!: MatPaginator;
+  private readonly sortRef = viewChild(MatSort);
+  private readonly paginatorRef = viewChild(MatPaginator);
 
   readonly dataSource = new MatTableDataSource<DamagedAsset>([]);
   readonly displayedColumns = ['assetCode', 'assetName', 'category', 'brand', 'location', 'assetCondition'];
@@ -68,6 +68,16 @@ export class DamagedAssetsTableComponent implements OnInit, AfterViewInit {
       this.dataSource.data = this.filteredItems();
       if (this.dataSource.paginator) this.dataSource.paginator.firstPage();
     });
+
+    // The table (and its MatSort/MatPaginator) only mounts once loading() flips to
+    // false, so ngAfterViewInit runs too early to see them — reconnect reactively
+    // whenever the view queries resolve instead.
+    effect(() => {
+      const sort = this.sortRef();
+      const paginator = this.paginatorRef();
+      if (sort) this.dataSource.sort = sort;
+      if (paginator) this.dataSource.paginator = paginator;
+    });
   }
 
   ngOnInit(): void {
@@ -76,11 +86,6 @@ export class DamagedAssetsTableComponent implements OnInit, AfterViewInit {
       next: (data) => { this.items.set(data); this.loading.set(false); },
       error: () => this.loading.set(false),
     });
-  }
-
-  ngAfterViewInit(): void {
-    this.dataSource.sort = this.sort;
-    this.dataSource.paginator = this.paginator;
   }
 
   clearSearch(): void {

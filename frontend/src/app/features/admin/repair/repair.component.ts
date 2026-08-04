@@ -1,5 +1,4 @@
 import {
-  AfterViewInit,
   Component,
   computed,
   DestroyRef,
@@ -7,7 +6,7 @@ import {
   inject,
   OnInit,
   signal,
-  ViewChild,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe } from '@angular/common';
@@ -66,15 +65,15 @@ import {
   templateUrl: './repair.component.html',
   styleUrl: './repair.component.scss',
 })
-export class AdminRepairComponent implements OnInit, AfterViewInit {
+export class AdminRepairComponent implements OnInit {
 
   private readonly service = inject(AdminRequestsService);
   private readonly notification = inject(NotificationService);
   private readonly dialog = inject(MatDialog);
   private readonly destroyRef = inject(DestroyRef);
 
-  @ViewChild(MatSort) private sort!: MatSort;
-  @ViewChild(MatPaginator) private paginator!: MatPaginator;
+  private readonly sortRef = viewChild(MatSort);
+  private readonly paginatorRef = viewChild(MatPaginator);
 
   readonly dataSource = new MatTableDataSource<RequestResponse>([]);
   readonly displayedColumns = [
@@ -142,15 +141,20 @@ export class AdminRepairComponent implements OnInit, AfterViewInit {
       this.dataSource.data = this.filteredRequests();
       if (this.dataSource.paginator) this.dataSource.paginator.firstPage();
     });
+
+    // The table (and its MatSort/MatPaginator) only mounts once loading() flips to
+    // false, so ngAfterViewInit runs too early to see them — reconnect reactively
+    // whenever the view queries resolve instead.
+    effect(() => {
+      const sort = this.sortRef();
+      const paginator = this.paginatorRef();
+      if (sort) this.dataSource.sort = sort;
+      if (paginator) this.dataSource.paginator = paginator;
+    });
   }
 
   ngOnInit(): void {
     this.loadRequests();
-  }
-
-  ngAfterViewInit(): void {
-    this.dataSource.sort = this.sort;
-    this.dataSource.paginator = this.paginator;
   }
 
   canStartRepair(r: RequestResponse): boolean {

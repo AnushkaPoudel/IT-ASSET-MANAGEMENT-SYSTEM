@@ -1,12 +1,11 @@
 import {
-  AfterViewInit,
   Component,
   computed,
   DestroyRef,
   effect,
   inject,
   signal,
-  ViewChild,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe } from '@angular/common';
@@ -56,14 +55,14 @@ type StatusFilter = AssignmentStatus | 'ALL';
   templateUrl: './assignments.component.html',
   styleUrl: './assignments.component.scss',
 })
-export class AdminAssignmentsComponent implements AfterViewInit {
+export class AdminAssignmentsComponent {
 
   private readonly service = inject(AdminAssignmentsService);
   private readonly dialog = inject(MatDialog);
   private readonly destroyRef = inject(DestroyRef);
 
-  @ViewChild(MatSort) private sort!: MatSort;
-  @ViewChild(MatPaginator) private paginator!: MatPaginator;
+  private readonly sortRef = viewChild(MatSort);
+  private readonly paginatorRef = viewChild(MatPaginator);
 
   readonly dataSource = new MatTableDataSource<AssetAssignmentResponse>([]);
   readonly displayedColumns = [
@@ -125,11 +124,16 @@ export class AdminAssignmentsComponent implements AfterViewInit {
       const status = this.statusFilter();
       this.loadAssignments(status);
     });
-  }
 
-  ngAfterViewInit(): void {
-    this.dataSource.sort = this.sort;
-    this.dataSource.paginator = this.paginator;
+    // The table (and its MatSort/MatPaginator) only mounts once loading() flips to
+    // false, so ngAfterViewInit runs too early to see them — reconnect reactively
+    // whenever the view queries resolve instead.
+    effect(() => {
+      const sort = this.sortRef();
+      const paginator = this.paginatorRef();
+      if (sort) this.dataSource.sort = sort;
+      if (paginator) this.dataSource.paginator = paginator;
+    });
   }
 
   clearFilters(): void {

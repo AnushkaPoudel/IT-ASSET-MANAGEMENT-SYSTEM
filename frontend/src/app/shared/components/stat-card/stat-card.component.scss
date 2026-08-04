@@ -1,0 +1,106 @@
+@use '../../../../styles/colors' as *;
+@use '../../../../styles/spacing' as *;
+@use '../../../../styles/typography' as *;
+@use '../../../../styles/radius' as *;
+@use '../../../../styles/shadows' as *;
+
+:host {
+  display: block;
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  padding: $space-5 $space-6;
+  background: $surface;
+  border-radius: $card-radius;
+  box-shadow: $card-shadow;
+  border: 1px solid $border;
+  cursor: default;
+  transition: box-shadow 0.22s ease, transform 0.22s ease;
+
+  &:hover {
+    box-shadow: $card-hover-shadow;
+    transform: translateY(-2px);
+  }
+
+  &__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: $space-3;
+    margin-bottom: $space-1;
+  }
+
+  &__title {
+    font-size: $font-size-xs;
+    font-weight: $font-weight-semibold;
+    color: $text-secondary;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin: 0;
+    line-height: $line-height-normal;
+  }
+
+  &__icon-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: $radius-lg;
+    flex-shrink: 0;
+
+    mat-icon {
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+      line-height: 20px;
+    }
+  }
+
+  &__value {
+    font-size: $font-size-3xl;
+    font-weight: $font-weight-bold;
+    color: $text-primary;
+    line-height: $line-height-tight;
+    margin: 0;
+  }
+
+  &__subtitle {
+    font-size: $font-size-xs;
+    color: $text-secondary;
+    margin: 0;
+  }
+
+  // Skeleton placeholders while loading
+  &__skeleton-value {
+    height: 36px;
+    width: 80px;
+    border-radius: $radius-sm;
+    background: $border;
+    animation: stat-pulse 1.5s ease-in-out infinite;
+  }
+
+  &__skeleton-label {
+    height: 14px;
+    width: 120px;
+    border-radius: $radius-xs;
+    background: $border;
+    opacity: 0.6;
+    animation: stat-pulse 1.5s ease-in-out infinite;
+  }
+
+  // Color variants — icon background and icon tint
+  &--primary .stat-card__icon-wrap { background: $primary-light;  color: $primary;       }
+  &--info    .stat-card__icon-wrap { background: $info-bg;         color: $info;          }
+  &--warning .stat-card__icon-wrap { background: $warning-bg;      color: $warning;       }
+  &--error   .stat-card__icon-wrap { background: $error-bg;        color: $error;         }
+  &--success .stat-card__icon-wrap { background: $success-bg;      color: $secondary-dark;}
+}
+
+@keyframes stat-pulse {
+  0%, 100% { opacity: 1;    }
+  50%       { opacity: 0.45; }
+}

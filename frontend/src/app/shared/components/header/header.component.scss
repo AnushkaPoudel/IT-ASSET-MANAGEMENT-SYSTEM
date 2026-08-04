@@ -1,156 +1,245 @@
 @use '../../../../styles/colors' as *;
 @use '../../../../styles/spacing' as *;
 @use '../../../../styles/radius' as *;
-@use '../../../../styles/typography' as *;
 @use '../../../../styles/shadows' as *;
+@use '../../../../styles/typography' as *;
+@use '../../../../styles/breakpoints' as *;
 
 :host {
-
   display: block;
-
-  position: sticky;
-
-  top: 0;
-
-  z-index: 100;
-
+  width: 100%;
 }
+
+// ── Shell ──────────────────────────────────────────────────────────────────
 
 .header {
-
-  display: flex;
-
-  align-items: center;
-
   height: 72px;
-
   padding: 0 $space-6;
-
-  background: $header-background;
-
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-4;
+  background: $surface;
   border-bottom: 1px solid $border;
-
-  box-shadow: $header-shadow;
+  box-shadow: $shadow-sm;
 }
 
-.search-box {
+// ── Search ─────────────────────────────────────────────────────────────────
 
-  width: 420px;
-
+.search {
   display: flex;
-
   align-items: center;
+  gap: $space-2;
+  width: 320px;
+  height: 40px;
+  padding: 0 $space-4;
+  border-radius: $radius-round;
+  // Visible tonal background so the bar stands out on a white header
+  background: #f1f3f5;
+  border: 1.5px solid transparent;
+  transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
 
-  gap: $space-3;
+  &:focus-within {
+    background: $surface;
+    border-color: $primary;
+    box-shadow: 0 0 0 3px rgba(111, 75, 242, 0.1);
+  }
 
-  padding: 12px 16px;
+  @media (max-width: #{$breakpoint-md}) { width: 200px; }
 
-  background: $background;
+  @media (max-width: #{$breakpoint-sm}) {
+    width: 40px;
+    padding: 0 $space-2;
+    justify-content: center;
 
-  border: 1px solid $border;
-
-  border-radius: $radius-lg;
-
-  transition: .25s;
+    .search-input { display: none; }
+  }
 }
 
-.search-box:focus-within {
-
-  border-color: $primary;
-
-  box-shadow: $input-focus-shadow;
-}
-
-.search-box input {
-
-  flex: 1;
-
-  border: none;
-
-  outline: none;
-
-  background: transparent;
-
-  font-size: $font-size-sm;
-}
-
-.search-box mat-icon {
-
+.search-icon {
   color: $text-secondary;
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
 }
 
-.spacer {
-
+.search-input {
   flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: $font-size-sm;
+  color: $text-primary;
+  font-family: inherit;
+
+  &::placeholder { color: $inactive; }
 }
 
-.notification-btn {
+// ── Right actions ──────────────────────────────────────────────────────────
 
-  margin-right: $space-4;
-}
-
-.user-button {
-
+.actions {
   display: flex;
-
   align-items: center;
-
-  gap: $space-3;
-
-  padding: $space-2;
-
-  border-radius: $radius-lg;
+  gap: $space-2;
+  flex-shrink: 0;
 }
 
-.user-button:hover {
+// ── Notification ───────────────────────────────────────────────────────────
 
-  background: $surface-variant;
+.notif-btn {
+  position: relative;
+  color: $text-secondary;
+
+  &:hover { color: $primary; }
+}
+
+.notif-badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 17px;
+  height: 17px;
+  border-radius: $radius-circle;
+  background: $error;
+  color: $surface;
+  font-size: 10px;
+  font-weight: $font-weight-bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+// ── Profile pill ───────────────────────────────────────────────────────────
+
+.profile-pill {
+  height: 44px;
+  padding: 0 $space-3 0 $space-2;
+  border-radius: $radius-round;
+  border: 1.5px solid $border;
+  background: $surface;
+  box-shadow: $shadow-xs;
+  transition: background 0.18s, border-color 0.18s, box-shadow 0.18s;
+  // min-width prevents pill from collapsing on short names
+  min-width: 0;
+
+  // mat-button wraps slot content in .mdc-button__label — flex must go there
+  ::ng-deep .mdc-button__label {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+    min-width: 0;
+  }
+
+  &:hover {
+    background: $primary-light;
+    border-color: $primary;
+    box-shadow: 0 0 0 3px rgba(111, 75, 242, 0.1);
+  }
 }
 
 .avatar {
-
-  width: 42px;
-
-  height: 42px;
-
-  border-radius: 50%;
-
+  width: 32px;
+  height: 32px;
+  border-radius: $radius-circle;
+  background: $primary;
+  color: $surface;
   display: flex;
-
   align-items: center;
-
   justify-content: center;
-
-  background: $primary-light;
-
-  color: $primary;
-
-  font-weight: $font-weight-bold;
-}
-
-.user-details {
-
-  display: flex;
-
-  flex-direction: column;
-
-  align-items: flex-start;
-}
-
-.name {
-
-  font-size: $font-size-sm;
-
-  font-weight: $font-weight-semibold;
-
-  color: $text-primary;
-}
-
-.role {
-
   font-size: $font-size-xs;
+  font-weight: $font-weight-bold;
+  flex-shrink: 0;
+  letter-spacing: 0.5px;
+}
 
+.pill-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.2;
+  min-width: 0;
+
+  @media (max-width: #{$breakpoint-sm}) { display: none; }
+}
+
+.pill-name {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: $text-primary;
+  white-space: nowrap;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pill-role {
+  font-size: $font-size-xs;
+  color: $primary;
+  font-weight: $font-weight-medium;
+}
+
+.pill-arrow {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
   color: $text-secondary;
+}
 
-  text-transform: uppercase;
+// ── Profile dropdown ───────────────────────────────────────────────────────
+
+.menu-identity {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  padding: $space-4 $space-5;
+  min-width: 260px;
+  cursor: default;
+}
+
+.menu-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: $radius-circle;
+  background: $primary;
+  color: $surface;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-bold;
+  flex-shrink: 0;
+}
+
+.menu-user {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.menu-name {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+  color: $text-primary;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.menu-email {
+  font-size: $font-size-xs;
+  color: $text-secondary;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// Danger colour for the sign-out item
+::ng-deep .logout-item {
+  color: $error !important;
+
+  mat-icon { color: $error !important; }
+
+  &:hover { background: $error-bg !important; }
 }

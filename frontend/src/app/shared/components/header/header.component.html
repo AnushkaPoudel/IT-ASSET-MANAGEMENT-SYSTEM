@@ -1,90 +1,77 @@
 <header class="header">
 
   <!-- Search -->
-
-  <div class="search-box">
-
-    <mat-icon>search</mat-icon>
-
+  <div class="search" role="search">
+    <mat-icon class="search-icon" aria-hidden="true">search</mat-icon>
     <input
-      type="text"
-      placeholder="Search assets, employees, requests..." />
+      type="search"
+      class="search-input"
+      [(ngModel)]="searchQuery"
+      placeholder="Search..."
+      aria-label="Search" />
+  </div>
+
+  <!-- Right actions -->
+  <div class="actions">
+
+    <!-- Notifications -->
+    <button
+      mat-icon-button
+      class="notif-btn"
+      aria-label="Notifications"
+      matTooltip="Notifications">
+      <mat-icon>notifications_none</mat-icon>
+      <span class="notif-badge" aria-label="3 unread notifications">3</span>
+    </button>
+
+    <!-- Profile pill -->
+    <button
+      mat-button
+      class="profile-pill"
+      [matMenuTriggerFor]="profileMenu"
+      aria-label="User menu"
+      aria-haspopup="true">
+      <div class="avatar" aria-hidden="true">{{ initials }}</div>
+      <div class="pill-info">
+        <span class="pill-name">{{ userName }}</span>
+        <span class="pill-role">{{ roleLabel }}</span>
+      </div>
+      <mat-icon class="pill-arrow" aria-hidden="true">keyboard_arrow_down</mat-icon>
+    </button>
 
   </div>
 
-  <div class="spacer"></div>
-
-  <!-- Notification -->
-
-  <button
-    mat-icon-button
-    matBadge="{{notificationCount}}"
-    matBadgeColor="warn"
-    class="notification-btn">
-
-    <mat-icon>notifications</mat-icon>
-
-  </button>
-
-  <!-- User -->
-
-  <button
-    mat-button
-    class="user-button"
-    [matMenuTriggerFor]="userMenu">
-
-    <div class="avatar">
-
-      {{ user()?.employeeName?.charAt(0) }}
-
-    </div>
-
-    <div class="user-details">
-
-      <div class="name">
-
-        {{ user()?.employeeName }}
-
-      </div>
-
-      <div class="role">
-
-        {{ user()?.role }}
-
-      </div>
-
-    </div>
-
-    <mat-icon>
-
-      keyboard_arrow_down
-
-    </mat-icon>
-
-  </button>
-
 </header>
 
-<mat-menu #userMenu="matMenu">
+<!-- Profile dropdown -->
+<mat-menu #profileMenu="matMenu" class="profile-menu" xPosition="before">
 
-  <button
-    mat-menu-item
-    routerLink="/profile">
+  <!-- User identity — not a menu item, stops click propagation -->
+  <div class="menu-identity" (click)="$event.stopPropagation()">
+    <div class="menu-avatar">{{ initials }}</div>
+    <div class="menu-user">
+      <span class="menu-name">{{ userName }}</span>
+      <span class="menu-email">{{ userEmail }}</span>
+    </div>
+  </div>
 
-    <mat-icon>person</mat-icon>
+  <mat-divider></mat-divider>
 
-    Profile
-
+  <button mat-menu-item (click)="goToProfile()">
+    <mat-icon>person_outline</mat-icon>
+    My Profile
   </button>
 
-  <button
-    mat-menu-item
-    (click)="logout()">
+  <button mat-menu-item (click)="goToSettings()">
+    <mat-icon>settings</mat-icon>
+    Settings
+  </button>
 
+  <mat-divider></mat-divider>
+
+  <button mat-menu-item class="logout-item" (click)="logout()">
     <mat-icon>logout</mat-icon>
-
-    Logout
-
+    Sign Out
   </button>
 
 </mat-menu>

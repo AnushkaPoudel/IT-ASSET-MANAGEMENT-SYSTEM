@@ -1,26 +1,25 @@
-import { Component, computed, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
-
-import { MatToolbarModule } from '@angular/material/toolbar';
-import { MatButtonModule } from '@angular/material/button';
+import { Component, inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
-import { MatBadgeModule } from '@angular/material/badge';
-
+import { MatButtonModule } from '@angular/material/button';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../../core/services/auth.service';
+import { Role } from '../../../core/enums/role.enum';
+import { ROUTES } from '../../../core/constants/route.constants';
 
 @Component({
   selector: 'app-header',
   standalone: true,
   imports: [
-    CommonModule,
-    RouterLink,
-    MatToolbarModule,
-    MatButtonModule,
+    FormsModule,
     MatIconModule,
     MatMenuModule,
-    MatBadgeModule,
+    MatButtonModule,
+    MatDividerModule,
+    MatTooltipModule,
   ],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss',
@@ -28,13 +27,50 @@ import { AuthService } from '../../../core/services/auth.service';
 export class HeaderComponent {
 
   private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
 
-  protected readonly user = computed(() => this.auth.getCurrentUser());
+  searchQuery = '';
 
-  protected readonly notificationCount = 3;
+  get userName(): string {
+    return this.auth.getCurrentUser()?.employeeName ?? 'User';
+  }
+
+  get userEmail(): string {
+    return this.auth.getCurrentUser()?.email ?? '';
+  }
+
+  get initials(): string {
+    const parts = this.userName.trim().split(' ');
+    if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
+    return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+  }
+
+  get roleLabel(): string {
+    switch (this.auth.getRole()) {
+      case Role.ADMIN:    return 'Admin';
+      case Role.MANAGER:  return 'Manager';
+      case Role.EMPLOYEE: return 'Employee';
+      default:            return '';
+    }
+  }
+
+  goToProfile(): void {
+    switch (this.auth.getRole()) {
+      case Role.ADMIN:    this.router.navigate([ROUTES.ADMIN.PROFILE]);    break;
+      case Role.MANAGER:  this.router.navigate([ROUTES.MANAGER.PROFILE]);  break;
+      case Role.EMPLOYEE: this.router.navigate([ROUTES.EMPLOYEE.PROFILE]); break;
+      default:            this.router.navigate([ROUTES.LOGIN]);
+    }
+  }
+
+  goToSettings(): void {
+    if (this.auth.getRole() === Role.ADMIN) {
+      this.router.navigate([ROUTES.ADMIN.SETTINGS]);
+    }
+    // Settings is a placeholder for non-admin roles
+  }
 
   logout(): void {
     this.auth.logout();
   }
-
 }

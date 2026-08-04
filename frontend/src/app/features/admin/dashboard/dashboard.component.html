@@ -1,23 +1,177 @@
-<div class="placeholder-page">
+<div class="dashboard">
 
-  <main class="placeholder-content">
+  <!-- ── Welcome ─────────────────────────────────────────────────────────── -->
+  <section class="dashboard__welcome">
+    <div class="welcome__text">
+      <h1 class="welcome__name">Welcome back, {{ adminName() }}</h1>
+      <p class="welcome__subtitle">Here's your organisation overview for today.</p>
+    </div>
+    <div class="welcome__date">
+      <mat-icon>calendar_today</mat-icon>
+      <span>{{ today | date:'EEEE, MMMM d, yyyy' }}</span>
+    </div>
+  </section>
 
-    <div class="placeholder-icon">
-      <mat-icon>dashboard</mat-icon>
+  <!-- ── Statistics ──────────────────────────────────────────────────────── -->
+  <section class="dashboard__stats" aria-label="Key statistics">
+    <app-stat-card
+      icon="devices"
+      title="Total Assets"
+      [value]="dashboard()?.totalAssets ?? 0"
+      subtitle="Registered in the system"
+      color="primary"
+      [loading]="loading()"
+    />
+    <app-stat-card
+      icon="group"
+      title="Total Employees"
+      [value]="dashboard()?.totalEmployees ?? 0"
+      subtitle="Active team members"
+      color="info"
+      [loading]="loading()"
+    />
+    <app-stat-card
+      icon="pending_actions"
+      title="Pending Requests"
+      [value]="pendingTotal()"
+      subtitle="Awaiting review"
+      color="warning"
+      [loading]="loading()"
+    />
+    <app-stat-card
+      icon="build_circle"
+      title="Under Repair"
+      [value]="dashboard()?.underRepairAssets ?? 0"
+      subtitle="Assets in service"
+      color="error"
+      [loading]="loading()"
+    />
+  </section>
+
+  <!-- ── Middle Row: Quick Actions + Warranty Alerts ─────────────────────── -->
+  <div class="dashboard__middle">
+
+    <!-- Quick Actions -->
+    <section class="section-card">
+      <div class="section-card__header">
+        <div class="section-card__title-group">
+          <mat-icon class="section-icon section-icon--primary">bolt</mat-icon>
+          <h2 class="section-card__title">Quick Actions</h2>
+        </div>
+      </div>
+
+      <div class="quick-actions">
+        @for (action of quickActions; track action.route) {
+          <button
+            class="quick-action"
+            [class]="'quick-action--' + action.colorClass"
+            (click)="navigate(action.route)"
+          >
+            <div class="quick-action__icon-wrap">
+              <mat-icon>{{ action.icon }}</mat-icon>
+            </div>
+            <div class="quick-action__body">
+              <span class="quick-action__title">{{ action.title }}</span>
+              <span class="quick-action__desc">{{ action.description }}</span>
+            </div>
+            <mat-icon class="quick-action__chevron">chevron_right</mat-icon>
+          </button>
+        }
+      </div>
+    </section>
+
+    <!-- Warranty Alerts -->
+    <section class="section-card">
+      <div class="section-card__header">
+        <div class="section-card__title-group">
+          <mat-icon class="section-icon section-icon--warning">warning_amber</mat-icon>
+          <h2 class="section-card__title">Warranty Alerts</h2>
+        </div>
+        <button mat-button class="link-btn" (click)="navigate(routes.ADMIN.WARRANTY)">
+          View all
+        </button>
+      </div>
+
+      @if (loading()) {
+        <div class="warranty-skeleton">
+          @for (n of [1, 2, 3, 4]; track n) {
+            <div class="skeleton-row"></div>
+          }
+        </div>
+      } @else if (warrantyAlerts().length === 0) {
+        <div class="inline-empty">
+          <mat-icon>verified</mat-icon>
+          <span>All warranties are up to date</span>
+        </div>
+      } @else {
+        <ul class="warranty-list" role="list">
+          @for (item of warrantyAlerts(); track item.assetCode) {
+            @let days = daysUntilExpiry(item.warrantyExpiry);
+            <li class="warranty-item">
+              <div class="warranty-item__info">
+                <span class="warranty-item__name">{{ item.assetName }}</span>
+                <span class="warranty-item__meta">{{ item.assetCode }} · {{ item.brand }}</span>
+              </div>
+              <span
+                class="warranty-badge"
+                [class]="'warranty-badge--' + warrantyUrgency(days)"
+              >
+                @if (days <= 0) { Expired } @else { {{ days }}d left }
+              </span>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+  </div>
+
+  <!-- ── Recent Requests ─────────────────────────────────────────────────── -->
+  <!-- TODO: Fetch from a dedicated admin recent-requests endpoint when available -->
+  <section class="section-card">
+    <div class="section-card__header">
+      <div class="section-card__title-group">
+        <mat-icon class="section-icon section-icon--info">inbox</mat-icon>
+        <h2 class="section-card__title">Recent Requests</h2>
+      </div>
+      <button mat-button class="link-btn" (click)="navigate(routes.ADMIN.PENDING_REQUESTS)">
+        View all
+      </button>
     </div>
 
-    <h1 class="placeholder-title">
-      Admin Dashboard
-    </h1>
+    <div class="requests-table">
+      <div class="requests-table__head">
+        <span>Employee</span>
+        <span>Type</span>
+        <span>Asset</span>
+        <span>Priority</span>
+        <span>Status</span>
+        <span>Date</span>
+      </div>
+      <div class="requests-table__empty">
+        <mat-icon>inbox</mat-icon>
+        <p>Recent requests will appear here once the endpoint is connected</p>
+        <button mat-stroked-button (click)="navigate(routes.ADMIN.PENDING_REQUESTS)">
+          Go to Requests
+        </button>
+      </div>
+    </div>
+  </section>
 
-    <p class="placeholder-subtitle">
-      This page is currently under development.
-    </p>
+  <!-- ── Recent Activity ─────────────────────────────────────────────────── -->
+  <!-- TODO: Connect to an activity log endpoint when available -->
+  <section class="section-card">
+    <div class="section-card__header">
+      <div class="section-card__title-group">
+        <mat-icon class="section-icon">history</mat-icon>
+        <h2 class="section-card__title">Recent Activity</h2>
+      </div>
+    </div>
 
-    <span class="placeholder-badge">
-      Coming Soon
-    </span>
-
-  </main>
+    <div class="activity-empty">
+      <mat-icon>timeline</mat-icon>
+      <p>Activity feed will populate once the activity log endpoint is available</p>
+    </div>
+  </section>
 
 </div>

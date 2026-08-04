@@ -1,0 +1,177 @@
+/* ==========================================================================
+   IT Asset Management System
+   Design Tokens - Colors
+   Clarivate Inspired Design System
+   ========================================================================== */
+
+/* ==========================================================================
+   Primary Brand
+   ========================================================================== */
+
+$primary: #6f4bf2;
+$primary-dark: #5a3de0;
+$primary-light: #ede9ff;
+
+/* ==========================================================================
+   Secondary
+   ========================================================================== */
+
+$secondary: #6de3c0;
+$secondary-dark: #55c9a8;
+$secondary-light: #dff8f1;
+
+/* ==========================================================================
+   Neutral Palette
+   ========================================================================== */
+
+$background: #f8f9fc;
+$surface: #ffffff;
+$surface-variant: #fafafa;
+
+$text-primary: #202124;
+$text-secondary: #555555;
+
+$border: #e5e7eb;
+$divider: #e5e7eb;
+$outline: #dadce0;
+
+/* ==========================================================================
+   Status Colors
+   ========================================================================== */
+
+$success: #6de3c0;
+$warning: #f8b84e;
+$error: #ef3350;
+$error-light: #fdecea;
+$info: #4a90e2;
+$inactive: #9ca3af;
+
+/* ==========================================================================
+   Status Backgrounds
+   ========================================================================== */
+
+$success-bg: #e7faf3;
+$warning-bg: #fff5df;
+$error-bg: #ffe8eb;
+$info-bg: #eaf4ff;
+$inactive-bg: #f3f4f6;
+
+/* ==========================================================================
+   Status Borders
+   ========================================================================== */
+
+$success-border: #b8efd9;
+$warning-border: #f6d890;
+$error-border: #f7a5b2;
+$info-border: #b9d8fb;
+$inactive-border: #d1d5db;
+
+/* ==========================================================================
+   Component Colors
+   ========================================================================== */
+
+$card-background: $surface;
+$page-background: $background;
+
+$table-header-background: #f6f3ff;
+$table-row-hover: #f2eeff;
+
+$input-background: #ffffff;
+$input-border: $outline;
+$input-focus: $primary;
+
+$sidebar-background: $surface;
+$header-background: $surface;
+
+$overlay-background: rgba(32, 33, 36, 0.45);
+
+/* ==========================================================================
+   Buttons
+   ========================================================================== */
+
+$button-primary-background: $primary;
+$button-primary-hover: $primary-dark;
+$button-primary-text: #ffffff;
+
+$button-secondary-background: #ffffff;
+$button-secondary-border: $primary;
+$button-secondary-text: $primary;
+
+$button-success-background: $success;
+$button-success-hover: $secondary-dark;
+$button-success-text: #ffffff;
+
+/* ==========================================================================
+   Chips
+   ========================================================================== */
+
+$chip-available-bg: #dff8f1;
+$chip-available-text: #168b5f;
+
+$chip-assigned-bg: #ede9ff;
+$chip-assigned-text: $primary;
+
+$chip-maintenance-bg: #fff2db;
+$chip-maintenance-text: #d97706;
+
+$chip-inactive-bg: #eef0f2;
+$chip-inactive-text: #6b7280;
+
+/* ==========================================================================
+   Semantic Aliases
+   ========================================================================== */
+
+$color-primary: $primary;
+$color-secondary: $secondary;
+
+$color-success: $success;
+$color-warning: $warning;
+$color-error: $error;
+$color-info: $info;
+
+$color-background: $background;
+$color-surface: $surface;
+
+$color-text-primary: $text-primary;
+$color-text-secondary: $text-secondary;
+
+$color-border: $border;
+$color-divider: $divider;
+
+/* ==========================================================================
+   On Colors
+   ========================================================================== */
+
+$on-primary: #ffffff;
+$on-secondary: #ffffff;
+$on-success: #ffffff;
+$on-warning: #202124;
+$on-error: #ffffff;
+$on-surface: $text-primary;
+
+/* ==========================================================================
+   Theme Map
+   ========================================================================== */
+
+$theme-colors: (
+  primary: $primary,
+  primary-dark: $primary-dark,
+  primary-light: $primary-light,
+
+  secondary: $secondary,
+
+  background: $background,
+  surface: $surface,
+
+  text-primary: $text-primary,
+  text-secondary: $text-secondary,
+
+  border: $border,
+  divider: $divider,
+
+  success: $success,
+  warning: $warning,
+  error: $error,
+  info: $info,
+  inactive: $inactive
+);

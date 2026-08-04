@@ -1,0 +1,75 @@
+<div class="sidebar">
+
+  <!-- ================= Logo ================= -->
+
+  <div class="logo">
+
+    <div class="logo-icon">
+      <mat-icon>inventory_2</mat-icon>
+    </div>
+
+    <div class="logo-text">
+
+      <div class="title">
+        IT Asset Management
+      </div>
+
+      <div class="subtitle">
+        Enterprise Portal
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- ================= Navigation ================= -->
+
+  <nav class="navigation">
+
+    @for (item of navigation(); track item.route) {
+
+      <a
+        [routerLink]="item.route"
+        routerLinkActive="active"
+        class="nav-item">
+
+        <span class="active-indicator"></span>
+
+        <mat-icon>
+          {{ item.icon }}
+        </mat-icon>
+
+        <span class="label">
+          {{ item.label }}
+        </span>
+
+      </a>
+
+    }
+
+  </nav>
+
+  <!-- ================= Footer ================= -->
+
+  <div class="sidebar-footer">
+
+    <button
+      mat-button
+      class="logout-button"
+      (click)="logout()">
+
+      <mat-icon>logout</mat-icon>
+
+      Logout
+
+    </button>
+
+    <div class="version">
+
+      Version 1.0
+
+    </div>
+
+  </div>
+
+</div>

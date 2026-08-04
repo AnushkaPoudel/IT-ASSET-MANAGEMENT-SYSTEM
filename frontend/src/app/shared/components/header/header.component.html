@@ -1,0 +1,90 @@
+<header class="header">
+
+  <!-- Search -->
+
+  <div class="search-box">
+
+    <mat-icon>search</mat-icon>
+
+    <input
+      type="text"
+      placeholder="Search assets, employees, requests..." />
+
+  </div>
+
+  <div class="spacer"></div>
+
+  <!-- Notification -->
+
+  <button
+    mat-icon-button
+    matBadge="{{notificationCount}}"
+    matBadgeColor="warn"
+    class="notification-btn">
+
+    <mat-icon>notifications</mat-icon>
+
+  </button>
+
+  <!-- User -->
+
+  <button
+    mat-button
+    class="user-button"
+    [matMenuTriggerFor]="userMenu">
+
+    <div class="avatar">
+
+      {{ user()?.employeeName?.charAt(0) }}
+
+    </div>
+
+    <div class="user-details">
+
+      <div class="name">
+
+        {{ user()?.employeeName }}
+
+      </div>
+
+      <div class="role">
+
+        {{ user()?.role }}
+
+      </div>
+
+    </div>
+
+    <mat-icon>
+
+      keyboard_arrow_down
+
+    </mat-icon>
+
+  </button>
+
+</header>
+
+<mat-menu #userMenu="matMenu">
+
+  <button
+    mat-menu-item
+    routerLink="/profile">
+
+    <mat-icon>person</mat-icon>
+
+    Profile
+
+  </button>
+
+  <button
+    mat-menu-item
+    (click)="logout()">
+
+    <mat-icon>logout</mat-icon>
+
+    Logout
+
+  </button>
+
+</mat-menu>

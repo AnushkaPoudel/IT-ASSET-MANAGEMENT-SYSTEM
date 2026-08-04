@@ -1,0 +1,39 @@
+@use '../../../styles/colors' as *;
+@use '../../../styles/spacing' as *;
+
+:host {
+
+  display: block;
+
+  height: 100vh;
+}
+
+.main-layout {
+
+  display: flex;
+  flex-direction: column;
+
+  height: 100vh;
+
+  background: $background;
+}
+
+.layout-body {
+
+  display: flex;
+
+  flex: 1;
+
+  overflow: hidden;
+}
+
+.layout-content {
+
+  flex: 1;
+
+  overflow-y: auto;
+
+  padding: $space-6;
+
+  background: $background;
+}

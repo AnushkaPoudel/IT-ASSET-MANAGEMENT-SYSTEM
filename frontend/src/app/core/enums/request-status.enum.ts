@@ -1,0 +1,9 @@
+export enum RequestStatus {
+  PENDING_MANAGER = 'PENDING_MANAGER',
+  PENDING_ADMIN   = 'PENDING_ADMIN',
+  APPROVED        = 'APPROVED',
+  REJECTED        = 'REJECTED',
+  IN_PROGRESS     = 'IN_PROGRESS',
+  COMPLETED       = 'COMPLETED',
+  ON_HOLD         = 'ON_HOLD',
+}

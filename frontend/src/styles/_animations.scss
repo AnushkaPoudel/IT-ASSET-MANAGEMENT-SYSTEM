@@ -1,0 +1,191 @@
+/* ==========================================================================
+   IT Asset Management System
+   Design Tokens - Animations
+   ========================================================================== */
+
+/* ==========================================================================
+   Animation Durations
+   ========================================================================== */
+
+$animation-duration-fast: 150ms;
+$animation-duration-normal: 250ms;
+$animation-duration-slow: 400ms;
+
+/* ==========================================================================
+   Animation Timing Functions
+   ========================================================================== */
+
+$animation-ease: ease;
+$animation-ease-in: ease-in;
+$animation-ease-out: ease-out;
+$animation-ease-in-out: ease-in-out;
+
+$animation-standard: cubic-bezier(0.4, 0, 0.2, 1);
+$animation-decelerate: cubic-bezier(0, 0, 0.2, 1);
+$animation-accelerate: cubic-bezier(0.4, 0, 1, 1);
+
+/* ==========================================================================
+   Fade Animations
+   ========================================================================== */
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   Slide Animations
+   ========================================================================== */
+
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slide-left {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slide-right {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* ==========================================================================
+   Scale Animations
+   ========================================================================== */
+
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ==========================================================================
+   Rotation
+   ========================================================================== */
+
+@keyframes rotate {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ==========================================================================
+   Pulse
+   ========================================================================== */
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.04);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* ==========================================================================
+   Skeleton Loading
+   ========================================================================== */
+
+@keyframes shimmer {
+  0% {
+    background-position: -500px 0;
+  }
+
+  100% {
+    background-position: 500px 0;
+  }
+}
+
+/* ==========================================================================
+   Utility Classes
+   ========================================================================== */
+
+.animate-fade-in {
+  animation: fade-in $animation-duration-normal $animation-standard;
+}
+
+.animate-slide-up {
+  animation: slide-up $animation-duration-normal $animation-standard;
+}
+
+.animate-slide-down {
+  animation: slide-down $animation-duration-normal $animation-standard;
+}
+
+.animate-scale-in {
+  animation: scale-in $animation-duration-normal $animation-standard;
+}
+
+.animate-pulse {
+  animation: pulse 2s infinite;
+}
+
+.animate-rotate {
+  animation: rotate 1s linear infinite;
+}

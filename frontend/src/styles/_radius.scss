@@ -1,0 +1,119 @@
+/* ==========================================================================
+   IT Asset Management System
+   Design Tokens - Border Radius
+   ========================================================================== */
+
+/* ==========================================================================
+   Radius Scale
+   ========================================================================== */
+
+$radius-none: 0;
+
+$radius-xs: 4px;
+
+$radius-sm: 6px;
+
+$radius-md: 8px;
+
+$radius-lg: 12px;
+
+$radius-xl: 16px;
+
+$radius-2xl: 20px;
+
+$radius-3xl: 24px;
+
+$radius-round: 9999px;
+
+$radius-circle: 50%;
+
+/* ==========================================================================
+   Component Radius
+   ========================================================================== */
+
+/* Buttons */
+$button-radius: $radius-md;
+
+/* Inputs */
+$input-radius: $radius-md;
+
+/* Cards */
+$card-radius: $radius-xl;
+
+/* Dialogs */
+$dialog-radius: $radius-xl;
+
+/* Tables */
+$table-radius: $radius-lg;
+
+/* Menus */
+$menu-radius: $radius-lg;
+
+/* Chips */
+$chip-radius: $radius-round;
+
+/* Badges */
+$badge-radius: $radius-round;
+
+/* Tooltips */
+$tooltip-radius: $radius-sm;
+
+/* Avatars */
+$avatar-radius: $radius-circle;
+
+/* Sidebar */
+$sidebar-radius: $radius-lg;
+
+/* Header */
+$header-radius: $radius-none;
+
+/* Dropdown */
+$dropdown-radius: $radius-md;
+
+/* Snackbar / Toast */
+$toast-radius: $radius-md;
+
+/* ==========================================================================
+   Material Components
+   ========================================================================== */
+
+$mat-button-radius: $button-radius;
+
+$mat-card-radius: $card-radius;
+
+$mat-dialog-radius: $dialog-radius;
+
+$mat-form-field-radius: $input-radius;
+
+$mat-menu-radius: $menu-radius;
+
+$mat-table-radius: $table-radius;
+
+$mat-chip-radius: $chip-radius;
+
+/* ==========================================================================
+   Semantic Aliases
+   ========================================================================== */
+
+$radius-default: $radius-md;
+
+$radius-component: $radius-lg;
+
+$radius-container: $radius-xl;
+
+/* ==========================================================================
+   Radius Map
+   ========================================================================== */
+
+$radius-scale: (
+  none: $radius-none,
+  xs: $radius-xs,
+  sm: $radius-sm,
+  md: $radius-md,
+  lg: $radius-lg,
+  xl: $radius-xl,
+  2xl: $radius-2xl,
+  3xl: $radius-3xl,
+  round: $radius-round,
+  circle: $radius-circle
+);

@@ -1,0 +1,94 @@
+@use '../../../../styles/colors' as *;
+@use '../../../../styles/spacing' as *;
+@use '../../../../styles/typography' as *;
+@use '../../../../styles/radius' as *;
+@use '../../../../styles/shadows' as *;
+
+:host {
+  display: block;
+}
+
+.placeholder-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 60vh;
+
+  background-color: $background;
+}
+
+.placeholder-content {
+  width: 100%;
+  max-width: 520px;
+
+  padding: $space-10;
+
+  text-align: center;
+
+  border-radius: $radius-xl;
+
+  background-color: $surface;
+
+  box-shadow: $shadow-md;
+}
+
+.placeholder-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 72px;
+  height: 72px;
+
+  margin-bottom: $space-6;
+
+  border-radius: $radius-xl;
+
+  background-color: $primary-light;
+}
+
+.placeholder-icon mat-icon {
+  width: 32px;
+  height: 32px;
+
+  font-size: 32px;
+
+  color: $primary;
+}
+
+.placeholder-title {
+  margin: 0 0 $space-2;
+
+  font-size: $font-size-h2;
+  font-weight: $font-weight-semibold;
+
+  color: $text-primary;
+}
+
+.placeholder-subtitle {
+  margin: 0 0 $space-6;
+
+  font-size: $font-size-body;
+
+  color: $text-secondary;
+
+  line-height: 1.6;
+}
+
+.placeholder-badge {
+  display: inline-block;
+
+  padding: $space-2 $space-4;
+
+  border-radius: $radius-lg;
+
+  background-color: $primary-light;
+
+  color: $primary;
+
+  font-size: $font-size-caption;
+  font-weight: $font-weight-medium;
+
+  letter-spacing: 0.5px;
+}

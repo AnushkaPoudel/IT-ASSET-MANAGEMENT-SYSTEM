@@ -1,0 +1,235 @@
+@use '../../../../styles/colors' as *;
+@use '../../../../styles/spacing' as *;
+@use '../../../../styles/typography' as *;
+@use '../../../../styles/radius' as *;
+@use '../../../../styles/shadows' as *;
+
+:host {
+
+  display: block;
+
+  width: 280px;
+
+  min-width: 280px;
+
+  height: 100%;
+}
+
+.sidebar {
+
+  display: flex;
+
+  flex-direction: column;
+
+  height: 100%;
+
+  background: $surface;
+
+  border-right: 1px solid $border;
+
+  box-shadow: $sidebar-shadow;
+}
+
+/* =======================================================
+   Logo
+======================================================= */
+
+.logo {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: $space-4;
+
+  padding: $space-5;
+
+  border-bottom: 1px solid $border;
+}
+
+.logo-icon {
+
+  width: 54px;
+
+  height: 54px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  border-radius: $radius-xl;
+
+  background: $primary;
+
+  color: white;
+
+  flex-shrink: 0;
+}
+
+.logo-icon mat-icon {
+
+  font-size: 28px;
+
+  width: 28px;
+
+  height: 28px;
+}
+
+.logo-text {
+
+  display: flex;
+
+  flex-direction: column;
+}
+
+.title {
+
+  font-size: $font-size-md;
+
+  font-weight: $font-weight-bold;
+
+  color: $text-primary;
+
+  line-height: 1.2;
+}
+
+.subtitle {
+
+  margin-top: 2px;
+
+  font-size: $font-size-xs;
+
+  color: $text-secondary;
+
+  letter-spacing: .3px;
+}
+
+/* =======================================================
+   Navigation
+======================================================= */
+
+.navigation {
+
+  flex: 1;
+
+  padding: $space-4;
+}
+
+.nav-item {
+
+  position: relative;
+
+  display: flex;
+
+  align-items: center;
+
+  gap: $space-4;
+
+  padding: 14px 16px;
+
+  margin-bottom: $space-2;
+
+  border-radius: $radius-lg;
+
+  color: $text-secondary;
+
+  text-decoration: none;
+
+  transition: all .25s ease;
+}
+
+.nav-item mat-icon {
+
+  font-size: 22px;
+
+  width: 22px;
+
+  height: 22px;
+}
+
+.label {
+
+  font-size: $font-size-sm;
+
+  font-weight: $font-weight-medium;
+}
+
+.active-indicator {
+
+  position: absolute;
+
+  left: -16px;
+
+  width: 4px;
+
+  height: 0;
+
+  border-radius: 0 $radius-round $radius-round 0;
+
+  background: $primary;
+
+  transition: height .2s ease;
+}
+
+.nav-item:hover {
+
+  background: $surface-variant;
+
+  color: $primary;
+
+  transform: translateX(2px);
+}
+
+.nav-item.active {
+
+  background: $primary-light;
+
+  color: $primary;
+
+  font-weight: $font-weight-semibold;
+}
+
+.nav-item.active .active-indicator {
+
+  height: 36px;
+}
+
+/* =======================================================
+   Footer
+======================================================= */
+
+.sidebar-footer {
+
+  padding: $space-5;
+
+  border-top: 1px solid $border;
+}
+
+.logout-button {
+
+  width: 100%;
+
+  justify-content: flex-start;
+
+  color: $error;
+
+  border-radius: $radius-md;
+}
+
+.logout-button:hover {
+
+  background: $error-bg;
+}
+
+.version {
+
+  margin-top: $space-4;
+
+  text-align: center;
+
+  font-size: $font-size-xs;
+
+  color: $text-secondary;
+}

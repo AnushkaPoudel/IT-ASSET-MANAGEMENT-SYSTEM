@@ -1,0 +1,201 @@
+/* ==========================================================================
+   IT Asset Management System
+   Design Tokens - Typography
+   Clarivate Inspired Design System
+   ========================================================================== */
+
+/* ==========================================================================
+   Font Family
+   ========================================================================== */
+
+$font-family-base:
+  "Inter",
+  "Segoe UI",
+  Roboto,
+  "Helvetica Neue",
+  Arial,
+  sans-serif;
+
+/* ==========================================================================
+   Font Weights
+   ========================================================================== */
+
+$font-weight-light: 300;
+$font-weight-regular: 400;
+$font-weight-medium: 500;
+$font-weight-semibold: 600;
+$font-weight-bold: 700;
+
+/* ==========================================================================
+   Font Sizes
+   ========================================================================== */
+
+$font-size-xs: 0.75rem;      // 12px
+$font-size-sm: 0.875rem;     // 14px
+$font-size-md: 1rem;         // 16px
+$font-size-lg: 1.125rem;     // 18px
+$font-size-xl: 1.25rem;      // 20px
+$font-size-2xl: 1.5rem;      // 24px
+$font-size-3xl: 1.875rem;    // 30px
+$font-size-4xl: 2.25rem;     // 36px
+
+/* ==========================================================================
+   Line Heights
+   ========================================================================== */
+
+$line-height-tight: 1.2;
+$line-height-normal: 1.5;
+$line-height-relaxed: 1.75;
+
+/* ==========================================================================
+   Letter Spacing
+   ========================================================================== */
+
+$letter-spacing-tight: -0.02em;
+$letter-spacing-normal: 0;
+$letter-spacing-wide: 0.02em;
+
+/* ==========================================================================
+   Headings
+   ========================================================================== */
+
+$font-size-h1: $font-size-4xl;
+$font-size-h2: $font-size-3xl;
+$font-size-h3: $font-size-2xl;
+$font-size-h4: $font-size-xl;
+$font-size-h5: $font-size-lg;
+$font-size-h6: $font-size-md;
+
+/* ==========================================================================
+   Body Text
+   ========================================================================== */
+
+$font-size-body-lg: $font-size-lg;
+$font-size-body: $font-size-md;
+$font-size-body-sm: $font-size-sm;
+
+/* ==========================================================================
+   Labels
+   ========================================================================== */
+
+$font-size-label-lg: $font-size-md;
+$font-size-label: $font-size-sm;
+$font-size-label-sm: $font-size-xs;
+
+/* ==========================================================================
+   Buttons
+   ========================================================================== */
+
+$font-size-button: $font-size-sm;
+$font-weight-button: $font-weight-semibold;
+
+/* ==========================================================================
+   Tables
+   ========================================================================== */
+
+$table-header-font-size: $font-size-sm;
+$table-header-font-weight: $font-weight-semibold;
+
+$table-body-font-size: $font-size-sm;
+$table-body-font-weight: $font-weight-regular;
+
+/* ==========================================================================
+   Forms
+   ========================================================================== */
+
+$form-label-font-size: $font-size-sm;
+$form-label-font-weight: $font-weight-medium;
+
+$form-input-font-size: $font-size-sm;
+
+$form-helper-font-size: $font-size-xs;
+
+$form-error-font-size: $font-size-xs;
+
+/* ==========================================================================
+   Navigation
+   ========================================================================== */
+
+$sidebar-font-size: $font-size-sm;
+$sidebar-font-weight: $font-weight-medium;
+
+$header-font-size: $font-size-md;
+$header-font-weight: $font-weight-medium;
+
+/* ==========================================================================
+   Cards
+   ========================================================================== */
+
+$card-title-font-size: $font-size-lg;
+$card-title-font-weight: $font-weight-semibold;
+
+$card-subtitle-font-size: $font-size-sm;
+
+$card-body-font-size: $font-size-sm;
+
+/* ==========================================================================
+   Dialogs
+   ========================================================================== */
+
+$dialog-title-font-size: $font-size-xl;
+$dialog-title-font-weight: $font-weight-semibold;
+
+$dialog-body-font-size: $font-size-sm;
+
+/* ==========================================================================
+   Dashboard
+   ========================================================================== */
+
+$stat-value-font-size: $font-size-3xl;
+$stat-value-font-weight: $font-weight-bold;
+
+$stat-label-font-size: $font-size-sm;
+
+/* ==========================================================================
+   Chips
+   ========================================================================== */
+
+$chip-font-size: $font-size-xs;
+$chip-font-weight: $font-weight-medium;
+
+/* ==========================================================================
+   Semantic Aliases
+   ========================================================================== */
+
+$text-display: $font-size-4xl;
+
+$text-title: $font-size-h2;
+
+$text-heading: $font-size-h3;
+
+$text-subheading: $font-size-h5;
+
+$text-body: $font-size-body;
+
+$text-caption: $font-size-xs;
+
+
+/* ==========================================================================
+   Compatibility Aliases
+   ========================================================================== */
+
+$font-size-body-small: $font-size-body-sm;
+$font-size-caption: $text-caption;
+$font-size-small: $font-size-sm;
+$font-size-medium: $font-size-md;
+$font-size-large: $font-size-lg;
+/* ==========================================================================
+   Typography Map
+   ========================================================================== */
+
+$typography-scale: (
+  xs: $font-size-xs,
+  sm: $font-size-sm,
+  md: $font-size-md,
+  lg: $font-size-lg,
+  xl: $font-size-xl,
+  2xl: $font-size-2xl,
+  3xl: $font-size-3xl,
+  4xl: $font-size-4xl
+);
+

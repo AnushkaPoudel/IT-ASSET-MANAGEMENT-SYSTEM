@@ -1,0 +1,141 @@
+<div class="login-page">
+
+  <div class="login-card mat-elevation-z4">
+
+    <!-- Brand -->
+    <header class="login-brand">
+
+      <div class="brand-icon">
+        <mat-icon>devices</mat-icon>
+      </div>
+
+      <h1 class="brand-name">
+        {{ appName }}
+      </h1>
+
+      <p class="brand-subtitle">
+        Sign in to your account
+      </p>
+
+    </header>
+
+    <!-- Login Form -->
+    <form
+      class="login-form"
+      [formGroup]="form"
+      (ngSubmit)="onSubmit()"
+      novalidate>
+
+      <!-- Email -->
+      <mat-form-field
+        appearance="outline"
+        class="full-width">
+
+        <mat-label>Email address</mat-label>
+
+        <mat-icon matPrefix>
+          mail_outline
+        </mat-icon>
+
+        <input
+          matInput
+          type="email"
+          formControlName="email"
+          placeholder="you@company.com"
+          autocomplete="email" />
+
+        @if (
+          form.controls.email.hasError('required') &&
+          form.controls.email.touched
+        ) {
+
+          <mat-error>
+            Email is required.
+          </mat-error>
+
+        } @else if (
+          form.controls.email.hasError('email') &&
+          form.controls.email.touched
+        ) {
+
+          <mat-error>
+            Enter a valid email address.
+          </mat-error>
+
+        }
+
+      </mat-form-field>
+
+      <!-- Password -->
+      <mat-form-field
+        appearance="outline"
+        class="full-width">
+
+        <mat-label>Password</mat-label>
+
+        <mat-icon matPrefix>
+          lock_outline
+        </mat-icon>
+
+        <input
+          matInput
+          [type]="hidePassword ? 'password' : 'text'"
+          formControlName="password"
+          autocomplete="current-password" />
+
+        <button
+          mat-icon-button
+          matSuffix
+          type="button"
+          (click)="hidePassword = !hidePassword"
+          [attr.aria-label]="hidePassword ? 'Show password' : 'Hide password'">
+
+          <mat-icon>
+            {{ hidePassword ? 'visibility_off' : 'visibility' }}
+          </mat-icon>
+
+        </button>
+
+        @if (
+          form.controls.password.hasError('required') &&
+          form.controls.password.touched
+        ) {
+
+          <mat-error>
+            Password is required.
+          </mat-error>
+
+        }
+
+      </mat-form-field>
+
+      <!-- Submit -->
+      <button
+        mat-flat-button
+        type="submit"
+        class="submit-btn"
+        aria-label="Sign In"
+        [disabled]="form.invalid || (loading.isLoading$ | async)">
+
+        @if (loading.isLoading$ | async) {
+
+          <mat-spinner
+            diameter="20"
+            class="btn-spinner">
+          </mat-spinner>
+
+          <span>Signing in...</span>
+
+        } @else {
+
+          <span>Sign In</span>
+
+        }
+
+      </button>
+
+    </form>
+
+  </div>
+
+</div>

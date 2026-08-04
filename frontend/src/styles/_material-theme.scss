@@ -1,0 +1,160 @@
+/* ==========================================================================
+   IT Asset Management System
+   Angular Material Theme
+   Angular Material 20 (Material 3)
+   ========================================================================== */
+
+@use '@angular/material' as mat;
+
+@use 'colors' as *;
+@use 'typography' as *;
+
+/* ==========================================================================
+   Material Theme
+   ========================================================================== */
+
+html {
+
+  color-scheme: light;
+
+  @include mat.theme((
+    color: (
+      theme-type: light,
+      primary: mat.$violet-palette,
+      tertiary: mat.$cyan-palette,
+    ),
+
+    typography: (
+      plain-family: $font-family-base,
+      brand-family: $font-family-base,
+    ),
+
+    density: 0,
+  ));
+}
+
+/* ==========================================================================
+   Global Material Overrides
+   ========================================================================== */
+
+.mat-mdc-card {
+  background: $surface;
+  color: $text-primary;
+}
+
+.mat-mdc-dialog-container {
+  background: $surface;
+}
+
+.mat-mdc-menu-panel {
+  background: $surface;
+}
+
+.mat-mdc-snack-bar-container {
+  color: white;
+}
+
+.mat-mdc-table {
+  background: $surface;
+}
+
+.mat-mdc-header-row {
+  background: $primary-light;
+}
+
+.mat-mdc-row:hover {
+  background: $table-row-hover;
+}
+
+.mat-mdc-form-field {
+  width: 100%;
+}
+
+.mat-mdc-progress-spinner circle {
+  stroke: $primary;
+}
+
+/* ==========================================================================
+   Button Overrides
+   ========================================================================== */
+
+.mat-mdc-raised-button,
+.mat-mdc-unelevated-button {
+
+  font-family: $font-family-base;
+  font-weight: $font-weight-semibold;
+}
+
+.mat-mdc-outlined-button {
+
+  font-family: $font-family-base;
+}
+
+.mat-mdc-icon-button {
+
+  color: $primary;
+}
+
+/* ==========================================================================
+   Toolbar
+   ========================================================================== */
+
+.mat-toolbar {
+
+  background: $surface;
+  color: $text-primary;
+}
+
+/* ==========================================================================
+   Expansion Panel
+   ========================================================================== */
+
+.mat-expansion-panel {
+
+  background: $surface;
+}
+
+/* ==========================================================================
+   Tabs
+   ========================================================================== */
+
+.mat-mdc-tab-group {
+
+  background: transparent;
+}
+
+/* ==========================================================================
+   Tooltip
+   ========================================================================== */
+
+.mat-mdc-tooltip {
+
+  font-family: $font-family-base;
+}
+
+/* ==========================================================================
+   Checkbox
+   ========================================================================== */
+
+.mat-mdc-checkbox {
+
+  font-family: $font-family-base;
+}
+
+/* ==========================================================================
+   Radio
+   ========================================================================== */
+
+.mat-mdc-radio-button {
+
+  font-family: $font-family-base;
+}
+
+/* ==========================================================================
+   Select
+   ========================================================================== */
+
+.mat-mdc-select {
+
+  font-family: $font-family-base;
+}

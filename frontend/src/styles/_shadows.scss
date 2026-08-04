@@ -1,0 +1,130 @@
+/* ==========================================================================
+   IT Asset Management System
+   Design Tokens - Shadows
+   Clarivate Inspired Design System
+   ========================================================================== */
+
+/* ==========================================================================
+   Shadow Color
+   ========================================================================== */
+
+$shadow-color: rgba(32, 33, 36, 0.08);
+$shadow-color-dark: rgba(32, 33, 36, 0.12);
+
+/* ==========================================================================
+   Elevation Scale
+   ========================================================================== */
+
+$shadow-none: none;
+
+$shadow-xs:
+  0 1px 2px rgba(32, 33, 36, 0.04);
+
+$shadow-sm:
+  0 2px 4px rgba(32, 33, 36, 0.06);
+
+$shadow-md:
+  0 4px 12px rgba(32, 33, 36, 0.08);
+
+$shadow-lg:
+  0 8px 24px rgba(32, 33, 36, 0.10);
+
+$shadow-xl:
+  0 12px 32px rgba(32, 33, 36, 0.12);
+
+$shadow-2xl:
+  0 20px 48px rgba(32, 33, 36, 0.15);
+
+/* ==========================================================================
+   Component Shadows
+   ========================================================================== */
+
+/* Cards */
+
+$card-shadow: $shadow-sm;
+
+$card-hover-shadow: $shadow-md;
+
+/* Buttons */
+
+$button-shadow: none;
+
+$button-hover-shadow: $shadow-sm;
+
+/* Dialog */
+
+$dialog-shadow: $shadow-xl;
+
+/* Dropdown */
+
+$dropdown-shadow: $shadow-lg;
+
+/* Sidebar */
+
+$sidebar-shadow: $shadow-sm;
+
+/* Header */
+
+$header-shadow:
+  0 1px 3px rgba(32, 33, 36, 0.06);
+
+/* Tooltip */
+
+$tooltip-shadow: $shadow-md;
+
+/* Snackbar / Toast */
+
+$toast-shadow: $shadow-lg;
+
+/* Floating Action Button */
+
+$fab-shadow: $shadow-lg;
+
+/* ==========================================================================
+   Input Shadows
+   ========================================================================== */
+
+$input-shadow: none;
+
+$input-focus-shadow:
+  0 0 0 4px rgba(111, 75, 242, 0.15);
+
+/* ==========================================================================
+   Status Shadows
+   ========================================================================== */
+
+$success-shadow:
+  0 4px 12px rgba(109, 227, 192, 0.25);
+
+$warning-shadow:
+  0 4px 12px rgba(248, 184, 78, 0.25);
+
+$error-shadow:
+  0 4px 12px rgba(239, 51, 80, 0.25);
+
+$info-shadow:
+  0 4px 12px rgba(74, 144, 226, 0.25);
+
+/* ==========================================================================
+   Semantic Aliases
+   ========================================================================== */
+
+$shadow-default: $shadow-sm;
+
+$shadow-surface: $card-shadow;
+
+$shadow-overlay: $dialog-shadow;
+
+/* ==========================================================================
+   Shadow Map
+   ========================================================================== */
+
+$shadow-scale: (
+  none: $shadow-none,
+  xs: $shadow-xs,
+  sm: $shadow-sm,
+  md: $shadow-md,
+  lg: $shadow-lg,
+  xl: $shadow-xl,
+  2xl: $shadow-2xl
+);

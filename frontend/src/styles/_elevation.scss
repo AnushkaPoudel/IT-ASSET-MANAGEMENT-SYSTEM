@@ -1,0 +1,64 @@
+/* ==========================================================================
+   IT Asset Management System
+   Elevation System
+   ========================================================================== */
+
+@use 'shadows' as *;
+
+/* ==========================================================================
+   Elevation Tokens
+   ========================================================================== */
+
+$elevation-0: none;
+
+$elevation-1: $shadow-xs;
+
+$elevation-2: $shadow-sm;
+
+$elevation-3: $shadow-md;
+
+$elevation-4: $shadow-lg;
+
+$elevation-5: $shadow-xl;
+
+/* ==========================================================================
+   Semantic Elevations
+   ========================================================================== */
+
+$card-shadow: $elevation-2;
+
+$dialog-shadow: $elevation-5;
+
+$dropdown-shadow: $elevation-3;
+
+$tooltip-shadow: $elevation-2;
+
+$fab-shadow: $elevation-4;
+
+/* ==========================================================================
+   Utility Classes
+   ========================================================================== */
+
+.elevation-0 {
+  box-shadow: $elevation-0;
+}
+
+.elevation-1 {
+  box-shadow: $elevation-1;
+}
+
+.elevation-2 {
+  box-shadow: $elevation-2;
+}
+
+.elevation-3 {
+  box-shadow: $elevation-3;
+}
+
+.elevation-4 {
+  box-shadow: $elevation-4;
+}
+
+.elevation-5 {
+  box-shadow: $elevation-5;
+}

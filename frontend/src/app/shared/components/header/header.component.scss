@@ -1,0 +1,156 @@
+@use '../../../../styles/colors' as *;
+@use '../../../../styles/spacing' as *;
+@use '../../../../styles/radius' as *;
+@use '../../../../styles/typography' as *;
+@use '../../../../styles/shadows' as *;
+
+:host {
+
+  display: block;
+
+  position: sticky;
+
+  top: 0;
+
+  z-index: 100;
+
+}
+
+.header {
+
+  display: flex;
+
+  align-items: center;
+
+  height: 72px;
+
+  padding: 0 $space-6;
+
+  background: $header-background;
+
+  border-bottom: 1px solid $border;
+
+  box-shadow: $header-shadow;
+}
+
+.search-box {
+
+  width: 420px;
+
+  display: flex;
+
+  align-items: center;
+
+  gap: $space-3;
+
+  padding: 12px 16px;
+
+  background: $background;
+
+  border: 1px solid $border;
+
+  border-radius: $radius-lg;
+
+  transition: .25s;
+}
+
+.search-box:focus-within {
+
+  border-color: $primary;
+
+  box-shadow: $input-focus-shadow;
+}
+
+.search-box input {
+
+  flex: 1;
+
+  border: none;
+
+  outline: none;
+
+  background: transparent;
+
+  font-size: $font-size-sm;
+}
+
+.search-box mat-icon {
+
+  color: $text-secondary;
+}
+
+.spacer {
+
+  flex: 1;
+}
+
+.notification-btn {
+
+  margin-right: $space-4;
+}
+
+.user-button {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: $space-3;
+
+  padding: $space-2;
+
+  border-radius: $radius-lg;
+}
+
+.user-button:hover {
+
+  background: $surface-variant;
+}
+
+.avatar {
+
+  width: 42px;
+
+  height: 42px;
+
+  border-radius: 50%;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  background: $primary-light;
+
+  color: $primary;
+
+  font-weight: $font-weight-bold;
+}
+
+.user-details {
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: flex-start;
+}
+
+.name {
+
+  font-size: $font-size-sm;
+
+  font-weight: $font-weight-semibold;
+
+  color: $text-primary;
+}
+
+.role {
+
+  font-size: $font-size-xs;
+
+  color: $text-secondary;
+
+  text-transform: uppercase;
+}

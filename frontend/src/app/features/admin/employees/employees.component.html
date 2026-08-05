@@ -25,7 +25,7 @@
         aria-label="Search employees"
       />
       @if (searchControl.value) {
-        <button mat-icon-button class="search-clear" (click)="searchControl.setValue('')" matTooltip="Clear search">
+        <button mat-icon-button class="search-clear" (click)="searchControl.setValue('')" matTooltip="Clear search" aria-label="Clear search">
           <mat-icon>close</mat-icon>
         </button>
       }
@@ -168,6 +168,7 @@
             [matMenuTriggerData]="{ employee: e }"
             [disabled]="mutatingId() === e.employeeId"
             matTooltip="Actions"
+            aria-label="Row actions"
           >
             <mat-icon>more_vert</mat-icon>
           </button>
@@ -208,6 +209,7 @@
     } <!-- end @else (not loading) -->
 
     <mat-paginator
+      [length]="filteredEmployees().length"
       [pageSize]="pageSize"
       [pageSizeOptions]="pageSizeOptions"
       showFirstLastButtons

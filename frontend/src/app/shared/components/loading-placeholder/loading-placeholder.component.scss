@@ -1,3 +1,4 @@
+@use 'sass:color';
 @use '../../../../styles/colors' as *;
 @use '../../../../styles/spacing' as *;
 @use '../../../../styles/radius' as *;
@@ -17,7 +18,7 @@
   background: linear-gradient(
     90deg,
     $background 25%,
-    darken($background, 3%) 50%,
+    color.adjust($background, $lightness: -3%) 50%,
     $background 75%
   );
   background-size: 600px 100%;

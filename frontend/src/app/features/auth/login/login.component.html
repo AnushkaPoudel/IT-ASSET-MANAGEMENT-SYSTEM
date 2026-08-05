@@ -115,7 +115,7 @@
         type="submit"
         class="submit-btn"
         aria-label="Sign In"
-        [disabled]="form.invalid || (loading.isLoading$ | async)">
+        [disabled]="(loading.isLoading$ | async) ?? false">
 
         @if (loading.isLoading$ | async) {
 

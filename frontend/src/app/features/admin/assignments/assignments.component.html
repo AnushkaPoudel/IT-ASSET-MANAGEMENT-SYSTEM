@@ -21,7 +21,7 @@
         aria-label="Search assignments"
       />
       @if (searchControl.value) {
-        <button mat-icon-button class="search-clear" (click)="searchControl.setValue('')" matTooltip="Clear search">
+        <button mat-icon-button class="search-clear" (click)="searchControl.setValue('')" matTooltip="Clear search" aria-label="Clear search">
           <mat-icon>close</mat-icon>
         </button>
       }
@@ -128,7 +128,7 @@
       <ng-container matColumnDef="actions">
         <mat-header-cell *matHeaderCellDef></mat-header-cell>
         <mat-cell *matCellDef="let a">
-          <button mat-icon-button (click)="onView(a)" matTooltip="View details">
+          <button mat-icon-button (click)="onView(a)" matTooltip="View details" aria-label="View assignment details">
             <mat-icon>visibility</mat-icon>
           </button>
         </mat-cell>

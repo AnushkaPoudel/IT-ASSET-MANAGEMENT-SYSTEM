@@ -12,12 +12,6 @@ export const ROUTES = {
     REQUESTS:           '/employee/requests',
     HISTORY:            '/employee/history',
     PROFILE:            '/employee/profile',
-
-    // Request forms
-    REQUEST_NEW_ASSET:  '/employee/requests/new-asset',
-    REQUEST_REPAIR:     '/employee/requests/repair',
-    REQUEST_REPLACEMENT:'/employee/requests/replacement',
-    REQUEST_RETURN:     '/employee/requests/return',
   },
 
   // ── Manager ──────────────────────────────────────────────────────────────

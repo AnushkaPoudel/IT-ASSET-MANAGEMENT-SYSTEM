@@ -21,7 +21,7 @@
         aria-label="Search pending approvals"
       />
       @if (searchControl.value) {
-        <button mat-icon-button class="search-clear" (click)="searchControl.setValue('')" matTooltip="Clear search">
+        <button mat-icon-button class="search-clear" (click)="searchControl.setValue('')" matTooltip="Clear search" aria-label="Clear search">
           <mat-icon>close</mat-icon>
         </button>
       }
@@ -132,6 +132,7 @@
               class="action-btn action-btn--approve"
               [disabled]="mutatingId() === r.requestId"
               matTooltip="Approve"
+              aria-label="Approve request"
               (click)="onApprove(r)"
             >
               <mat-icon>check_circle</mat-icon>
@@ -141,6 +142,7 @@
               class="action-btn action-btn--reject"
               [disabled]="mutatingId() === r.requestId"
               matTooltip="Reject"
+              aria-label="Reject request"
               (click)="onReject(r)"
             >
               <mat-icon>cancel</mat-icon>

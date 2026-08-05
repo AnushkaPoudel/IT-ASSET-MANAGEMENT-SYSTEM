@@ -25,7 +25,7 @@
         aria-label="Search assets"
       />
       @if (searchControl.value) {
-        <button mat-icon-button class="search-clear" (click)="searchControl.setValue('')" matTooltip="Clear search">
+        <button mat-icon-button class="search-clear" (click)="searchControl.setValue('')" matTooltip="Clear search" aria-label="Clear search">
           <mat-icon>close</mat-icon>
         </button>
       }
@@ -163,6 +163,7 @@
             [matMenuTriggerData]="{ asset: a }"
             [disabled]="mutatingId() === a.id"
             matTooltip="Actions"
+            aria-label="Row actions"
           >
             <mat-icon>more_vert</mat-icon>
           </button>

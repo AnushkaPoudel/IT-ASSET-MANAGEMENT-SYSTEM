@@ -108,9 +108,6 @@ export const API_ENDPOINTS = {
     COMPLETE_REPAIR: (requestId: number): string =>
       `${API_BASE_URL}/admin/repair/complete/${requestId}`,
 
-    RETURN_ASSET: (assignmentId: number): string =>
-      `${API_BASE_URL}/admin/return-asset/${assignmentId}`,
-
     ACTIVE_ASSIGNMENTS:
       `${API_BASE_URL}/admin/active-assignments`,
 

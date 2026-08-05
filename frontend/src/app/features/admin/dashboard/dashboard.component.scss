@@ -438,11 +438,7 @@
 
     &:last-child { border-bottom: none; }
     &:hover { background: $table-row-hover; }
-
-    @media (max-width: #{$breakpoint-md}) {
-      grid-template-columns: 1fr 1fr;
-      row-gap: $space-1;
-    }
+    transition: background 0.15s;
   }
 
   &__employee {

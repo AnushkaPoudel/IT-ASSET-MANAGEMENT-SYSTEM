@@ -44,7 +44,7 @@
         aria-label="Search requests"
       />
       @if (searchControl.value) {
-        <button mat-icon-button class="search-clear" (click)="searchControl.setValue('')" matTooltip="Clear search">
+        <button mat-icon-button class="search-clear" (click)="searchControl.setValue('')" matTooltip="Clear search" aria-label="Clear search">
           <mat-icon>close</mat-icon>
         </button>
       }
@@ -131,7 +131,7 @@
       <ng-container matColumnDef="actions">
         <mat-header-cell *matHeaderCellDef></mat-header-cell>
         <mat-cell *matCellDef="let r">
-          <button mat-icon-button (click)="onView(r)" matTooltip="View details">
+          <button mat-icon-button (click)="onView(r)" matTooltip="View details" aria-label="View request details">
             <mat-icon>visibility</mat-icon>
           </button>
         </mat-cell>

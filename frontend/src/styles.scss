@@ -89,3 +89,17 @@ img {
 ::-webkit-scrollbar-thumb:hover {
   background: $primary;
 }
+
+/* ==========================================================================
+   Focus Ring — plain (non-Material) interactive elements
+   Material components manage their own focus indicators; this fills the gap
+   for custom nav links, cards, and menu-like elements built from bare HTML.
+   ========================================================================== */
+
+a:focus-visible,
+button:focus-visible:not(.mat-mdc-button-base),
+[tabindex]:focus-visible {
+  outline: 2px solid $primary;
+  outline-offset: 2px;
+  border-radius: $radius-sm;
+}

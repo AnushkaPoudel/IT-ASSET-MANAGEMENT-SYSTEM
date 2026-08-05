@@ -11,7 +11,8 @@ export interface PendingApproval {
   assetCode: string | null;
   assetName: string | null;
   requestType: RequestType;
-  priority: Priority;
+  // RETURN requests carry no priority — nullable on the backend.
+  priority: Priority | null;
   reason: string;
   requestedAt: string;
 }

@@ -6,7 +6,8 @@ export interface RequestHistory {
   requestId: number;
   requestType: RequestType;
   assetCode: string | null;
-  priority: Priority;
+  // RETURN requests carry no priority — nullable on the backend.
+  priority: Priority | null;
   status: RequestStatus;
   reason: string;
   createdAt: string;

@@ -14,7 +14,8 @@ export interface RequestResponse {
   requestedCategory: AssetCategory | null;
   requestType: RequestType;
   status: RequestStatus;
-  priority: Priority;
+  // RETURN requests carry no priority — nullable on the backend.
+  priority: Priority | null;
   reason: string;
   managerComments: string | null;
   createdAt: string;

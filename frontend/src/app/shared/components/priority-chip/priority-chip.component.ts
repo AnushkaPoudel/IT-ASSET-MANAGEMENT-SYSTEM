@@ -8,14 +8,23 @@ import { Priority } from '../../../core/enums/priority.enum';
   styleUrl: './priority-chip.component.scss',
 })
 export class PriorityChipComponent {
-  readonly priority = input.required<Priority>();
+  // RETURN requests have no priority on the backend (nullable column, never
+  // set by the raise-return form), so this must tolerate null/undefined.
+  readonly priority = input<Priority | null | undefined>();
 
   get label(): string {
+    const priority = this.priority();
+    if (!priority) return 'N/A';
+
     const map: Record<Priority, string> = {
       [Priority.LOW]:    'Low',
       [Priority.MEDIUM]: 'Medium',
       [Priority.HIGH]:   'High',
     };
-    return map[this.priority()] ?? this.priority();
+    return map[priority] ?? priority;
+  }
+
+  get cssModifier(): string {
+    return (this.priority() ?? 'none').toLowerCase();
   }
 }

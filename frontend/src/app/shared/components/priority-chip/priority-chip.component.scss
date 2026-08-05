@@ -31,4 +31,12 @@
     color: $error;
     border: 1px solid $error-border;
   }
+
+  // RETURN requests carry no priority — a neutral placeholder keeps column
+  // alignment instead of leaving the cell blank.
+  &--none {
+    background: $background;
+    color: $text-secondary;
+    border: 1px solid $border;
+  }
 }
